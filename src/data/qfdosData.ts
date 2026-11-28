@@ -643,8 +643,9 @@ export interface StudentQuestion {
  * v3.98.0 — Modelos de examen privados por tema (solo profesor): el cargador privado admite los Temas 1 a 6 (tema-01 a tema-06, cada uno con su propio JSON privado en Apps Script; el Tema 7 no cambia). El botón Test de un tema con modelo ofrece elegir entre los tests publicados y el modelo docente; sin JSON privado del tema todo se comporta como antes. No hay datos de preguntas en el código.
  * v3.99.1 — Cabecera del test: los modelos de los Temas 4 a 7 muestran su nombre (p. ej. «Modelo D») en lugar de «Modelo A Oficial».
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
+ * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  */
-export const COURSE_DATA_VERSION = '3.99.2';
+export const COURSE_DATA_VERSION = '3.99.3';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
