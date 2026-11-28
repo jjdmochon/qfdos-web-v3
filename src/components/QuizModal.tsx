@@ -105,17 +105,17 @@ export type QuizModelType =
 /** Modelos del Tema 3 que ve el alumnado en el selector (tarjetas generadas desde esta lista). */
 const MODELOS_TEMA3: { id: QuizModelType; n: number | string; titulo: string; etiqueta: string; resumen: string; color: string; fondo: string; tinta: string }[] = [
   {
-    id: 't3-modelo-1', n: 1, titulo: 'Dopamina, profármacos y síntesis de neurolépticos', etiqueta: 'Consensuado · Calibrado JEV',
+    id: 't3-modelo-1', n: 1, titulo: 'Dopamina, profármacos y síntesis de neurolépticos', etiqueta: 'Consensuado',
     resumen: 'Apomorfina, levodopa e inhibidores periféricos, biosíntesis de la dopamina, retención por carga, MAO-B y COMT, SAR de fenotiazinas y difenilbutilpiperidinas y síntesis de clorprotixeno, haloperidol y trifluperidol.',
     color: 'var(--navy)', fondo: 'rgba(30, 58, 138, 0.05)', tinta: 'var(--navy-ink)'
   },
   {
-    id: 't3-modelo-2', n: 2, titulo: 'Agonistas, moduladores enzimáticos y síntesis', etiqueta: 'Consolidado · Calibrado JEV',
+    id: 't3-modelo-2', n: 2, titulo: 'Agonistas, moduladores enzimáticos y síntesis', etiqueta: 'Consolidado',
     resumen: 'Estrategias frente al Parkinson, apomorfina, profármaco doble y retención por carga, SAR de fenotiazinas, isomería E/Z del clorprotixeno, ruta del haloperidol y del trifluperidol y antipsicóticos de segunda generación.',
     color: 'var(--teal)', fondo: 'rgba(13, 148, 136, 0.05)', tinta: 'var(--teal-ink)'
   },
   {
-    id: 't3-modelo-3', n: 3, titulo: 'Estereoquímica, retención en SNC y SAR de antipsicóticos', etiqueta: 'Consolidado · Calibrado JEV',
+    id: 't3-modelo-3', n: 3, titulo: 'Estereoquímica, retención en SNC y SAR de antipsicóticos', etiqueta: 'Consolidado',
     resumen: 'Estereoquímica y biosíntesis de la levodopa, depósito de flufenazina, doble profármaco de Bodor, SAR de fenotiazinas y butirofenonas (cloro, carga permanente, pimozida, droperidol) y ruta del trifluperidol.',
     color: '#8b5cf6', fondo: 'rgba(139, 92, 246, 0.05)', tinta: '#6d28d9'
   }
@@ -1204,7 +1204,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                 </span>
               </div>
               <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0 0', lineHeight: 1.3 }}>
-                {selectedModel === 'modelo-fir' ? '10 Preguntas Oficiales FIR' : '15 Preguntas Calibradas JEV System-1'} · Evaluación Continua QFDOS {isProfesor ? '(Modo Profesor)' : '(Portal Alumnado)'}
+                {selectedModel === 'modelo-fir' ? '10 Preguntas Oficiales FIR' : '15 Preguntas'} · Evaluación Continua QFDOS {isProfesor ? '(Modo Profesor)' : '(Portal Alumnado)'}
               </p>
             </div>
           </div>
@@ -1764,7 +1764,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                               <div>
                                 <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--teal-ink)' }}>
-                                  Oficial 2026/27 · Calibrado JEV
+                                  Oficial 2026/27
                                 </span>
                                 <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--teal-ink)', margin: '2px 0 0 0' }}>
                                   Modelo 2 (15 Preguntas)
@@ -1816,7 +1816,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                               <div>
                                 <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#7c3aed' }}>
-                                  Examen Oficial Previo · Claude Code
+                                  Examen Oficial Previo
                                 </span>
                                 <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#6d28d9', margin: '2px 0 0 0' }}>
                                   Modelo 3 (15 Preguntas)
@@ -2164,15 +2164,15 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                           {getModelLabel(selectedModel, 'badge')}:
                         </strong>{' '}
                         {MODELOS_TEMAS_TEST.some(m => m.id === selectedModel)
-                          ? `15 preguntas calibradas JEV: ${MODELOS_TEMAS_TEST.find(m => m.id === selectedModel)!.resumen}`
+                          ? `15 preguntas: ${MODELOS_TEMAS_TEST.find(m => m.id === selectedModel)!.resumen}`
                           : selectedModel === 't2-modelo-1'
                           ? '15 preguntas calibradas Modelo B: clasificación de Ahlquist, transposición de Fries, farmacóforo β₂ en salbutamol, isoetarina vs COMT, puente oximetilénico, estereoquímica CIP y eudismia.'
                           : selectedModel === 't2-modelo-2'
-                          ? '15 preguntas calibradas JEV System-1: bloqueantes α y β, farmacóforo de ariloxipropanolaminas, cardioselectividad β₁, alquilación irreversible vía ion aziridinio (fenoxibenzamina) y estereoquímica CIP.'
+                          ? '15 preguntas: bloqueantes α y β, farmacóforo de ariloxipropanolaminas, cardioselectividad β₁, alquilación irreversible vía ion aziridinio (fenoxibenzamina) y estereoquímica CIP.'
                           : selectedModel === 't2-modelo-3'
-                          ? '15 preguntas calibradas Claude Code: farmacóforo β₂ (Asp113, Ser203/207, Asn293), síntesis orgánica de salbutamol, propranolol y guanetidina, bioisosterismo no clásico y eudismia.'
+                          ? '15 preguntas: farmacóforo β₂ (Asp113, Ser203/207, Asn293), síntesis orgánica de salbutamol, propranolol y guanetidina, bioisosterismo no clásico y eudismia.'
                           : selectedModel === 'modelo-e'
-                          ? '15 preguntas calibradas JEV System-1 (sin retrosíntesis): biosíntesis ChAT, SAR betanecol, eudismia metacolina, síntesis industrial directa, catálisis Ser/His de AChE, 2-PAM, aging, BHE y tubocurarina (1.4 nm).'
+                          ? '15 preguntas (sin retrosíntesis): biosíntesis ChAT, SAR betanecol, eudismia metacolina, síntesis industrial directa, catálisis Ser/His de AChE, 2-PAM, aging, BHE y tubocurarina (1.4 nm).'
                           : selectedModel === 'modelo-fir'
                           ? '10 preguntas reales de exámenes del Ministerio de Sanidad (2020-2025): estabilidad de carbamatos, suxametonio/cetilpiridinio como fármacos blandos, atracurio y Hofmann, oximas y reactivación de AChE, donepezilo, rivastigmina y pirenzepina.'
                           : selectedModel === 'modelo-b'
