@@ -644,8 +644,9 @@ export interface StudentQuestion {
  * v3.99.1 — Cabecera del test: los modelos de los Temas 4 a 7 muestran su nombre (p. ej. «Modelo D») en lugar de «Modelo A Oficial».
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
+ * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
  */
-export const COURSE_DATA_VERSION = '3.99.3';
+export const COURSE_DATA_VERSION = '3.99.4';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];

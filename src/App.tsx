@@ -48,7 +48,7 @@ import { ExamGeneratorModal } from './components/ExamGeneratorModal';
 import { FirSimulatorModal } from './components/FirSimulatorModal';
 import { AdminCmsModal } from './components/AdminCmsModal';
 import { Model3DViewerModal } from './components/Model3DViewerModal';
-import { CartasDocenteModal, BARAJAS } from './components/cartas';
+import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
 import type { TemaCartas } from './components/cartas';
 import { LimiteDeError } from './components/LimiteDeError';
 import { AvisoGrabacionTests } from './components/AvisoGrabacionTests';
@@ -376,7 +376,7 @@ export const App: React.FC = () => {
   const abrirCartas = (tema: TemaCartas = 1) => { setCartasTema(tema); setIsCartasModalOpen(true); };
   // Barajas que ve el alumnado: las de temas publicados o en revisión, nunca las de «Próximamente»
   const barajasVisibles = (Object.keys(BARAJAS).map(Number) as TemaCartas[]).filter(n =>
-    isProfesor || topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente'
+    isProfesor || (!BARAJAS_SOLO_DOCENTE.includes(n) && topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente')
   );
   const [publicadoEn, setPublicadoEn] = useState<string>(contenidoEnCache()?.publicadoEn ?? '');
 
@@ -586,6 +586,8 @@ export const App: React.FC = () => {
         abrirCartas(5);
       } else if (raw === 'cartas-tema-06') {
         abrirCartas(6);
+      } else if (raw === 'cartas-tema-07') {
+        abrirCartas(7);
       } else {
         setIsCartasModalOpen(false);
       }
