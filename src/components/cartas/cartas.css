@@ -540,6 +540,14 @@
   transition: width 300ms ease;
 }
 
+.qf-indice em.qf-indice-sf {
+  font-size: 6.5px;
+  font-style: normal;
+  opacity: 0.6;
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+
 .qf-indice em {
   font-family: var(--font-mono, 'Roboto Mono', monospace);
   font-size: 10.5px;

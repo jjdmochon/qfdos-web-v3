@@ -4,7 +4,7 @@
   "asignatura": "Química Farmacéutica II (QFDOS)",
   "curso": "2026/2027",
   "grupo": "E",
-  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí, no valores experimentales. Fórmulas, masas, acciones, indicaciones y estado regulatorio son datos reales (estado a 14-oct-2026; referencia España/UE, con EE. UU. cuando difiere; fuente: estado_regulatorio_farmacos_tema1.md). Estructuras generadas con RDKit desde los SMILES; la carta de organofosforados usa el paratión como representante de la clase, y las de vareniclina, fisostigmina, tacrina, ecotiopato y tubocurarina, el SMILES de ChEMBL.",
+  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema los índices que tienen fuente citable están recalibrados (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la penetración en el SNC (BHE/P-gp). Cuando no hay fuente fiable, el índice se muestra como «sin fuente» en la carta. La relevancia sigue siendo criterio docente.",
   "grupos": {
     "agonista": "Agonistas",
     "ache": "Anticolinesterásicos",
@@ -56,12 +56,12 @@
       "smiles": "CC(=O)OCC[N+](C)(C)C",
       "estructura": "estructuras/acetilcolina.svg",
       "indices": {
-        "AFI": 95,
-        "SEL": 20,
-        "EST": 5,
-        "ORA": 2,
-        "SNC": 10,
-        "DUR": 5
+        "AFI": 66,
+        "SEL": null,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Solo intraocular",
@@ -84,12 +84,12 @@
       "smiles": "CC(=O)OC(C)C[N+](C)(C)C",
       "estructura": "estructuras/metacolina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 85,
-        "EST": 35,
-        "ORA": 5,
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
         "SNC": 8,
-        "DUR": 25
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Solo diagnóstico",
@@ -112,12 +112,12 @@
       "smiles": "C[N+](C)(C)CCOC(N)=O",
       "estructura": "estructuras/carbacol.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 30,
-        "EST": 92,
-        "ORA": 12,
-        "SNC": 8,
-        "DUR": 70
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "Intraocular · Miostat",
@@ -140,12 +140,12 @@
       "smiles": "CC(C[N+](C)(C)C)OC(N)=O",
       "estructura": "estructuras/betanecol.svg",
       "indices": {
-        "AFI": 78,
-        "SEL": 90,
-        "EST": 92,
-        "ORA": 40,
-        "SNC": 5,
-        "DUR": 72
+        "AFI": 15,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": 8,
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "Myo Hermes · Urecholine",
@@ -168,12 +168,12 @@
       "smiles": "CC[C@@H]1C(=O)OC[C@H]1Cc1cncn1C",
       "estructura": "estructuras/pilocarpina.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 78,
-        "EST": 95,
-        "ORA": 65,
-        "SNC": 45,
-        "DUR": 55
+        "AFI": 26,
+        "SEL": null,
+        "EST": 35,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Colirio · Salagen · Vuity",
@@ -196,12 +196,12 @@
       "smiles": "C[C@H]1O[C@@H](C[N+](C)(C)C)C[C@@H]1O",
       "estructura": "estructuras/muscarina.svg",
       "indices": {
-        "AFI": 88,
-        "SEL": 95,
-        "EST": 95,
-        "ORA": 30,
-        "SNC": 5,
-        "DUR": 60
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "nunca",
       "estadoCorto": "Toxina de setas",
@@ -224,12 +224,12 @@
       "smiles": "CN1CCC[C@H]1c1cccnc1",
       "estructura": "estructuras/nicotina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 88,
-        "EST": 95,
-        "ORA": 30,
-        "SNC": 95,
-        "DUR": 35
+        "AFI": 77,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 40,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Sin receta · sustitutiva",
@@ -252,12 +252,12 @@
       "smiles": "c1cnc2cc3c(cc2n1)[C@@H]1CNC[C@H]3C1",
       "estructura": "estructuras/vareniclina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 75,
-        "EST": 90,
-        "ORA": 95,
-        "SNC": 90,
-        "DUR": 75
+        "AFI": 96,
+        "SEL": 67,
+        "EST": 85,
+        "ORA": 90,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "reintroducido",
       "estadoCorto": "Lotes retirados 2021 · genérico",
@@ -280,12 +280,12 @@
       "smiles": "CN(C)C(=O)Oc1cccc([N+](C)(C)C)c1",
       "estructura": "estructuras/neostigmina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 60,
-        "EST": 95,
-        "ORA": 15,
-        "SNC": 5,
-        "DUR": 45
+        "AFI": 69,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": 8,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Reversión del bloqueo",
@@ -308,12 +308,12 @@
       "smiles": "CNC(=O)Oc1ccc2c(c1)[C@]1(C)CCN(C)[C@@H]1N2C",
       "estructura": "estructuras/fisostigmina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 60,
-        "EST": 40,
-        "ORA": 20,
-        "SNC": 85,
-        "DUR": 25
+        "AFI": null,
+        "SEL": null,
+        "EST": 15,
+        "ORA": 2,
+        "SNC": 80,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Suministro irregular",
@@ -336,12 +336,12 @@
       "smiles": "Nc1c2c(nc3ccccc13)CCCC2",
       "estructura": "estructuras/tacrina.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 40,
-        "EST": 50,
-        "ORA": 60,
-        "SNC": 85,
-        "DUR": 25
+        "AFI": 58,
+        "SEL": null,
+        "EST": 15,
+        "ORA": 17,
+        "SNC": null,
+        "DUR": 45
       },
       "estado": "retirado",
       "estadoCorto": "Hepatotoxicidad · 2013",
@@ -364,12 +364,12 @@
       "smiles": "COc1cc2c(cc1OC)C(=O)C(CC1CCN(Cc3ccccc3)CC1)C2",
       "estructura": "estructuras/donepezilo.svg",
       "indices": {
-        "AFI": 88,
-        "SEL": 90,
-        "EST": 95,
-        "ORA": 92,
-        "SNC": 90,
-        "DUR": 88
+        "AFI": null,
+        "SEL": 60,
+        "EST": 35,
+        "ORA": 100,
+        "SNC": 80,
+        "DUR": 90
       },
       "estado": "uso",
       "estadoCorto": "Aricept · genéricos",
@@ -392,12 +392,12 @@
       "smiles": "CCOP(=S)(OCC)Oc1ccc([N+](=O)[O-])cc1",
       "estructura": "estructuras/organofosforados.svg",
       "indices": {
-        "AFI": 95,
-        "SEL": 15,
-        "EST": 99,
-        "ORA": 60,
-        "SNC": 85,
-        "DUR": 95
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 68,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "retirado",
       "estadoCorto": "Paratión prohibido · UE 2001",
@@ -420,12 +420,12 @@
       "smiles": "CCOP(=O)(OCC)SCC[N+](C)(C)C",
       "estructura": "estructuras/ecotiopato.svg",
       "indices": {
-        "AFI": 92,
-        "SEL": 20,
-        "EST": 95,
-        "ORA": 2,
-        "SNC": 5,
-        "DUR": 95
+        "AFI": null,
+        "SEL": 60,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "descatalogado",
       "estadoCorto": "Phospholine Iodide · 2021",
@@ -448,12 +448,12 @@
       "smiles": "C[n+]1ccccc1/C=N/O",
       "estructura": "estructuras/pralidoxima.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 85,
-        "EST": 95,
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
         "ORA": 25,
-        "SNC": 5,
-        "DUR": 30
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Antídoto hospitalario",
@@ -477,11 +477,11 @@
       "estructura": "estructuras/atropina.svg",
       "indices": {
         "AFI": 92,
-        "SEL": 88,
-        "EST": 95,
-        "ORA": 75,
-        "SNC": 70,
-        "DUR": 60
+        "SEL": 20,
+        "EST": 57,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Colirio 0,01 % · miopía",
@@ -504,12 +504,12 @@
       "smiles": "CCCC[N+]1(C)[C@@H]2C[C@@H](OC(=O)C(CO)c3ccccc3)C[C@H]1[C@@H]1O[C@H]12",
       "estructura": "estructuras/butilescopolamina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 85,
-        "EST": 95,
-        "ORA": 10,
-        "SNC": 2,
-        "DUR": 40
+        "AFI": null,
+        "SEL": 20,
+        "EST": 57,
+        "ORA": 1,
+        "SNC": 8,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Buscapina",
@@ -532,12 +532,12 @@
       "smiles": "OC(CCN1CCCCC1)(c1ccccc1)C1CCCCC1",
       "estructura": "estructuras/trihexifenidilo.svg",
       "indices": {
-        "AFI": 78,
-        "SEL": 70,
-        "EST": 95,
-        "ORA": 85,
-        "SNC": 88,
-        "DUR": 55
+        "AFI": null,
+        "SEL": 20,
+        "EST": null,
+        "ORA": 70,
+        "SNC": null,
+        "DUR": 60
       },
       "estado": "uso",
       "estadoCorto": "Artane",
@@ -560,12 +560,12 @@
       "smiles": "COc1cc2c3cc1Oc1cc(ccc1O)C[C@@H]1c4c(cc(OC)c(O)c4Oc4ccc(cc4)C[C@@H]3N(C)CC2)CC[N+]1(C)C",
       "estructura": "estructuras/tubocurarina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 55,
-        "EST": 80,
-        "ORA": 2,
-        "SNC": 2,
-        "DUR": 70
+        "AFI": null,
+        "SEL": null,
+        "EST": 85,
+        "ORA": 0,
+        "SNC": 8,
+        "DUR": 25
       },
       "estado": "descatalogado",
       "estadoCorto": "Desplazada por el atracurio",
@@ -588,12 +588,12 @@
       "smiles": "COc1ccc(C[C@@H]2c3cc(OC)c(OC)cc3CC[N+]2(C)CCC(=O)OCCCCCOC(=O)CC[N+]2(C)CCc3cc(OC)c(OC)cc3[C@H]2Cc2ccc(OC)c(OC)c2)cc1OC",
       "estructura": "estructuras/atracurio.svg",
       "indices": {
-        "AFI": 88,
-        "SEL": 85,
-        "EST": 60,
-        "ORA": 2,
-        "SNC": 2,
-        "DUR": 40
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Desplazado por cisatracurio",

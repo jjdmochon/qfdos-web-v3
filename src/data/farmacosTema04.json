@@ -4,7 +4,7 @@
   "asignatura": "Química Farmacéutica II (QFDOS)",
   "curso": "2026/2027",
   "grupo": "E",
-  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí, no valores experimentales. Fórmulas, masas, acciones, indicaciones y estado regulatorio son datos reales (estado a 14-oct-2026; referencia España/UE, con EE. UU. cuando difiere; fuente: estado_regulatorio_farmacos_tema4.md). Estructuras generadas con RDKit desde estructuras_qfdos.csv del Tema 4 (QFDOS-170 a 240).",
+  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema los índices que tienen fuente citable están recalibrados (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la penetración en el SNC (BHE/P-gp). Cuando no hay fuente fiable, el índice se muestra como «sin fuente» en la carta. La relevancia sigue siendo criterio docente.",
   "grupos": {
     "triciclico": "Tricíclicos",
     "imao": "IMAO y tiramina",
@@ -72,12 +72,12 @@
       "smiles": "CN(C)CCCN1c2ccccc2CCc2ccccc21",
       "estructura": "estructuras/imipramina.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 20,
-        "EST": 40,
-        "ORA": 75,
-        "SNC": 85,
-        "DUR": 60
+        "AFI": null,
+        "SEL": null,
+        "EST": 20,
+        "ORA": 50,
+        "SNC": null,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Tofranil",
@@ -101,12 +101,12 @@
       "smiles": "CNCCCN1c2ccccc2CCc2ccccc21",
       "estructura": "estructuras/desipramina.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 55,
-        "EST": 45,
+        "AFI": null,
+        "SEL": 60,
+        "EST": 15,
         "ORA": 70,
-        "SNC": 80,
-        "DUR": 65
+        "SNC": null,
+        "DUR": 75
       },
       "estado": "fuera",
       "estadoCorto": "EE. UU. (Norpramin)",
@@ -130,12 +130,12 @@
       "smiles": "CN(C)CCC=C1c2ccccc2CCc2ccccc21",
       "estructura": "estructuras/amitriptilina.svg",
       "indices": {
-        "AFI": 72,
-        "SEL": 15,
-        "EST": 40,
-        "ORA": 75,
-        "SNC": 85,
-        "DUR": 65
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 60,
+        "SNC": null,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -159,12 +159,12 @@
       "smiles": "OCCN1CCN(CCCN2c3ccccc3C=Cc3ccccc32)CC1",
       "estructura": "estructuras/opipramol.svg",
       "indices": {
-        "AFI": 60,
-        "SEL": 40,
-        "EST": 50,
-        "ORA": 80,
-        "SNC": 75,
-        "DUR": 55
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 94,
+        "SNC": null,
+        "DUR": 60
       },
       "estado": "fuera",
       "estadoCorto": "Alemania (Insidon)",
@@ -188,11 +188,11 @@
       "smiles": "CN1CCC(CC1)=C1c2ccccc2C=Cc2ccccc21",
       "estructura": "estructuras/ciproheptadina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 20,
-        "EST": 55,
-        "ORA": 85,
-        "SNC": 75,
+        "AFI": null,
+        "SEL": 22,
+        "EST": 60,
+        "ORA": 70,
+        "SNC": null,
         "DUR": 60
       },
       "estado": "uso",
@@ -217,12 +217,12 @@
       "smiles": "NNC(=O)c1ccncc1",
       "estructura": "estructuras/isoniazida.svg",
       "indices": {
-        "AFI": 20,
-        "SEL": 30,
-        "EST": 40,
-        "ORA": 90,
-        "SNC": 40,
-        "DUR": 40
+        "AFI": null,
+        "SEL": 20,
+        "EST": null,
+        "ORA": 70,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Tuberculostático",
@@ -246,12 +246,12 @@
       "smiles": "CC(C)NNC(=O)c1ccncc1",
       "estructura": "estructuras/iproniazida.svg",
       "indices": {
-        "AFI": 65,
-        "SEL": 10,
-        "EST": 40,
-        "ORA": 80,
-        "SNC": 70,
-        "DUR": 90
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 99,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "retirado",
       "estadoCorto": "Hepatotoxicidad",
@@ -275,12 +275,12 @@
       "smiles": "CN(CC#C)Cc1ccccc1",
       "estructura": "estructuras/pargilina.svg",
       "indices": {
-        "AFI": 65,
-        "SEL": 35,
-        "EST": 50,
-        "ORA": 80,
-        "SNC": 75,
-        "DUR": 85
+        "AFI": null,
+        "SEL": 46,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "descatalogado",
       "estadoCorto": "Antihipertensivo abandonado",
@@ -304,12 +304,12 @@
       "smiles": "CN(CCCOc1ccc(Cl)cc1Cl)CC#C",
       "estructura": "estructuras/clorgilina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 90,
-        "EST": 50,
-        "ORA": 60,
-        "SNC": 70,
-        "DUR": 85
+        "AFI": 65,
+        "SEL": null,
+        "EST": null,
+        "ORA": 70,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "nunca",
       "estadoCorto": "Herramienta",
@@ -333,12 +333,12 @@
       "smiles": "O=C(NCCN1CCOCC1)c1ccc(Cl)cc1",
       "estructura": "estructuras/meclobemida.svg",
       "indices": {
-        "AFI": 60,
-        "SEL": 80,
-        "EST": 55,
-        "ORA": 85,
-        "SNC": 75,
-        "DUR": 30
+        "AFI": null,
+        "SEL": null,
+        "EST": 15,
+        "ORA": 60,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Manerix",
@@ -362,12 +362,12 @@
       "smiles": "NCCc1ccc(O)cc1",
       "estructura": "estructuras/tiramina.svg",
       "indices": {
-        "AFI": 40,
-        "SEL": 20,
-        "EST": 5,
-        "ORA": 10,
-        "SNC": 5,
-        "DUR": 10
+        "AFI": 61,
+        "SEL": null,
+        "EST": null,
+        "ORA": null,
+        "SNC": 8,
+        "DUR": null
       },
       "estado": "endogeno",
       "estadoCorto": "Dieta",
@@ -391,12 +391,12 @@
       "smiles": "NCCc1c[nH]c2ccc(O)cc12",
       "estructura": "estructuras/serotonina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 10,
-        "EST": 5,
-        "ORA": 2,
-        "SNC": 2,
-        "DUR": 5
+        "AFI": null,
+        "SEL": 20,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "endogeno",
       "estadoCorto": "Endógeno",
@@ -420,12 +420,12 @@
       "smiles": "COc1ccc2[nH]cc(CCNC(C)=O)c2c1",
       "estructura": "estructuras/melatonina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 70,
-        "EST": 20,
-        "ORA": 30,
-        "SNC": 80,
-        "DUR": 15
+        "AFI": null,
+        "SEL": 50,
+        "EST": 15,
+        "ORA": 3,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Circadin, Slenyto",
@@ -449,12 +449,12 @@
       "smiles": "CNCCC(Oc1ccc(cc1)C(F)(F)F)c1ccccc1",
       "estructura": "estructuras/fluoxetina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 75,
-        "EST": 70,
-        "ORA": 90,
-        "SNC": 90,
-        "DUR": 95
+        "AFI": null,
+        "SEL": 80,
+        "EST": null,
+        "ORA": 70,
+        "SNC": 80,
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -478,12 +478,12 @@
       "smiles": "CN(C)CCCC1(OCc2cc(C#N)ccc21)c1ccc(F)cc1",
       "estructura": "estructuras/citalopram.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 90,
-        "EST": 65,
-        "ORA": 85,
-        "SNC": 85,
-        "DUR": 70
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 80,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "restringido",
       "estadoCorto": "Máx. 40 mg/día",
@@ -507,12 +507,12 @@
       "smiles": "CN(C)CCC[C@]1(OCc2cc(C#N)ccc21)c1ccc(F)cc1",
       "estructura": "estructuras/escitalopram.svg",
       "indices": {
-        "AFI": 92,
-        "SEL": 92,
-        "EST": 65,
-        "ORA": 85,
-        "SNC": 85,
-        "DUR": 70
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 80,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -536,12 +536,12 @@
       "smiles": "CN[C@H]1CC[C@H](C2=CC=CC=C12)C3=CC(=C(C=C3)Cl)Cl",
       "estructura": "estructuras/sertralina.svg",
       "indices": {
-        "AFI": 90,
-        "SEL": 75,
-        "EST": 60,
-        "ORA": 75,
-        "SNC": 90,
-        "DUR": 70
+        "AFI": null,
+        "SEL": 80,
+        "EST": 20,
+        "ORA": 20,
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -565,12 +565,12 @@
       "smiles": "CCN(CC)C(=O)[C@H]1CN([C@@H]2CC3=CNC4=CC=CC(=C34)C2=C1)C",
       "estructura": "estructuras/lsd.svg",
       "indices": {
-        "AFI": 95,
-        "SEL": 20,
-        "EST": 40,
-        "ORA": 80,
-        "SNC": 95,
-        "DUR": 60
+        "AFI": 66,
+        "SEL": 39,
+        "EST": 15,
+        "ORA": 71,
+        "SNC": 80,
+        "DUR": 45
       },
       "estado": "controlado",
       "estadoCorto": "Sin uso médico",
@@ -594,12 +594,12 @@
       "smiles": "CC[C@@H](CO)NC(=O)[C@H]1CN([C@@H]2CC3=CN(C4=CC=CC(=C34)C2=C1)C)C",
       "estructura": "estructuras/metisergida.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 30,
-        "EST": 50,
-        "ORA": 60,
-        "SNC": 60,
-        "DUR": 55
+        "AFI": null,
+        "SEL": 20,
+        "EST": null,
+        "ORA": 13,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "retirado",
       "estadoCorto": "Fibrosis",
@@ -623,12 +623,12 @@
       "smiles": "NCCc1c[nH]c2ccc(C(N)=O)cc12",
       "estructura": "estructuras/5-ct.svg",
       "indices": {
-        "AFI": 90,
-        "SEL": 15,
-        "EST": 10,
-        "ORA": 5,
-        "SNC": 10,
-        "DUR": 10
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "nunca",
       "estadoCorto": "Herramienta",
@@ -652,11 +652,11 @@
       "smiles": "CNS(=O)(=O)Cc1ccc2[nH]cc(CCN(C)C)c2c1",
       "estructura": "estructuras/sumatriptan.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 80,
-        "EST": 45,
-        "ORA": 15,
-        "SNC": 20,
+        "AFI": 62,
+        "SEL": 30,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
         "DUR": 25
       },
       "estado": "uso",
@@ -681,12 +681,12 @@
       "smiles": "CN(C)CCc1c[nH]c2ccc(C[C@H]3COC(=O)N3)cc12",
       "estructura": "estructuras/zolmitriptan.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 80,
-        "EST": 55,
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
         "ORA": 40,
-        "SNC": 45,
-        "DUR": 35
+        "SNC": null,
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -710,12 +710,12 @@
       "smiles": "CN(C)CCc1c[nH]c2ccc(CS(=O)(=O)N3CCCC3)cc12",
       "estructura": "estructuras/almotriptan.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 80,
-        "EST": 60,
-        "ORA": 70,
-        "SNC": 40,
-        "DUR": 35
+        "AFI": null,
+        "SEL": 44,
+        "EST": 57,
+        "ORA": 69,
+        "SNC": 8,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Almogran (Almirall)",
@@ -739,12 +739,12 @@
       "smiles": "CN1CCC(CC1)C(=O)c1cccc(NC(=O)c2c(F)cc(F)cc2F)n1",
       "estructura": "estructuras/lasmiditan.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 85,
-        "EST": 60,
-        "ORA": 40,
-        "SNC": 85,
-        "DUR": 35
+        "AFI": 77,
+        "SEL": 80,
+        "EST": null,
+        "ORA": 50,
+        "SNC": 80,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Rayvow (UE, 2022)",
@@ -768,12 +768,12 @@
       "smiles": "CCCN(CCC)C1CCc2cccc(O)c2C1",
       "estructura": "estructuras/8-oh-dpat.svg",
       "indices": {
-        "AFI": 92,
-        "SEL": 50,
-        "EST": 20,
-        "ORA": 10,
-        "SNC": 85,
-        "DUR": 15
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": 80,
+        "DUR": null
       },
       "estado": "nunca",
       "estadoCorto": "Herramienta",
@@ -797,11 +797,11 @@
       "smiles": "O=C1CC2(CCCC2)CC(=O)N1CCCCN1CCN(c2ncccn2)CC1",
       "estructura": "estructuras/buspirona.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 55,
-        "EST": 20,
-        "ORA": 5,
-        "SNC": 75,
+        "AFI": 66,
+        "SEL": null,
+        "EST": 15,
+        "ORA": 4,
+        "SNC": null,
         "DUR": 25
       },
       "estado": "fuera",
@@ -826,12 +826,12 @@
       "smiles": "O=C1c2ccccc2S(=O)(=O)N1CCCCN1CCN(c2ncccn2)CC1",
       "estructura": "estructuras/ipsapirona.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 70,
-        "EST": 30,
-        "ORA": 30,
-        "SNC": 70,
-        "DUR": 30
+        "AFI": null,
+        "SEL": null,
+        "EST": 20,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "nunca",
       "estadoCorto": "No comercializada",
@@ -855,12 +855,12 @@
       "smiles": "CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)OC(=O)C3=CC=CC=C3)C(=O)OC",
       "estructura": "estructuras/cocaina.svg",
       "indices": {
-        "AFI": 30,
-        "SEL": 10,
-        "EST": 30,
-        "ORA": 30,
-        "SNC": 90,
-        "DUR": 20
+        "AFI": 40,
+        "SEL": null,
+        "EST": 20,
+        "ORA": null,
+        "SNC": 80,
+        "DUR": 25
       },
       "estado": "controlado",
       "estadoCorto": "Anestésico tópico (EE. UU.)",
@@ -884,12 +884,12 @@
       "smiles": "CN1[C@@H]2CC[C@H]1C[C@H](C2)OC(=O)c1c[nH]c2ccccc12",
       "estructura": "estructuras/tropisetron.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 75,
-        "EST": 60,
+        "AFI": null,
+        "SEL": null,
+        "EST": 20,
         "ORA": 60,
-        "SNC": 20,
-        "DUR": 50
+        "SNC": null,
+        "DUR": null
       },
       "estado": "descatalogado",
       "estadoCorto": "Retirada comercial",
@@ -913,11 +913,11 @@
       "smiles": "CN1[C@@H]2CCC[C@H]1C[C@H](C2)NC(=O)c1nn(C)c2ccccc12",
       "estructura": "estructuras/granisetron.svg",
       "indices": {
-        "AFI": 90,
-        "SEL": 90,
-        "EST": 60,
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
         "ORA": 60,
-        "SNC": 20,
+        "SNC": null,
         "DUR": 60
       },
       "estado": "uso",
@@ -942,12 +942,12 @@
       "smiles": "Cc1nccn1CC1CCc2c(C1=O)c1ccccc1n2C",
       "estructura": "estructuras/ondansetron.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 85,
-        "EST": 55,
+        "AFI": 69,
+        "SEL": 80,
+        "EST": 35,
         "ORA": 60,
-        "SNC": 20,
-        "DUR": 40
+        "SNC": 80,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Genéricos",
@@ -971,11 +971,11 @@
       "smiles": "O=C1N([C@@H]2CN3CCC2CC3)C[C@H]2CCCc3cccc1c32",
       "estructura": "estructuras/palonosetron.svg",
       "indices": {
-        "AFI": 97,
-        "SEL": 90,
-        "EST": 70,
-        "ORA": 60,
-        "SNC": 20,
+        "AFI": 99,
+        "SEL": null,
+        "EST": null,
+        "ORA": 100,
+        "SNC": null,
         "DUR": 90
       },
       "estado": "uso",
@@ -1000,12 +1000,12 @@
       "smiles": "CCN(CC)CCNC(=O)c1cc(Cl)c(N)cc1OC",
       "estructura": "estructuras/metoclopramida.svg",
       "indices": {
-        "AFI": 50,
-        "SEL": 30,
-        "EST": 55,
-        "ORA": 80,
-        "SNC": 60,
-        "DUR": 30
+        "AFI": 58,
+        "SEL": 20,
+        "EST": null,
+        "ORA": 100,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "restringido",
       "estadoCorto": "Máx. 5 días",

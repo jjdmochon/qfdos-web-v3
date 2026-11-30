@@ -4,7 +4,7 @@
   "asignatura": "Química Farmacéutica II (QFDOS)",
   "curso": "2026/2027",
   "grupo": "E",
-  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí, no valores experimentales. Fórmulas, masas, acciones, indicaciones y estado regulatorio son datos reales (estado a 14-oct-2026; referencia España/UE, con EE. UU. cuando difiere; fuente: estado_regulatorio_farmacos_tema2.md). Estructuras generadas con RDKit desde estructuras_qfdos.csv (QFDOS-046 a 126), con el SMILES al dorso de cada carta. Isoprenalina, isoetarina, salbutamol, terbutalina, salmeterol, formoterol, anfetamina, dicloroisoproterenol, pronetalol, practolol y fenoxibenzamina se dibujan como racematos, que es como se usaron; el resto, con la configuración del eutómero.",
+  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema los índices que tienen fuente citable están recalibrados (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la penetración en el SNC (BHE/P-gp). Cuando no hay fuente fiable, el índice se muestra como «sin fuente» en la carta. La relevancia sigue siendo criterio docente.",
   "grupos": {
     "endogena": "Catecolaminas",
     "presinaptico": "Síntesis y almacenamiento",
@@ -58,12 +58,12 @@
       "smiles": "NC[C@H](O)c1ccc(O)c(O)c1",
       "estructura": "estructuras/noradrenalina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 40,
-        "EST": 5,
-        "ORA": 2,
-        "SNC": 5,
-        "DUR": 5
+        "AFI": null,
+        "SEL": 60,
+        "EST": 35,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Uso hospitalario IV",
@@ -87,12 +87,12 @@
       "smiles": "CNC[C@H](O)c1ccc(O)c(O)c1",
       "estructura": "estructuras/adrenalina.svg",
       "indices": {
-        "AFI": 92,
-        "SEL": 20,
-        "EST": 5,
-        "ORA": 2,
-        "SNC": 5,
-        "DUR": 8
+        "AFI": 78,
+        "SEL": null,
+        "EST": null,
+        "ORA": 20,
+        "SNC": 8,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Autoinyector · IV · nasal",
@@ -116,12 +116,12 @@
       "smiles": "NCCc1ccc(O)c(O)c1",
       "estructura": "estructuras/dopamina.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 25,
-        "EST": 5,
-        "ORA": 2,
-        "SNC": 3,
-        "DUR": 5
+        "AFI": 83,
+        "SEL": null,
+        "EST": null,
+        "ORA": 3,
+        "SNC": 8,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Uso hospitalario IV",
@@ -145,11 +145,11 @@
       "smiles": "N[C@@H](Cc1ccc(O)c(O)c1)C(=O)O",
       "estructura": "estructuras/levodopa.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 55,
-        "EST": 30,
-        "ORA": 40,
-        "SNC": 75,
+        "AFI": null,
+        "SEL": null,
+        "EST": 15,
+        "ORA": 41,
+        "SNC": 80,
         "DUR": 25
       },
       "estado": "uso",
@@ -174,12 +174,12 @@
       "smiles": "C[C@](N)(Cc1ccc(O)c(O)c1)C(=O)O",
       "estructura": "estructuras/metildopa.svg",
       "indices": {
-        "AFI": 65,
-        "SEL": 70,
-        "EST": 50,
-        "ORA": 50,
+        "AFI": null,
+        "SEL": 60,
+        "EST": 20,
+        "ORA": 25,
         "SNC": 80,
-        "DUR": 60
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "Aldomet · embarazo",
@@ -203,12 +203,12 @@
       "smiles": "C[C@@](Cc1ccc(O)c(O)c1)(NN)C(=O)O",
       "estructura": "estructuras/carbidopa.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 85,
-        "EST": 80,
-        "ORA": 70,
-        "SNC": 5,
-        "DUR": 55
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 88,
+        "SNC": 8,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Sinemet · Stalevo",
@@ -232,12 +232,12 @@
       "smiles": "COC(=O)[C@H]1[C@H]2C[C@@H]3c4[nH]c5cc(OC)ccc5c4CCN3C[C@H]2C[C@@H](OC(=O)c2cc(OC)c(OC)c(OC)c2)[C@@H]1OC",
       "estructura": "estructuras/reserpina.svg",
       "indices": {
-        "AFI": 95,
-        "SEL": 30,
-        "EST": 80,
+        "AFI": null,
+        "SEL": null,
+        "EST": 15,
         "ORA": 50,
-        "SNC": 85,
-        "DUR": 95
+        "SNC": 80,
+        "DUR": null
       },
       "estado": "descatalogado",
       "estadoCorto": "Sin sustituto directo",
@@ -261,11 +261,11 @@
       "smiles": "N=C(N)NCCN1CCCCCCC1",
       "estructura": "estructuras/guanetidina.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 70,
-        "EST": 85,
-        "ORA": 30,
-        "SNC": 2,
+        "AFI": null,
+        "SEL": null,
+        "EST": 60,
+        "ORA": null,
+        "SNC": 8,
         "DUR": 90
       },
       "estado": "descatalogado",
@@ -290,12 +290,12 @@
       "smiles": "CN[C@@H](C)[C@H](O)c1ccccc1",
       "estructura": "estructuras/efedrina.svg",
       "indices": {
-        "AFI": 50,
-        "SEL": 25,
-        "EST": 90,
-        "ORA": 90,
-        "SNC": 55,
-        "DUR": 65
+        "AFI": null,
+        "SEL": null,
+        "EST": 60,
+        "ORA": 88,
+        "SNC": null,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "IV en anestesia",
@@ -319,12 +319,12 @@
       "smiles": "CC(N)Cc1ccccc1",
       "estructura": "estructuras/anfetamina.svg",
       "indices": {
-        "AFI": 75,
-        "SEL": 40,
-        "EST": 90,
-        "ORA": 92,
-        "SNC": 95,
-        "DUR": 70
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 25,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "restringido",
       "estadoCorto": "Estupefaciente · TDAH",
@@ -348,12 +348,12 @@
       "smiles": "CC(C)NCC(O)c1ccc(O)c(O)c1",
       "estructura": "estructuras/isoprenalina.svg",
       "indices": {
-        "AFI": 92,
+        "AFI": null,
         "SEL": 60,
-        "EST": 10,
-        "ORA": 5,
-        "SNC": 5,
-        "DUR": 15
+        "EST": 20,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Uso hospitalario IV",
@@ -377,12 +377,12 @@
       "smiles": "CCC(NC(C)C)C(O)c1ccc(O)c(O)c1",
       "estructura": "estructuras/isoetarina.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 65,
-        "EST": 10,
-        "ORA": 5,
-        "SNC": 5,
-        "DUR": 15
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "descatalogado",
       "estadoCorto": "Desplazada por salbutamol",
@@ -406,12 +406,12 @@
       "smiles": "CNC[C@H](O)c1cccc(O)c1",
       "estructura": "estructuras/fenilefrina.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 85,
-        "EST": 50,
-        "ORA": 30,
-        "SNC": 5,
-        "DUR": 40
+        "AFI": 31,
+        "SEL": 80,
+        "EST": 60,
+        "ORA": 38,
+        "SNC": null,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Colirio · IV · tópico",
@@ -435,11 +435,11 @@
       "smiles": "CC(C)(C)NCC(O)c1ccc(O)c(CO)c1",
       "estructura": "estructuras/salbutamol.svg",
       "indices": {
-        "AFI": 80,
-        "SEL": 88,
-        "EST": 75,
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
         "ORA": 50,
-        "SNC": 5,
+        "SNC": 8,
         "DUR": 45
       },
       "estado": "uso",
@@ -464,12 +464,12 @@
       "smiles": "OCc1cc(C(O)CNCCCCCCOCCCCc2ccccc2)ccc1O",
       "estructura": "estructuras/salmeterol.svg",
       "indices": {
-        "AFI": 88,
-        "SEL": 95,
-        "EST": 85,
-        "ORA": 5,
-        "SNC": 5,
-        "DUR": 85
+        "AFI": null,
+        "SEL": null,
+        "EST": 20,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Asma: siempre con CI",
@@ -493,12 +493,12 @@
       "smiles": "COc1ccc(CC(C)NCC(O)c2ccc(O)c(NC=O)c2)cc1",
       "estructura": "estructuras/formoterol.svg",
       "indices": {
-        "AFI": 92,
-        "SEL": 90,
-        "EST": 85,
-        "ORA": 5,
-        "SNC": 5,
-        "DUR": 82
+        "AFI": null,
+        "SEL": null,
+        "EST": 35,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 60
       },
       "estado": "uso",
       "estadoCorto": "Asma: siempre con CI",
@@ -522,12 +522,12 @@
       "smiles": "CCc1cc2c(cc1CC)CC(NC[C@H](O)c1ccc(O)c3[nH]c(=O)ccc13)C2",
       "estructura": "estructuras/indacaterol.svg",
       "indices": {
-        "AFI": 90,
-        "SEL": 88,
-        "EST": 92,
-        "ORA": 5,
-        "SNC": 5,
-        "DUR": 97
+        "AFI": 67,
+        "SEL": 60,
+        "EST": 15,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "uso",
       "estadoCorto": "EPOC · asma con mometasona",
@@ -551,12 +551,12 @@
       "smiles": "CC(C)(C)NCC(O)c1cc(O)cc(O)c1",
       "estructura": "estructuras/terbutalina.svg",
       "indices": {
-        "AFI": 78,
-        "SEL": 85,
-        "EST": 80,
-        "ORA": 40,
-        "SNC": 5,
-        "DUR": 50
+        "AFI": 26,
+        "SEL": null,
+        "EST": null,
+        "ORA": 10,
+        "SNC": null,
+        "DUR": 45
       },
       "estado": "restringido",
       "estadoCorto": "Fuera de obstetricia oral",
@@ -580,12 +580,12 @@
       "smiles": "CC(C)NC[C@H](O)COc1cccc2ccccc12",
       "estructura": "estructuras/propranolol.svg",
       "indices": {
-        "AFI": 90,
-        "SEL": 30,
-        "EST": 70,
-        "ORA": 30,
-        "SNC": 85,
-        "DUR": 55
+        "AFI": 99,
+        "SEL": 20,
+        "EST": 20,
+        "ORA": 25,
+        "SNC": 80,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Sumial · Hemangiol",
@@ -609,12 +609,12 @@
       "smiles": "CC(C)NCC(O)c1ccc(Cl)c(Cl)c1",
       "estructura": "estructuras/dicloroisoproterenol.svg",
       "indices": {
-        "AFI": 60,
-        "SEL": 30,
-        "EST": 75,
-        "ORA": 50,
-        "SNC": 50,
-        "DUR": 40
+        "AFI": 54,
+        "SEL": 20,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 10
       },
       "estado": "nunca",
       "estadoCorto": "Herramienta de laboratorio",
@@ -638,12 +638,12 @@
       "smiles": "CC(C)NCC(O)c1ccc2ccccc2c1",
       "estructura": "estructuras/pronetalol.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 30,
-        "EST": 65,
-        "ORA": 60,
-        "SNC": 70,
-        "DUR": 45
+        "AFI": null,
+        "SEL": null,
+        "EST": 60,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "retirado",
       "estadoCorto": "Alderlin · tumores en ratón",
@@ -667,12 +667,12 @@
       "smiles": "CC(=O)Nc1ccc(OCC(O)CNC(C)C)cc1",
       "estructura": "estructuras/practolol.svg",
       "indices": {
-        "AFI": 70,
-        "SEL": 80,
-        "EST": 85,
-        "ORA": 90,
-        "SNC": 15,
-        "DUR": 60
+        "AFI": 49,
+        "SEL": null,
+        "EST": null,
+        "ORA": 96,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "retirado",
       "estadoCorto": "Oculomucocutáneo · 1975",
@@ -696,12 +696,12 @@
       "smiles": "COc1cc2nc(N3CCN(C(=O)c4ccco4)CC3)nc(N)c2cc1OC",
       "estructura": "estructuras/prazosina.svg",
       "indices": {
-        "AFI": 95,
-        "SEL": 92,
-        "EST": 75,
-        "ORA": 65,
-        "SNC": 10,
-        "DUR": 45
+        "AFI": 98,
+        "SEL": null,
+        "EST": 35,
+        "ORA": 55,
+        "SNC": 8,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Minipres · genéricos",
@@ -725,12 +725,12 @@
       "smiles": "C(c1ccccc1)C1=NCCN1",
       "estructura": "estructuras/tolazolina.svg",
       "indices": {
-        "AFI": 55,
-        "SEL": 30,
-        "EST": 70,
-        "ORA": 60,
-        "SNC": 15,
-        "DUR": 30
+        "AFI": 50,
+        "SEL": 20,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": 60
       },
       "estado": "descatalogado",
       "estadoCorto": "Priscoline · fuera de mercado",
@@ -754,12 +754,12 @@
       "smiles": "CC(COc1ccccc1)N(CCCl)Cc1ccccc1",
       "estructura": "estructuras/fenoxibenzamina.svg",
       "indices": {
-        "AFI": 85,
-        "SEL": 55,
-        "EST": 95,
+        "AFI": null,
+        "SEL": 20,
+        "EST": null,
         "ORA": 30,
-        "SNC": 40,
-        "DUR": 95
+        "SNC": null,
+        "DUR": 90
       },
       "estado": "uso",
       "estadoCorto": "No en España · Dibenzyline",
