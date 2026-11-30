@@ -500,7 +500,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     <div className="qf-regla" />
 
                     {/* Índices Comparativos */}
-                    {ORDEN_INDICES.some(k => f.indices?.[k] != null) && (
+                    {f.indices && (
                     <div className="qf-indices">
                       {ORDEN_INDICES.map(key => {
                         const val = f.indices[key];
