@@ -645,10 +645,11 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.7 — Cartas: en T1-T7 los índices sin fuente citable se muestran como «sin fuente» (sin barra ni número). En T1-T6 se recalibran los índices que tienen fuente (reglas fijas, mismas del Tema 7) y la nota metodológica de cada baraja se muestra bajo el aviso docente.
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.6';
+export const COURSE_DATA_VERSION = '3.99.7';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];

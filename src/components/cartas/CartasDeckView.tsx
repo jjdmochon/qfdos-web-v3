@@ -283,7 +283,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
           <Info size={16} color="var(--secondary, #0d9488)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <strong>Aviso docente:</strong> Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.
-            {BARAJAS_SOLO_DOCENTE.includes(baraja.tema as TemaCartas) && baraja.nota ? (
+            {baraja.nota ? (
               <span style={{ display: 'block', marginTop: 6 }}>{baraja.nota}</span>
             ) : null}
           </div>
@@ -504,7 +504,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     <div className="qf-indices">
                       {ORDEN_INDICES.map(key => {
                         const val = f.indices[key];
-                        const text = val === null || val === undefined ? '—' : String(val).padStart(2, '0');
+                        const text = val === null || val === undefined ? 'sin fuente' : String(val).padStart(2, '0');
                         const widthPct = val === null || val === undefined ? 0 : val;
                         return (
                           <div key={key} className="qf-indice">
@@ -512,7 +512,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                             <i>
                               <span style={{ width: `${widthPct}%` }} />
                             </i>
-                            <em>{text}</em>
+                            <em className={val === null || val === undefined ? 'qf-indice-sf' : undefined}>{text}</em>
                           </div>
                         );
                       })}

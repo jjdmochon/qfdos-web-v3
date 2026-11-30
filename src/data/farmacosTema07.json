@@ -4,7 +4,7 @@
   "asignatura": "Química Farmacéutica II (QFDOS)",
   "curso": "2026/2027",
   "grupo": "E",
-  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema están recalibrados con fuentes citables (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la ocupación de H1 cerebral en PET y del transporte por P-gp. Cuando no hay fuente fiable se mantiene la estimación docente. La relevancia sigue siendo criterio docente. Estado regulatorio de principios activos: CIMA/AEMPS 27-nov-2026 (comercializados); las notas históricas proceden de los apuntes del Tema 7. Fórmulas y masas de ReShiki (propiedades_reshiki.csv) comprobadas contra PubChem. Estructuras oficiales ReShiki (QFDOS-375 a 529).",
+  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema están recalibrados con fuentes citables (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la ocupación de H1 cerebral en PET y del transporte por P-gp. Cuando no hay fuente fiable, el índice se muestra como «sin fuente» en la carta. La relevancia sigue siendo criterio docente. Estado regulatorio de principios activos: CIMA/AEMPS 27-nov-2026 (comercializados); las notas históricas proceden de los apuntes del Tema 7. Fórmulas y masas de ReShiki (propiedades_reshiki.csv) comprobadas contra PubChem. Estructuras oficiales ReShiki (QFDOS-375 a 529).",
   "grupos": {
     "histamina": "La histamina y su biosíntesis",
     "h1_primera": "Antihistamínicos H₁ de primera generación",
@@ -77,7 +77,7 @@
         "SEL": 50,
         "EST": 15,
         "ORA": 5,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 10
       },
       "estado": "endogeno",
@@ -101,12 +101,12 @@
       "smiles": "N[C@@H](Cc1cnc[nH]1)C(=O)O",
       "estructura": "estructuras/cartas-tema-07/QFDOS-378_l-histidina.png",
       "indices": {
-        "AFI": 15,
-        "SEL": 20,
+        "AFI": null,
+        "SEL": null,
         "EST": 40,
         "ORA": 90,
         "SNC": 40,
-        "DUR": 30
+        "DUR": null
       },
       "estado": "endogeno",
       "estadoCorto": "Endógeno",
@@ -159,10 +159,10 @@
       "indices": {
         "AFI": 35,
         "SEL": 20,
-        "EST": 40,
-        "ORA": 30,
-        "SNC": 40,
-        "DUR": 25
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -185,12 +185,12 @@
       "smiles": "CN(C)CCN(Cc1ccccc1)c1ccccc1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-380_fenbenzamina.png",
       "indices": {
-        "AFI": 65,
-        "SEL": 25,
-        "EST": 40,
-        "ORA": 50,
-        "SNC": 80,
-        "DUR": 35
+        "AFI": null,
+        "SEL": null,
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -215,8 +215,8 @@
       "indices": {
         "AFI": 66,
         "SEL": 56,
-        "EST": 45,
-        "ORA": 70,
+        "EST": null,
+        "ORA": null,
         "SNC": 75,
         "DUR": 45
       },
@@ -328,7 +328,7 @@
         "AFI": 57,
         "SEL": 75,
         "EST": 40,
-        "ORA": 80,
+        "ORA": null,
         "SNC": 20,
         "DUR": 70
       },
@@ -383,10 +383,10 @@
       "indices": {
         "AFI": 11,
         "SEL": 15,
-        "EST": 30,
-        "ORA": 10,
-        "SNC": 5,
-        "DUR": 10
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -411,10 +411,10 @@
       "indices": {
         "AFI": 25,
         "SEL": 85,
-        "EST": 50,
+        "EST": null,
         "ORA": 10,
-        "SNC": 5,
-        "DUR": 25
+        "SNC": null,
+        "DUR": null
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -439,10 +439,10 @@
       "indices": {
         "AFI": 60,
         "SEL": 85,
-        "EST": 50,
-        "ORA": 10,
-        "SNC": 5,
-        "DUR": 30
+        "EST": null,
+        "ORA": null,
+        "SNC": null,
+        "DUR": null
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -469,7 +469,7 @@
         "SEL": 88,
         "EST": 60,
         "ORA": 40,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 15
       },
       "estado": "sincima",
@@ -497,7 +497,7 @@
         "SEL": 70,
         "EST": 55,
         "ORA": 65,
-        "SNC": 15,
+        "SNC": null,
         "DUR": 25
       },
       "estado": "sincima",
@@ -525,7 +525,7 @@
         "SEL": 85,
         "EST": 75,
         "ORA": 50,
-        "SNC": 10,
+        "SNC": null,
         "DUR": 25
       },
       "estado": "sincima",
@@ -553,7 +553,7 @@
         "SEL": 85,
         "EST": 70,
         "ORA": 43,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 30
       },
       "estado": "uso",
@@ -581,7 +581,7 @@
         "SEL": 85,
         "EST": 85,
         "ORA": 80,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 20
       },
       "estado": "sincima",
@@ -662,7 +662,7 @@
       "indices": {
         "AFI": 76,
         "SEL": 75,
-        "EST": 45,
+        "EST": null,
         "ORA": 18,
         "SNC": 80,
         "DUR": 25
@@ -690,7 +690,7 @@
       "indices": {
         "AFI": 79,
         "SEL": 80,
-        "EST": 45,
+        "EST": null,
         "ORA": 25,
         "SNC": 70,
         "DUR": 20
@@ -716,8 +716,8 @@
       "smiles": "CN1CCC(N(Cc2cccs2)c2ccccc2)CC1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-481_tenaldina.png",
       "indices": {
-        "AFI": 65,
-        "SEL": 25,
+        "AFI": null,
+        "SEL": null,
         "EST": 15,
         "ORA": 20,
         "SNC": 70,
@@ -858,7 +858,7 @@
         "SEL": 85,
         "EST": 20,
         "ORA": 55,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 25
       },
       "estado": "sincima",
@@ -886,7 +886,7 @@
         "SEL": 80,
         "EST": 20,
         "ORA": 35,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 90
       },
       "estado": "uso",
@@ -913,7 +913,7 @@
         "SEL": 85,
         "EST": 20,
         "ORA": 77,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 90
       },
       "estado": "uso",
@@ -940,7 +940,7 @@
         "SEL": 85,
         "EST": 25,
         "ORA": 60,
-        "SNC": 5,
+        "SNC": null,
         "DUR": 75
       },
       "estado": "sincima",
@@ -991,7 +991,7 @@
       "estructura": "estructuras/cartas-tema-07/QFDOS-503_betahistina.png",
       "indices": {
         "AFI": 10,
-        "SEL": 40,
+        "SEL": null,
         "EST": 10,
         "ORA": 30,
         "SNC": 40,
