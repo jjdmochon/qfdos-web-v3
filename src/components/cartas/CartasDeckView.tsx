@@ -59,7 +59,7 @@ export interface FarmacoCarta {
 export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** Barajas que solo ve el profesor (el alumnado no las ve aunque el tema esté publicado). Para abrirlas, quitar el tema de esta lista. */
-export const BARAJAS_SOLO_DOCENTE: TemaCartas[] = [7];
+export const BARAJAS_SOLO_DOCENTE: TemaCartas[] = [];
 
 export interface EstadoRegulatorio {
   etiqueta: string;
