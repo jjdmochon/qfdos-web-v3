@@ -198,6 +198,13 @@ export function buildTopicKnowledgeContext(topic?: QfdosTopic, customContext?: s
     }
   }
 
+  const catalogo = topic ? getCatalogoApuntes(topic.id) : '';
+  if (catalogo) {
+    sections.push(`=== CATÁLOGO CONSOLIDADO DE LOS APUNTES FINALES PUBLICADOS (FUENTE DE VERDAD DOCENTE) ===`);
+    sections.push(catalogo);
+    sections.push(`-> DIRECTIVA DE CONSOLIDACIÓN: Toda pregunta debe poder resolverse con lo que dice este catálogo de los apuntes publicados. Si un dato no está en los apuntes, no se pregunta. Indica en "fuenteApuntes" la sección del catálogo que respalda cada respuesta.`);
+  }
+
   if (customContext && customContext.trim()) {
     sections.push(`Documentos y archivos docentes subidos recientemente a la plataforma:`);
     sections.push(customContext.trim());

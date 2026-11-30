@@ -181,6 +181,49 @@ ${q.options.map((opt, oIdx) => {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportSolucionario = () => {
+    if (generatedQuestions.length === 0) return;
+    const letras = ['A', 'B', 'C', 'D', 'E'];
+    const distribucion = generatedQuestions.reduce<Record<string, number>>((acc, q) => {
+      const letra = letras[q.correctIndex] || '?';
+      acc[letra] = (acc[letra] || 0) + 1;
+      return acc;
+    }, {});
+    const claveRapida = generatedQuestions.map((q, idx) => `${idx + 1}${letras[q.correctIndex] || '?'}`).join(' · ');
+
+    const content = `# ✅ Solucionario Docente: ${selectedTopic.number} — ${selectedTopic.title}
+*Nivel declarado:* ${difficulty} | *Preguntas:* ${generatedQuestions.length} | *Fecha:* ${new Date().toLocaleDateString('es-ES')}
+
+## Clave de Corrección Rápida
+${claveRapida}
+
+*Distribución de claves (objetivo ~25% por letra):* ${Object.entries(distribucion).map(([l, n]) => `${l}=${n}`).join(' · ')}
+
+` + generatedQuestions.map((q, idx) => `
+### Pregunta ${idx + 1} · Nivel ${q.nivel ?? '—'}
+${q.question}
+${q.questionSmiles ? `**Estructura SMILES:** \`${q.questionSmiles}\`\n` : ''}
+${q.options.map((opt, oIdx) => {
+  const text = typeof opt === 'string' ? opt : opt.text;
+  const smiles = typeof opt === 'string' ? '' : opt.smiles ? ` (SMILES: ${opt.smiles})` : '';
+  const marca = oIdx === q.correctIndex ? ' **[CORRECTA]**' : '';
+  return `${String.fromCharCode(65 + oIdx)}) ${text}${smiles}${marca}`;
+}).join('\n')}
+
+*Justificación Química y Mecanística:* ${q.explanation}
+${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistractores}\n` : ''}${q.fuenteApuntes ? `*Fuente en apuntes publicados:* ${q.fuenteApuntes}\n` : ''}`).join('\n---\n');
+
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Solucionario_${selectedTopic.number.replace(/\s+/g, '_')}_${difficulty}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div 
@@ -457,6 +500,9 @@ ${q.options.map((opt, oIdx) => {
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <button onClick={handleExportMarkdown} className="btn btn-sm btn-outline">
                         <Download size={13} /> Exportar Examen .md
+                      </button>
+                      <button onClick={handleExportSolucionario} className="btn btn-sm btn-outline">
+                        <Download size={13} /> Solucionario Docente .md
                       </button>
                       <button onClick={handleAddToTopic} className="btn btn-sm btn-mint">
                         <PlusCircle size={13} /> {addedSuccess ? '¡Añadidas al Tema!' : 'Integrar en la Asignatura'}
