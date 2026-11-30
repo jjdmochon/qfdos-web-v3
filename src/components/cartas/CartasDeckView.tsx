@@ -72,6 +72,8 @@ interface BarajaTema {
   grupos: Record<string, string>;
   /** Opcional: si la baraja lo define, las cartas muestran su estado regulatorio y se puede filtrar por él. */
   estados?: Record<string, EstadoRegulatorio>;
+  /** Nota metodológica de la baraja (se muestra bajo el aviso docente solo en barajas del profesor). */
+  nota?: string;
   farmacos: FarmacoCarta[];
 }
 
@@ -281,6 +283,9 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
           <Info size={16} color="var(--secondary, #0d9488)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <strong>Aviso docente:</strong> Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.
+            {BARAJAS_SOLO_DOCENTE.includes(baraja.tema as TemaCartas) && baraja.nota ? (
+              <span style={{ display: 'block', marginTop: 6 }}>{baraja.nota}</span>
+            ) : null}
           </div>
         </div>
       </div>
