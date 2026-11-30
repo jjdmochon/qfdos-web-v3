@@ -8,7 +8,7 @@ import { BotonSubirDrive } from './BotonSubirDrive';
 import { Model3DViewerModal } from './Model3DViewerModal';
 import { recurso } from '../services/rutas';
 import { CartasDeckView } from './cartas';
-import { BARAJAS, TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
 
 /** Número de baraja de cartas de un tema (`tema-03` → 3), o undefined si no tiene. */
 const numeroTemaCartas = (topicId: string): TemaCartas | undefined => {
@@ -383,7 +383,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                 </span>
               </button>
             )}
-            {numeroTemaCartas(topic.id) && (
+            {numeroTemaCartas(topic.id) && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(numeroTemaCartas(topic.id)!)) && (
               <button
                 onClick={() => setActiveTab('cartas')}
                 className={`tab-btn ${activeTab === 'cartas' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'cartas'}

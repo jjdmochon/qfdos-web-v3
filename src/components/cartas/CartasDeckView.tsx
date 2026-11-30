@@ -5,6 +5,7 @@ import rawTema03 from '../../data/farmacosTema03.json';
 import rawTema04 from '../../data/farmacosTema04.json';
 import rawTema05 from '../../data/farmacosTema05.json';
 import rawTema06 from '../../data/farmacosTema06.json';
+import rawTema07 from '../../data/farmacosTema07.json';
 import { MoleculeDrug } from '../../data/qfdosData';
 import './cartas.css';
 import {
@@ -44,7 +45,7 @@ export interface FarmacoCarta {
   estructura: string;
   indices: FarmacoCartaIndices;
   accion: string;
-  indicacion: string;
+  indicacion?: string;
   diseno: string;
   examen: string;
   /** Situación de mercado: clave de `estados` en la baraja (en uso, retirado, nunca comercializado...). */
@@ -55,7 +56,10 @@ export interface FarmacoCarta {
   regulatorio?: string;
 }
 
-export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6;
+export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** Barajas que solo ve el profesor (el alumnado no las ve aunque el tema esté publicado). Para abrirlas, quitar el tema de esta lista. */
+export const BARAJAS_SOLO_DOCENTE: TemaCartas[] = [7];
 
 export interface EstadoRegulatorio {
   etiqueta: string;
@@ -88,6 +92,7 @@ export const BARAJAS: Record<TemaCartas, BarajaTema & { familia: string }> = {
   4: { ...(rawTema04 as unknown as BarajaTema), familia: 'Serotoninérgicos' },
   5: { ...(rawTema05 as unknown as BarajaTema), familia: 'GABAérgicos' },
   6: { ...(rawTema06 as unknown as BarajaTema), familia: 'Opioides' },
+  7: { ...(rawTema07 as unknown as BarajaTema), familia: 'Histaminérgicos' },
 };
 
 export interface CartasDeckViewProps {
@@ -386,8 +391,8 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
         <div className="qf-cartas-grid">
           {filteredFarmacos.map(f => {
             const isFlipped = !!flippedCards[f.id];
-            const isReshiki = f.estructura.startsWith('estructuras/tema-06/') || f.estructura.includes('tema-06');
-            const imgSrc = f.estructura.startsWith('estructuras/tema-06/')
+            const isReshiki = f.estructura.startsWith('estructuras/tema-06/') || f.estructura.startsWith('estructuras/cartas-tema-07/');
+            const imgSrc = f.estructura.startsWith('estructuras/tema-06/') || f.estructura.startsWith('estructuras/cartas-tema-07/')
               ? `${cleanBase}${f.estructura}`
               : `${cleanBase}cartas/${f.estructura}`;
             const est = estados && f.estado ? estados[f.estado] : undefined;
@@ -490,6 +495,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     <div className="qf-regla" />
 
                     {/* Índices Comparativos */}
+                    {ORDEN_INDICES.some(k => f.indices?.[k] != null) && (
                     <div className="qf-indices">
                       {ORDEN_INDICES.map(key => {
                         const val = f.indices[key];
@@ -506,6 +512,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                         );
                       })}
                     </div>
+                    )}
 
                     {/* Pie: Fórmula y Masa Molecular */}
                     <div className="qf-pie">
@@ -569,8 +576,8 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                       <h3>Acción Farmacológica</h3>
                       <p>{f.accion}</p>
 
-                      <h3>Indicación Clínica</h3>
-                      <p>{f.indicacion}</p>
+                      {f.indicacion && (<><h3>Indicación Clínica</h3>
+                      <p>{f.indicacion}</p></>)}
 
                       <h3>Clave de Diseño Molecular</h3>
                       <p>{f.diseno}</p>

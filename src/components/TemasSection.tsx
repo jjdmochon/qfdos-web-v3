@@ -4,7 +4,7 @@ import { Chem2DDrawer } from './Chem2DDrawer';
 import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
-import { BARAJAS, TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
 import { 
   BookOpen, 
   Box,
@@ -181,7 +181,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
-          const baraja = nBaraja in BARAJAS ? BARAJAS[nBaraja as TemaCartas] : undefined;
+          const baraja = nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
 
           return (
             <div
