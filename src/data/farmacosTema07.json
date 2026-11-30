@@ -4,7 +4,7 @@
   "asignatura": "Química Farmacéutica II (QFDOS)",
   "curso": "2026/2027",
   "grupo": "E",
-  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí, no valores experimentales; en este tema son una propuesta de trabajo pendiente de revisión por el profesor. Estado regulatorio de principios activos: CIMA/AEMPS 27-nov-2026 (comercializados); las notas históricas proceden de los apuntes del Tema 7. Fórmulas y masas de ReShiki (propiedades_reshiki.csv) comprobadas contra PubChem. Estructuras oficiales ReShiki (QFDOS-375 a 529).",
+  "nota": "Los índices de 0 a 99 son una escala docente para comparar fármacos entre sí. En este tema están recalibrados con fuentes citables (IUPHAR/Guide to Pharmacology, ChEMBL, fichas técnicas de AEMPS/FDA/EMA y revisiones de farmacocinética) aplicando reglas fijas: AFI a partir del pKi/pKd sobre la diana, SEL a partir de la razón de afinidades, ORA a partir de la biodisponibilidad, DUR a partir de la vida media, EST a partir del porcentaje excretado sin cambio y SNC a partir de la ocupación de H1 cerebral en PET y del transporte por P-gp. Cuando no hay fuente fiable se mantiene la estimación docente. La relevancia sigue siendo criterio docente. Estado regulatorio de principios activos: CIMA/AEMPS 27-nov-2026 (comercializados); las notas históricas proceden de los apuntes del Tema 7. Fórmulas y masas de ReShiki (propiedades_reshiki.csv) comprobadas contra PubChem. Estructuras oficiales ReShiki (QFDOS-375 a 529).",
   "grupos": {
     "histamina": "La histamina y su biosíntesis",
     "h1_primera": "Antihistamínicos H₁ de primera generación",
@@ -73,12 +73,12 @@
       "smiles": "NCCc1cnc[nH]1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-375_histamina.png",
       "indices": {
-        "AFI": 90,
-        "SEL": 15,
-        "EST": 10,
+        "AFI": 33,
+        "SEL": 50,
+        "EST": 15,
         "ORA": 5,
         "SNC": 5,
-        "DUR": 5
+        "DUR": 10
       },
       "estado": "endogeno",
       "estadoCorto": "Endógeno",
@@ -103,7 +103,7 @@
       "indices": {
         "AFI": 15,
         "SEL": 20,
-        "EST": 50,
+        "EST": 40,
         "ORA": 90,
         "SNC": 40,
         "DUR": 30
@@ -129,12 +129,12 @@
       "smiles": "CN(C)CCOC(c1ccccc1)c1ccccc1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-379_difenhidramina.png",
       "indices": {
-        "AFI": 70,
-        "SEL": 25,
-        "EST": 35,
-        "ORA": 60,
-        "SNC": 90,
-        "DUR": 35
+        "AFI": 63,
+        "SEL": 32,
+        "EST": 15,
+        "ORA": 55,
+        "SNC": 80,
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -213,12 +213,12 @@
       "smiles": "CN(C)CCN(Cc1ccccc1)c1ccccn1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-381_tripelenamina.png",
       "indices": {
-        "AFI": 70,
-        "SEL": 30,
+        "AFI": 66,
+        "SEL": 56,
         "EST": 45,
         "ORA": 70,
         "SNC": 75,
-        "DUR": 35
+        "DUR": 45
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -241,12 +241,12 @@
       "smiles": "CN(C)CCC(c1ccc(Cl)cc1)c1ccccn1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-382_clorfenamina.png",
       "indices": {
-        "AFI": 80,
-        "SEL": 45,
-        "EST": 55,
-        "ORA": 75,
-        "SNC": 70,
-        "DUR": 45
+        "AFI": 83,
+        "SEL": 48,
+        "EST": 40,
+        "ORA": 45,
+        "SNC": 85,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -269,12 +269,12 @@
       "smiles": "CC(CN1c2ccccc2Sc2ccccc21)N(C)C",
       "estructura": "estructuras/cartas-tema-07/QFDOS-383_prometazina.png",
       "indices": {
-        "AFI": 85,
-        "SEL": 15,
-        "EST": 40,
-        "ORA": 70,
-        "SNC": 90,
-        "DUR": 55
+        "AFI": 90,
+        "SEL": 30,
+        "EST": 15,
+        "ORA": 25,
+        "SNC": 85,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -297,12 +297,12 @@
       "smiles": "O=C(O)COCCN1CCN(C(c2ccccc2)c2ccc(Cl)cc2)CC1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-387_cetirizina.png",
       "indices": {
-        "AFI": 90,
-        "SEL": 85,
-        "EST": 85,
-        "ORA": 90,
-        "SNC": 12,
-        "DUR": 70
+        "AFI": 70,
+        "SEL": 69,
+        "EST": 70,
+        "ORA": 70,
+        "SNC": 25,
+        "DUR": 60
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -325,12 +325,12 @@
       "smiles": "CCOC(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-388_loratadina.png",
       "indices": {
-        "AFI": 80,
-        "SEL": 80,
+        "AFI": 57,
+        "SEL": 75,
         "EST": 40,
         "ORA": 80,
-        "SNC": 15,
-        "DUR": 75
+        "SNC": 20,
+        "DUR": 70
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -353,10 +353,10 @@
       "smiles": "CC(C)(C(=O)O)c1ccc(C(O)CCCN2CCC(C(O)(c3ccccc3)c3ccccc3)CC2)cc1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-389_fexofenadina.png",
       "indices": {
-        "AFI": 75,
-        "SEL": 90,
-        "EST": 85,
-        "ORA": 40,
+        "AFI": 59,
+        "SEL": 85,
+        "EST": 90,
+        "ORA": 34,
         "SNC": 5,
         "DUR": 70
       },
@@ -381,8 +381,8 @@
       "smiles": "NC(N)=NCCc1c[nH]cn1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-390_n-guanilhistamina.png",
       "indices": {
-        "AFI": 20,
-        "SEL": 20,
+        "AFI": 11,
+        "SEL": 15,
         "EST": 30,
         "ORA": 10,
         "SNC": 5,
@@ -409,10 +409,10 @@
       "smiles": "CNC(=S)NCCCCc1cnc[nH]1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-391_burimamida.png",
       "indices": {
-        "AFI": 55,
+        "AFI": 25,
         "SEL": 85,
         "EST": 50,
-        "ORA": 5,
+        "ORA": 10,
         "SNC": 5,
         "DUR": 25
       },
@@ -465,12 +465,12 @@
       "smiles": "CNC(=S)NCCSCc1nc[nH]c1C",
       "estructura": "estructuras/cartas-tema-07/QFDOS-393_metiamida.png",
       "indices": {
-        "AFI": 75,
+        "AFI": 40,
         "SEL": 88,
-        "EST": 45,
-        "ORA": 30,
+        "EST": 60,
+        "ORA": 40,
         "SNC": 5,
-        "DUR": 40
+        "DUR": 15
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -493,12 +493,12 @@
       "smiles": "CN=C(NC#N)NCCSCc1nc[nH]c1C",
       "estructura": "estructuras/cartas-tema-07/QFDOS-394_cimetidina.png",
       "indices": {
-        "AFI": 65,
-        "SEL": 80,
-        "EST": 60,
-        "ORA": 75,
+        "AFI": 52,
+        "SEL": 70,
+        "EST": 55,
+        "ORA": 65,
         "SNC": 15,
-        "DUR": 45
+        "DUR": 25
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -521,12 +521,12 @@
       "smiles": "CN/C(=C\\[N+](=O)[O-])NCCSCc1ccc(CN(C)C)o1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-395_ranitidina.png",
       "indices": {
-        "AFI": 80,
+        "AFI": 54,
         "SEL": 85,
-        "EST": 60,
+        "EST": 75,
         "ORA": 50,
         "SNC": 10,
-        "DUR": 60
+        "DUR": 25
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -549,12 +549,12 @@
       "smiles": "NC(N)=Nc1nc(CSCC/C(N)=N/S(N)(=O)=O)cs1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-396_famotidina (1).png",
       "indices": {
-        "AFI": 90,
-        "SEL": 90,
+        "AFI": 70,
+        "SEL": 85,
         "EST": 70,
-        "ORA": 45,
+        "ORA": 43,
         "SNC": 5,
-        "DUR": 80
+        "DUR": 30
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -577,12 +577,12 @@
       "smiles": "CNC(=C[N+](=O)[O-])NCCSCc1csc(CN(C)C)n1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-397_nizatidina.png",
       "indices": {
-        "AFI": 80,
-        "SEL": 88,
-        "EST": 75,
-        "ORA": 95,
+        "AFI": 55,
+        "SEL": 85,
+        "EST": 85,
+        "ORA": 80,
         "SNC": 5,
-        "DUR": 60
+        "DUR": 20
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -605,12 +605,12 @@
       "smiles": "CN(C)CCOC(c1ccccc1)c1ccccc1.Cn1c(=O)c2[nH]c(Cl)nc2n(C)c1=O",
       "estructura": "estructuras/cartas-tema-07/QFDOS-483_dimenhidrinato.png",
       "indices": {
-        "AFI": 70,
-        "SEL": 25,
+        "AFI": 57,
+        "SEL": 10,
         "EST": 35,
-        "ORA": 70,
+        "ORA": 60,
         "SNC": 85,
-        "DUR": 40
+        "DUR": 55
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -633,11 +633,11 @@
       "estructura": "estructuras/cartas-tema-07/QFDOS-484_dexclorfeniramina.png",
       "indices": {
         "AFI": 85,
-        "SEL": 50,
-        "EST": 55,
-        "ORA": 80,
-        "SNC": 70,
-        "DUR": 50
+        "SEL": 48,
+        "EST": 40,
+        "ORA": 45,
+        "SNC": 85,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -660,12 +660,12 @@
       "smiles": "COc1ccc(CN(CCN(C)C)c2ccccn2)cc1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-479_mepiramina.png",
       "indices": {
-        "AFI": 70,
-        "SEL": 30,
+        "AFI": 76,
+        "SEL": 75,
         "EST": 45,
-        "ORA": 70,
-        "SNC": 75,
-        "DUR": 35
+        "ORA": 18,
+        "SNC": 80,
+        "DUR": 25
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -688,12 +688,12 @@
       "smiles": "CN(C)CCN(Cc1cccs1)c1ccccn1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-480_metapirileno.png",
       "indices": {
-        "AFI": 70,
-        "SEL": 30,
+        "AFI": 79,
+        "SEL": 80,
         "EST": 45,
-        "ORA": 70,
+        "ORA": 25,
         "SNC": 70,
-        "DUR": 35
+        "DUR": 20
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -718,10 +718,10 @@
       "indices": {
         "AFI": 65,
         "SEL": 25,
-        "EST": 40,
-        "ORA": 60,
+        "EST": 15,
+        "ORA": 20,
         "SNC": 70,
-        "DUR": 35
+        "DUR": 40
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -743,12 +743,12 @@
       "smiles": "O=C(O)COCCN1CCN([C@H](c2ccccc2)c2ccc(Cl)cc2)CC1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-485_levocetirizina.png",
       "indices": {
-        "AFI": 95,
-        "SEL": 90,
-        "EST": 88,
-        "ORA": 92,
+        "AFI": 75,
+        "SEL": 69,
+        "EST": 85,
+        "ORA": 85,
         "SNC": 10,
-        "DUR": 75
+        "DUR": 60
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -771,12 +771,12 @@
       "smiles": "Clc1ccc2c(c1)CCc1cccnc1C2=C1CCNCC1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-486_desloratadina.png",
       "indices": {
-        "AFI": 90,
+        "AFI": 83,
         "SEL": 85,
-        "EST": 70,
-        "ORA": 85,
-        "SNC": 10,
-        "DUR": 85
+        "EST": 20,
+        "ORA": 80,
+        "SNC": 8,
+        "DUR": 90
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -799,12 +799,12 @@
       "smiles": "CCOCCn1c(C2CCN(CCc3ccc(C(C)(C)C(=O)O)cc3)CC2)nc2ccccc21",
       "estructura": "estructuras/cartas-tema-07/QFDOS-487_bilastina.png",
       "indices": {
-        "AFI": 85,
-        "SEL": 92,
+        "AFI": 55,
+        "SEL": 85,
         "EST": 95,
-        "ORA": 55,
+        "ORA": 61,
         "SNC": 3,
-        "DUR": 75
+        "DUR": 60
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -827,12 +827,12 @@
       "smiles": "Cc1cncc(CN2CCC(=C3c4ccc(Cl)cc4CCc4cccnc43)CC2)c1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-488_rupatadina.png",
       "indices": {
-        "AFI": 80,
-        "SEL": 45,
-        "EST": 40,
+        "AFI": 50,
+        "SEL": 40,
+        "EST": 20,
         "ORA": 60,
         "SNC": 15,
-        "DUR": 70
+        "DUR": 50
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -854,12 +854,12 @@
       "smiles": "Cc1[nH]cnc1CSCCNc1ncc(Cc2ccc3c(c2)OCO3)c(=O)[nH]1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-498_oxmetidina.png",
       "indices": {
-        "AFI": 75,
+        "AFI": 65,
         "SEL": 85,
-        "EST": 60,
+        "EST": 20,
         "ORA": 55,
         "SNC": 5,
-        "DUR": 40
+        "DUR": 25
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -883,9 +883,9 @@
       "estructura": "estructuras/cartas-tema-07/QFDOS-500_omeprazol.png",
       "indices": {
         "AFI": 85,
-        "SEL": 90,
-        "EST": 25,
-        "ORA": 45,
+        "SEL": 80,
+        "EST": 20,
+        "ORA": 35,
         "SNC": 5,
         "DUR": 90
       },
@@ -910,9 +910,9 @@
       "estructura": "estructuras/cartas-tema-07/QFDOS-528_pantoprazol.png",
       "indices": {
         "AFI": 85,
-        "SEL": 92,
-        "EST": 35,
-        "ORA": 70,
+        "SEL": 85,
+        "EST": 20,
+        "ORA": 77,
         "SNC": 5,
         "DUR": 90
       },
@@ -936,12 +936,12 @@
       "smiles": "CNCc1cc(-c2ccccc2F)n(S(=O)(=O)c2cccnc2)c1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-501_vonoprazan.png",
       "indices": {
-        "AFI": 90,
-        "SEL": 90,
-        "EST": 85,
-        "ORA": 85,
+        "AFI": 70,
+        "SEL": 85,
+        "EST": 25,
+        "ORA": 60,
         "SNC": 5,
-        "DUR": 90
+        "DUR": 75
       },
       "estado": "sincima",
       "estadoCorto": "Sin comercialización actual en España",
@@ -963,12 +963,12 @@
       "smiles": "Clc1ccc(CCCOCCCN2CCCCC2)cc1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-502_pitolisant.png",
       "indices": {
-        "AFI": 85,
-        "SEL": 80,
-        "EST": 60,
-        "ORA": 90,
-        "SNC": 85,
-        "DUR": 60
+        "AFI": 82,
+        "SEL": 90,
+        "EST": 15,
+        "ORA": 60,
+        "SNC": 90,
+        "DUR": 75
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -990,12 +990,12 @@
       "smiles": "CNCCc1ccccn1",
       "estructura": "estructuras/cartas-tema-07/QFDOS-503_betahistina.png",
       "indices": {
-        "AFI": 40,
+        "AFI": 10,
         "SEL": 40,
         "EST": 10,
-        "ORA": 70,
-        "SNC": 30,
-        "DUR": 15
+        "ORA": 30,
+        "SNC": 40,
+        "DUR": 10
       },
       "estado": "uso",
       "estadoCorto": "Comercializado en España",
@@ -1015,11 +1015,11 @@
       "smiles": "C=CC(=O)N(C)CCOc1c(N)ncnc1-c1cc(F)cc(NC(=O)c2ccc(C3CC3)cc2F)c1C",
       "estructura": "estructuras/cartas-tema-07/QFDOS-529_remibrutinib.png",
       "indices": {
-        "AFI": 90,
-        "SEL": 88,
+        "AFI": 86,
+        "SEL": 55,
         "EST": 50,
-        "ORA": 70,
-        "SNC": 10,
+        "ORA": 34,
+        "SNC": 15,
         "DUR": 70
       },
       "estado": "sincima",
