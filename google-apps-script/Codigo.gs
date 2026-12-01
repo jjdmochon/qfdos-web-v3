@@ -1856,26 +1856,24 @@ function guardarProgreso(p, e) {
 var CLAVES_LIBROS_3D = {
   acetilcolina: 'LIBRO_CLAVE_ACETILCOLINA',
   noradrenalina: 'LIBRO_CLAVE_NORADRENALINA',
+  dopamina: 'LIBRO_CLAVE_DOPAMINA',
+  serotonina: 'LIBRO_CLAVE_SEROTONINA',
   gaba: 'LIBRO_CLAVE_GABA',
-  opioides: 'LIBRO_CLAVE_OPIOIDES'
+  opioides: 'LIBRO_CLAVE_OPIOIDES',
+  histamina: 'LIBRO_CLAVE_HISTAMINA'
 };
 
 /**
- * Devuelve la clave AES-256-GCM (Base64, 32 bytes) de un libro 3D docente.
- * Valida sesión firmada y rol profesor en CADA petición. Sin tokens extra.
+ * Devuelve la clave AES-256-GCM (Base64url, 32 bytes) de un libro 3D.
+ * Valida sesión firmada (cualquier rol: profesor o alumnado) en CADA
+ * petición. Sin tokens extra. La sesión caduca y se firma en el servidor,
+ * así que solo la entrega la plataforma tras login UGR verificado.
  */
 function libroClave(p, e) {
   var d = cuerpoJson_(e);
   var sesion = String(d.sesion || p.sesion || '');
   var s = verificarSesion_(sesion);
   if (!s) return sesionInvalida_();
-  if (s.r !== 'profesor') {
-    return json({
-      ok: false,
-      codigo: 'solo_docente',
-      error: 'Acceso restringido al profesorado.'
-    });
-  }
   var libro = String(d.libro || p.libro || '').trim().toLowerCase();
   var prop = CLAVES_LIBROS_3D[libro];
   if (!prop) {
