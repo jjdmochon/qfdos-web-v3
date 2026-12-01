@@ -652,6 +652,7 @@ export interface StudentQuestion {
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
  * v3.99.11 — Libros interactivos 3D: el botón «HTML» de descarga del capítulo autocontenido pasa a ser solo docente; el alumnado conserva «Abrir Libro Interactivo 3D» pero ya no ve la descarga directa.
+ * v3.99.12 — Libros interactivos 3D servidos tras login: los 7 libros se publican cifrados (AES-256-GCM + gzip, wrapper autocontenido) y el Apps Script solo entrega la clave con una sesión QFDOS vigente (cualquier rol). Sin sesión activa no se puede abrir ni descargar el contenido.
  * v3.99.10 — Generador de exámenes (perfil docente): alineado con la skill qfdos-exam-generator del 26-11. El dossier de la IA incluye el catálogo consolidado de los apuntes publicados de cada tema (fuente de verdad docente); el modelo devuelve nivel de razonamiento (1-3), fuente en los apuntes y análisis de distractores por pregunta, y hay exportación «Solucionario Docente» (clave rápida, distribución de letras, justificación y referencias).
  * v3.99.9 — Cartas: si una carta no tiene fuente para ninguno de los 6 índices, el bloque de índices ya no desaparece: se muestran las 6 filas como «sin fuente» (9 cartas: Isoetarina, Dipivaloildopamina, 5-CT, Glicina, Fosfato de piridoxal, Vigabatrina, Ácido barbitúrico, N-Fenetilnormorfina y Fenbenzamina).
  * v3.99.8 — Cartas: la baraja del Tema 7 (35 cartas de histamina y antihistamínicos) se abre al alumnado; deja de estar en la lista de barajas solo docente.
@@ -659,7 +660,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.11';
+export const COURSE_DATA_VERSION = '3.99.12';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
