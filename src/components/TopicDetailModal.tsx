@@ -1440,6 +1440,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               >
                                 <BookOpen size={13} /> Abrir Libro Interactivo 3D <ExternalLink size={12} style={{ marginLeft: 4 }} />
                               </a>
+                              {isProfesor && (
                               <a
                                 href={hrefLibro}
                                 download={archivo}
@@ -1455,6 +1456,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               >
                                 <Download size={12} /> HTML
                               </a>
+                              )}
                             </div>
                           </div>
                         );
