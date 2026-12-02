@@ -393,8 +393,6 @@ interface FilaCalificacion {
   verificacionPendiente?: boolean;
 }
 
-const enVuelo = new Map<string, Promise<QuizRegistrationRecord[] | null>>();
-
 /**
  * Intentos registrados en la hoja a nombre de un correo.
  *
@@ -407,63 +405,100 @@ export function esIntentoDeTest(r: { evaluationMode?: string; modelName?: string
   return r.evaluationMode !== 'flashcards_autoevaluacion' && !/^flashcards/i.test(r.modelName || '');
 }
 
-export async function misCalificaciones(email: string, timeoutMs: number = 8000, signal?: AbortSignal): Promise<QuizRegistrationRecord[] | null> {
+export type MotivoLectura = 'sesion_invalida' | 'tiempo' | 'servidor' | 'red' | 'sin_sesion';
+
+export interface LecturaCalificaciones {
+  /** null solo si no hay nada que enseñar (ni de la hoja ni de la copia local) */
+  registros: QuizRegistrationRecord[] | null;
+  /** Presente cuando NO se ha podido leer la hoja y lo devuelto es, como mucho, una copia vieja */
+  motivo?: MotivoLectura;
+}
+
+const LIMITE_LECTURA_MS = 20000;
+
+function aRegistros(cuerpo: { intentos: FilaCalificacion[] }, norm: string): QuizRegistrationRecord[] {
+  // Solo los test cuentan como calificación: las filas antiguas de flashcards se descartan
+  return cuerpo.intentos.filter(f => esIntentoDeTest(f)).map(f => ({
+    id: f.id || `sheet_${f.fila ?? Math.random()}`,
+    studentEmail: f.studentEmail || norm,
+    studentName: f.studentName || '',
+    studentDni: f.studentDni || '',
+    evaluator: f.evaluator || '',
+    evaluationMode: f.evaluationMode === 'docente_sesion' ? 'docente_sesion' : 'alumno_evaluado',
+    topicId: f.topicId || '',
+    topicTitle: f.topicTitle || '',
+    modelName: f.modelName || '',
+    score: Number(f.score) || 0,
+    correctCount: Number(f.correctCount) || 0,
+    totalQuestions: Number(f.totalQuestions) || 0,
+    timestamp: f.timestamp || '',
+    idIntento: f.idIntento || undefined,
+    verificacionPendiente: f.verificacionPendiente === true || undefined,
+    // El desglose pregunta a pregunta queda reservado al profesorado, así
+    // que no se reconstruye aquí aunque la hoja lo guarde.
+    answersDetail: []
+  }));
+}
+
+/**
+ * Lee la hoja con un límite de tiempo y UN reintento si se agota el tiempo o
+ * falla la red. Una cancelación pedida por quien llama (AbortError por su
+ * señal) no se reintenta ni se reporta como fallo.
+ */
+async function leerUnaVez(url: string, norm: string, sesion: string, timeoutMs: number, signal?: AbortSignal):
+  Promise<{ ok: true; registros: QuizRegistrationRecord[] } | { ok: false; motivo: MotivoLectura }> {
+  const timeoutPropio = new AbortController();
+  const timer = setTimeout(() => timeoutPropio.abort(), timeoutMs);
+  const alAbortarFuera = () => timeoutPropio.abort();
+  if (signal) {
+    if (signal.aborted) alAbortarFuera();
+    else signal.addEventListener('abort', alAbortarFuera, { once: true });
+  }
+  try {
+    const resp = await fetch(
+      `${url}?accion=misCalificaciones&email=${encodeURIComponent(norm)}` +
+        `&sesion=${encodeURIComponent(sesion)}&t=${Date.now()}`,
+      { method: 'GET', redirect: 'follow', signal: timeoutPropio.signal }
+    );
+    if (!resp.ok) return { ok: false, motivo: 'servidor' };
+    const cuerpo = await resp.json().catch(() => null);
+    if (esSesionInvalida(cuerpo)) return { ok: false, motivo: 'sesion_invalida' };
+    if (!cuerpo?.ok || !Array.isArray(cuerpo.intentos)) return { ok: false, motivo: 'servidor' };
+    return { ok: true, registros: aRegistros(cuerpo, norm) };
+  } catch (err) {
+    if (signal?.aborted) throw err; // cancelación de quien llama, no es un fallo de lectura
+    const motivo: MotivoLectura = (err as { name?: string })?.name === 'AbortError' ? 'tiempo' : 'red';
+    return { ok: false, motivo };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', alAbortarFuera);
+  }
+}
+
+export async function leerCalificaciones(email: string, timeoutMs: number = LIMITE_LECTURA_MS, signal?: AbortSignal): Promise<LecturaCalificaciones> {
   const norm = (email || '').toLowerCase().trim();
   const url = getGoogleSheetsUrl();
+  if (!norm || !url) return { registros: null, motivo: 'red' };
   const sesion = tokenSesion();
-  if (!norm || !url) return null;
-  if (!sesion) return getCachedCalificaciones(norm);
+  if (!sesion) return { registros: getCachedCalificaciones(norm), motivo: 'sin_sesion' };
 
-  const pendiente = enVuelo.get(norm);
-  if (pendiente) return pendiente;
+  let res = await leerUnaVez(url, norm, sesion, timeoutMs, signal);
+  if (!res.ok && (res.motivo === 'tiempo' || res.motivo === 'red')) {
+    res = await leerUnaVez(url, norm, sesion, timeoutMs, signal); // un reintento
+  }
+  if (res.ok) {
+    setCachedCalificaciones(norm, res.registros);
+    return { registros: res.registros };
+  }
+  // Sesión caducada: la copia vieja no se presenta como lista actual.
+  if (res.motivo === 'sesion_invalida') return { registros: null, motivo: res.motivo };
+  return { registros: getCachedCalificaciones(norm), motivo: res.motivo };
+}
 
-  const promesa = (async (): Promise<QuizRegistrationRecord[] | null> => {
-    try {
-      const resp = await fetch(
-        `${url}?accion=misCalificaciones&email=${encodeURIComponent(norm)}` +
-          `&sesion=${encodeURIComponent(sesion)}&t=${Date.now()}`,
-        { method: 'GET', redirect: 'follow', signal: senalConLimite(timeoutMs, signal) }
-      );
-      if (!resp.ok) return getCachedCalificaciones(norm);
-
-      const cuerpo = await resp.json();
-      if (!cuerpo?.ok || !Array.isArray(cuerpo.intentos)) {
-        return getCachedCalificaciones(norm);
-      }
-
-      // Solo los test cuentan como calificación: las filas antiguas de flashcards se descartan
-      const registros: QuizRegistrationRecord[] = (cuerpo.intentos as FilaCalificacion[]).filter(f => esIntentoDeTest(f)).map(f => ({
-        id: f.id || `sheet_${f.fila ?? Math.random()}`,
-        studentEmail: f.studentEmail || norm,
-        studentName: f.studentName || '',
-        studentDni: f.studentDni || '',
-        evaluator: f.evaluator || '',
-        evaluationMode: f.evaluationMode === 'docente_sesion' ? 'docente_sesion' : 'alumno_evaluado',
-        topicId: f.topicId || '',
-        topicTitle: f.topicTitle || '',
-        modelName: f.modelName || '',
-        score: Number(f.score) || 0,
-        correctCount: Number(f.correctCount) || 0,
-        totalQuestions: Number(f.totalQuestions) || 0,
-        timestamp: f.timestamp || '',
-        idIntento: f.idIntento || undefined,
-        verificacionPendiente: f.verificacionPendiente === true || undefined,
-        // El desglose pregunta a pregunta queda reservado al profesorado, así
-        // que no se reconstruye aquí aunque la hoja lo guarde.
-        answersDetail: []
-      }));
-
-      setCachedCalificaciones(norm, registros);
-      return registros;
-    } catch {
-      return getCachedCalificaciones(norm);
-    } finally {
-      enVuelo.delete(norm);
-    }
-  })();
-
-  enVuelo.set(norm, promesa);
-  return promesa;
+/** Compatibilidad: null cuando no se ha podido leer la hoja (con o sin copia local). */
+export async function misCalificaciones(email: string, timeoutMs: number = LIMITE_LECTURA_MS, signal?: AbortSignal): Promise<QuizRegistrationRecord[] | null> {
+  const r = await leerCalificaciones(email, timeoutMs, signal);
+  return r.registros;
 }
 
 /**
@@ -472,3 +507,4 @@ export async function misCalificaciones(email: string, timeoutMs: number = 8000,
  * puedan divergir.
  */
 export const GOOGLE_APPS_SCRIPT_TEMPLATE = calificacionesGs.trim();
+

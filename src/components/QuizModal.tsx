@@ -36,7 +36,8 @@ import {
   setGoogleSheetsUrl,
   GOOGLE_APPS_SCRIPT_TEMPLATE,
   GoogleSheetsSubmissionResult,
-  misCalificaciones,
+  leerCalificaciones,
+  MotivoLectura,
   esIntentoDeTest
 } from '../services/googleSheetsService';
 import { encolarIntento, anotarResultado, intentosPendientes, reenviarPendientes } from '../services/intentosPendientes';
@@ -387,6 +388,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   });
   const [estadoHistorial, setEstadoHistorial] =
     useState<'local' | 'cargando' | 'sincronizado' | 'sin_conexion'>('local');
+  const [motivoHistorial, setMotivoHistorial] = useState<MotivoLectura | null>(null);
   const [recordsFilterTopic, setRecordsFilterTopic] = useState<'current' | 'all'>('current');
   const [recordsSearchQuery, setRecordsSearchQuery] = useState<string>('');
   const [expandedRecordId, setExpandedRecordId] = useState<string | null>(null);
@@ -541,43 +543,54 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       // Reenvío de pendientes en background (sin bloquear la carga si falla)
       reenviarPendientes().catch(() => 0);
 
-      // Traer intentos remotos con timeout estricto de 8s y señal abortable para no colgar la pestaña
-      const remotos = await misCalificaciones(correo, 8000, abortCtrl.signal);
+      // Traer intentos remotos: 20 s y un reintento (la hoja crece y el servidor puede tardar),
+      // señal abortable para no colgar la pestaña.
+      const lectura = await leerCalificaciones(correo, 20000, abortCtrl.signal);
+      const remotos = lectura.registros;
 
       if (!mountedRef.current || abortCtrl.signal.aborted) return;
+      setMotivoHistorial(lectura.motivo ?? null);
 
-      if (remotos === null) {
+      // Si no se ha podido leer la hoja se enseña lo local (nunca una copia vieja de la hoja ni se
+      // sobrescribe lo local con ella) y se dice por qué.
+      if (remotos === null || lectura.motivo) {
         const enCola = intentosPendientes(correo).filter(p => !locales.some(l => l.id === p.id));
         setRecords([...enCola, ...locales]);
         setEstadoHistorial('sin_conexion');
         return;
       }
 
-      // Intentos de este navegador que no constan en la hoja: pasan a la cola
-      const yaEnHoja = (l: QuizRegistrationRecord) => remotos.some(r =>
-        (r.idIntento && r.idIntento === l.id) ||
-        (r.topicId === l.topicId && (
-          (r.timestamp && l.timestamp && r.timestamp.trim() === l.timestamp.trim()) ||
-          (parseTimestampMinutes(r.timestamp) > 0 && Math.abs(parseTimestampMinutes(r.timestamp) - parseTimestampMinutes(l.timestamp)) <= 2)
-        ))
-      );
-      const huerfanos = locales.filter(l =>
-        l.id.startsWith('rec_') && esIntentoDeTest(l) &&
-        (l.answersDetail ?? []).some(a => a.questionId) &&
-        (l.studentEmail || '').toLowerCase().trim() === correo.toLowerCase() &&
-        !yaEnHoja(l)
-      );
-      if (huerfanos.length) {
-        huerfanos.forEach(h => encolarIntento(h, correo));
-        // Lanzamos reenvío en background sin bloquear la UI ni encadenar más awaits
-        reenviarPendientes().catch(() => 0);
-      }
+      // Un fallo al fusionar o encolar NO es "sin conexión": la lectura ya se hizo.
+      try {
+        // Intentos de este navegador que no constan en la hoja: pasan a la cola
+        const yaEnHoja = (l: QuizRegistrationRecord) => remotos.some(r =>
+          (r.idIntento && r.idIntento === l.id) ||
+          (r.topicId === l.topicId && (
+            (r.timestamp && l.timestamp && r.timestamp.trim() === l.timestamp.trim()) ||
+            (parseTimestampMinutes(r.timestamp) > 0 && Math.abs(parseTimestampMinutes(r.timestamp) - parseTimestampMinutes(l.timestamp)) <= 2)
+          ))
+        );
+        const huerfanos = locales.filter(l =>
+          l.id.startsWith('rec_') && esIntentoDeTest(l) &&
+          (l.answersDetail ?? []).some(a => a.questionId) &&
+          (l.studentEmail || '').toLowerCase().trim() === correo.toLowerCase() &&
+          !yaEnHoja(l)
+        );
+        if (huerfanos.length) {
+          huerfanos.forEach(h => encolarIntento(h, correo));
+          // Lanzamos reenvío en background sin bloquear la UI ni encadenar más awaits
+          reenviarPendientes().catch(() => 0);
+        }
 
-      const fusionados = fusionar(remotos, locales);
-      const enCola = intentosPendientes(correo).filter(p =>
-        !fusionados.some(r => (r.idIntento && r.idIntento === p.id) || sonMismoIntento(r, p))
-      );
-      setRecords([...enCola, ...fusionados]);
+        const fusionados = fusionar(remotos, locales);
+        const enCola = intentosPendientes(correo).filter(p =>
+          !fusionados.some(r => (r.idIntento && r.idIntento === p.id) || sonMismoIntento(r, p))
+        );
+        setRecords([...enCola, ...fusionados]);
+      } catch (errFusion) {
+        console.warn('[QuizModal] Error al fusionar el historial (la lectura de la hoja fue correcta):', errFusion);
+        setRecords(remotos);
+      }
       setEstadoHistorial('sincronizado');
     } catch (err: any) {
       if (err?.name === 'AbortError' || abortCtrl.signal.aborted) return;
@@ -2974,8 +2987,12 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     <>
                       <AlertCircle size={15} color="var(--accent-amber)" />
                       <span>
-                        No se ha podido consultar el registro del profesor, así que abajo sólo aparece
-                        lo hecho en este navegador. Tus notas siguen registradas.
+                        {motivoHistorial === 'sesion_invalida' || motivoHistorial === 'sin_sesion'
+                          ? 'Tu sesión ha caducado. Cierra sesión y vuelve a entrar para ver todo tu historial.'
+                          : motivoHistorial === 'tiempo'
+                            ? 'El registro del profesor tarda más de lo normal en responder.'
+                            : 'No se ha podido consultar el registro del profesor.'}
+                        {' '}Abajo sólo aparece lo hecho en este navegador. Tus notas siguen registradas.
                       </span>
                       <button
                         onClick={sincronizarRegistros}
@@ -3674,3 +3691,4 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     </div>
   );
 };
+
