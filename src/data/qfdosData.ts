@@ -651,6 +651,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.13 — Test de los Temas 6 y 7: el Modelo D aparece como «Realizado» (con sus intentos y nota) en el selector de modelos; antes figuraba siempre «No realizado» aunque el intento constara en Mis Calificaciones.
  * v3.99.12 — Mis Calificaciones: la lectura del registro espera hasta 20 s (con un reintento) en lugar de 8 s y, si no puede leerlo, dice el motivo real (sesión caducada, tarda más de lo normal o no disponible). Un fallo al fusionar el historial ya no se presenta como falta de conexión.
  * v3.99.11 — Libros interactivos 3D: el botón «HTML» de descarga del capítulo autocontenido pasa a ser solo docente; el alumnado conserva «Abrir Libro Interactivo 3D» pero ya no ve la descarga directa.
  * v3.99.10 — Generador de exámenes (perfil docente): alineado con la skill qfdos-exam-generator del 26-11. El dossier de la IA incluye el catálogo consolidado de los apuntes publicados de cada tema (fuente de verdad docente); el modelo devuelve nivel de razonamiento (1-3), fuente en los apuntes y análisis de distractores por pregunta, y hay exportación «Solucionario Docente» (clave rápida, distribución de letras, justificación y referencias).
@@ -660,7 +661,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.12';
+export const COURSE_DATA_VERSION = '3.99.13';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];

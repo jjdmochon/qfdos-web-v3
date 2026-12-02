@@ -755,7 +755,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
       const m = (r.modelName || '').toLowerCase();
       const t3 = MODELOS_TEMAS_TEST.find(x => x.id === model);
-      if (t3) return m.includes(`modelo ${t3.n}`) || m.includes(`modelo-${t3.n}`);
+      if (t3) { const n = String(t3.n).toLowerCase(); return m.includes(`modelo ${n}`) || m.includes(`modelo-${n}`); }
       if (model === 't2-modelo-1') {
         return m.includes('modelo 1') || m.includes('modelo-1') || (m.includes('adrenérgico') && m.includes('1'));
       }
