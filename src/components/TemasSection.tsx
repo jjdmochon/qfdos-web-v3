@@ -334,7 +334,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       )}
                     </>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') && (
+                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && (
                     <span
                       style={{
                         fontSize: '0.66rem',
@@ -484,7 +484,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       <GitBranch size={13} /> Retrosíntesis
                     </button>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') && !bloqueado && (
+                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && !bloqueado && (
                     <a
                       href={recurso(
                         topic.id === 'tema-01'
@@ -497,7 +497,9 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                                 ? 'libros/serotonina-3d.html'
                                 : topic.id === 'tema-05'
                                   ? 'libros/gaba-3d.html'
-                                  : topic.id === 'tema-06'
+                                  : topic.id === 'tema-08'
+                                    ? 'libros/angiotensina-3d.html'
+                                    : topic.id === 'tema-06'
                                     ? 'libros/opioides-3d.html'
                                     : 'libros/histamina-3d.html'
                       )}
@@ -522,7 +524,9 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                           ? 'Abrir Libro Interactivo 3D (fórmulas 2D, visores AR y 40 preguntas oficiales)'
                           : topic.id === 'tema-02'
                             ? 'Abrir Libro Interactivo 3D (fórmulas 2D, visores AR y 38 preguntas oficiales)'
-                            : 'Abrir Libro Interactivo 3D (fórmulas 2D, visores AR y 45 preguntas oficiales)'
+                            : topic.id === 'tema-08'
+                              ? 'Abrir Libro Interactivo 3D de acceso docente (fórmulas 2D, visores AR y 28 preguntas)'
+                              : 'Abrir Libro Interactivo 3D (fórmulas 2D, visores AR y 45 preguntas oficiales)'
                       }
                     >
                       <Box size={13} /> Libro 3D

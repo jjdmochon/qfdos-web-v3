@@ -675,9 +675,10 @@ export interface StudentQuestion {
  * v3.99.7 — Cartas: en T1-T7 los índices sin fuente citable se muestran como «sin fuente» (sin barra ni número). En T1-T6 se recalibran los índices que tienen fuente (reglas fijas, mismas del Tema 7) y la nota metodológica de cada baraja se muestra bajo el aviso docente.
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
+ * v3.100.0 — Tema 08: Libro Interactivo 3D (Inhibidores enzimáticos farmacodinámicos I) de acceso exclusivo docente, cifrado con AES-256-GCM y clave LIBRO_CLAVE_ANGIOTENSINA validada contra la sesión docente en Apps Script; enlace visible solo para profesorado y fuera del precaché.
  */
-export const COURSE_DATA_VERSION = '3.99.29';
-export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
+export const COURSE_DATA_VERSION = '3.100.0';
+export const COURSE_BUILD_TIMESTAMP = '2026-12-04T19:30:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
 
