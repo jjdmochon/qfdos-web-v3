@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.23-tema8-titulo',
+    version: 'v3.99.23',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · título unificado con el PDF',
+    texto: 'El Tema 8 pasa a llamarse «Inhibidores enzimáticos farmacodinámicos I», como en las diapositivas oficiales: lo veréis así en la ficha, el temario, las Historias, el podcast de audio y el Simulador FIR.'
+  },
+  {
     id: 'act-3.99.22-tema8-clip',
     version: 'v3.99.22',
     fecha: '4 Diciembre 2026',
