@@ -235,6 +235,9 @@ export function enRevisionParaAlumnado(t: QfdosTopic, esDocente = false): boolea
 export function testHabilitado(t: QfdosTopic, esDocente = false): boolean {
   if (enRevisionParaAlumnado(t, esDocente)) return false;
   if (t.id === 'tema-01' || t.id === 'tema-02' || t.id === 'tema-03') return true;
+  // Tema 8: test solo docente (modelos privados servidos por Apps Script). El
+  // alumnado no ve el botón ni el test; el docente sí, para abrir el modelo privado.
+  if (t.id === 'tema-08') return esDocente;
   return t.testDisponible !== false && (t.testQuestions?.length ?? 0) > 0;
 }
 
@@ -651,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.15 — Tema 8 (SRAA) en la web: enlaces oficiales de diapositivas, apuntes y cuaderno NotebookLM, y modelos de examen privados (Modelos 1, 2, 3 y D) solo para perfil docente, servidos cifrados por Apps Script. El Tema 8 permanece en «Próximamente»: el alumnado ve el candado y no ve ni los enlaces ni los tests. No afecta a ninguna clave de otros temas.
  * v3.99.14 — Test del Tema 6 (banco de preguntas): corregida la nomenclatura de anillos (A-B-C-D-E) en los textos de opciones y explicaciones de la pregunta de benzomorfanos (t06-m2-q06) y en las explicaciones de levorfanol, petidina y buprenorfina. Las claves de corrección no cambian.
  * v3.99.13 — Test de los Temas 6 y 7: el Modelo D aparece como «Realizado» (con sus intentos y nota) en el selector de modelos; antes figuraba siempre «No realizado» aunque el intento constara en Mis Calificaciones.
  * v3.99.12 — Mis Calificaciones: la lectura del registro espera hasta 20 s (con un reintento) en lugar de 8 s y, si no puede leerlo, dice el motivo real (sesión caducada, tarda más de lo normal o no disponible). Un fallo al fusionar el historial ya no se presenta como falta de conexión.
@@ -662,7 +666,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.14';
+export const COURSE_DATA_VERSION = '3.99.15';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -5766,11 +5770,11 @@ flashcards: [
     pdbTargetId: '1E86',
     targetName: 'ECA Humana Somática Complejada con Captopril (Zn2+)',
     status: 'Próximamente',
-    slidesPdfUrl: '',
+    slidesPdfUrl: 'https://drive.google.com/file/d/1vBxkN2prso2fGM7R-vDRBeBYsROWTG2c/view?usp=sharing',
     slidesPdfName: 'Tema 08: Diapositivas Oficiales SRAA (IECA & ARA-II).pdf',
-    notesPdfUrl: '',
+    notesPdfUrl: 'https://drive.google.com/file/d/1oexSavKrWxp6rzsf4r-78fdu6AWCasvp/view?usp=sharing',
     notesPdfName: 'Tema 08: Apuntes de Inhibidores de ECA y Antagonistas AT1.pdf',
-    geminiNotebookUrl: '',
+    geminiNotebookUrl: 'https://notebooklm.google.com/notebook/da716072-ed11-4fe6-88c3-796e1dc24559',
     spotifyPodcastUrl: '',
     drugs: [
       {

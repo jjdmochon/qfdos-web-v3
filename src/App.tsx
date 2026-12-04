@@ -468,7 +468,12 @@ export const App: React.FC = () => {
   const abrirTest = (t: QfdosTopic) => {
     if (!testHabilitado(t, isProfesor)) return;
     if (t.id === 'tema-07' && privadoT7) setTestPrivadoAbierto(true);
-    else if (isProfesor && modelosDocente[t.id]) setEleccionTest(t);
+    else if (isProfesor && modelosDocente[t.id]) {
+      // Sin test público para el alumnado (p. ej. Tema 8): el docente va directo al
+      // modelo privado, sin ofrecer un «test publicado» que no existe.
+      if (!testHabilitado(t, false)) setModeloDocenteAbierto({ topic: t, datos: modelosDocente[t.id] });
+      else setEleccionTest(t);
+    }
     else setSelectedQuizTopic(t);
   };
 
