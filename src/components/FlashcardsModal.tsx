@@ -29,6 +29,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { ImageLightboxModal, LightboxImagePayload } from './ImageLightboxModal';
+import { limpiarPendienteProfundo } from '../utils/textoPendiente';
 
 interface FlashcardsModalProps {
   topic: QfdosTopic;
@@ -49,9 +50,10 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   const allCards: Flashcard[] = useMemo(() => {
     if (topic.id === 'tema-01' || topic.number === 'Tema 01') {
       const base1 = INITIAL_TOPICS.find(t => t.id === 'tema-01') || INITIAL_TOPICS[1];
-      if (base1?.flashcards && base1.flashcards.length > 0) return base1.flashcards;
+      if (base1?.flashcards && base1.flashcards.length > 0) return limpiarPendienteProfundo(base1.flashcards);
     }
-    return topic.flashcards || [];
+    // Las marcas «[pendiente]» de los borradores no llegan al alumnado
+    return limpiarPendienteProfundo(topic.flashcards || []);
   }, [topic]);
 
   // Modo de filtro: Todas o solo las marcadas como difíciles

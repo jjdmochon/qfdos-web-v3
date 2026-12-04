@@ -613,6 +613,8 @@ export const App: React.FC = () => {
         abrirCartas(6);
       } else if (raw === 'cartas-tema-07') {
         abrirCartas(7);
+      } else if (raw === 'cartas-tema-08') {
+        abrirCartas(8);
       } else {
         setIsCartasModalOpen(false);
       }

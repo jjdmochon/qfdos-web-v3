@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.24-tema8-cartas-flashcards',
+    version: 'v3.99.24',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · cartas de fármacos y flashcards',
+    texto: 'Ya están disponibles las 27 cartas de fármacos del Tema 8 (inhibidores de la anhidrasa carbónica, tiazidas, aliskirén, IECA, ARA-II y las novedades 2021-2026) y las 29 flashcards con sus estructuras, en la ficha del tema.'
+  },
+  {
     id: 'act-3.99.23-tema8-titulo',
     version: 'v3.99.23',
     fecha: '4 Diciembre 2026',

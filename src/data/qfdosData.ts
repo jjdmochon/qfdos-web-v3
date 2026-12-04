@@ -654,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.24 — Tema 8: baraja de cartas Fármacos (27 cartas, `farmacosTema08.json`, estructuras ReShiki en `public/estructuras/tema-08/`, ruta `#/cartas-tema-08`) y 29 flashcards (`tema08FlashcardsData.ts`) abiertas al alumnado (`flashcardsDisponibles: true`). Los campos «[pendiente]» de los borradores no se muestran: se filtran al pintar (`src/utils/textoPendiente.ts`). Los tests siguen solo para el docente.
  * v3.99.23 — Tema 8: el título visible pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I», en la ficha, la tarjeta del temario, el pie de la Historia del círculo «Tema 08», el título del podcast de audio y el selector y la tabla del Simulador FIR. Solo texto: no cambia el estado del tema, los tests ni las flashcards.
  * v3.99.22 — Tema 8: cartel y clip brag de 30 s en las Historias (círculo «Tema 08» y «Novedades del curso») y aviso en el Tablón con el vídeo. El título del aviso y de la entrada de Actualizaciones pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I». La escena de cámara AR del clip está rotulada como simulada y el audio lleva solo efectos CC0 (Kenney). No cambia el estado del tema ni los tests.
  * v3.99.21 — Perfil docente, Tema 8: el botón «Test (MODELOS)» ya no abre a veces el test de muestra («Modelo E» legacy) en lugar de los 4 modelos privados. Pasaba al pulsarlo antes de que terminara la carga de fondo de los modelos (se pedían uno a uno y el Tema 8 era el último). Ahora el Tema 8 se pide el primero y, si aún falta, se pide en el momento y se espera, con aviso y «Reintentar» si falla. No cambia lo que ve el alumnado (tests solo docente, flashcards ocultas).
@@ -673,7 +674,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.23';
+export const COURSE_DATA_VERSION = '3.99.24';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -2392,6 +2393,7 @@ export * from './tema07ExamsData';
 import { TEMA7_MODELO_1_TEST_QUESTIONS } from './tema07ExamsData';
 import { TEMA6_FLASHCARDS } from './tema06FlashcardsData';
 import { TEMA7_FLASHCARDS } from './tema07FlashcardsData';
+import { TEMA8_FLASHCARDS } from './tema08FlashcardsData';
 
 export const INITIAL_TOPICS: QfdosTopic[] = [
   {
@@ -5791,9 +5793,9 @@ flashcards: [
     pdbTargetId: '1E86',
     targetName: 'ECA Humana Somática Complejada con Captopril (Zn2+)',
     status: 'Publicado',
-    // Flashcards aún no disponibles para el alumnado: solo hay un placeholder.
+    // Flashcards abiertas al alumnado (29 tarjetas, tema08FlashcardsData.ts).
     // Los 4 modelos de test siguen siendo privados (solo docente) por `testHabilitado`.
-    flashcardsDisponibles: false,
+    flashcardsDisponibles: true,
     slidesPdfUrl: 'https://drive.google.com/file/d/1vBxkN2prso2fGM7R-vDRBeBYsROWTG2c/view?usp=sharing',
     slidesPdfName: 'Tema 08: Diapositivas Oficiales SRAA (IECA & ARA-II).pdf',
     notesPdfUrl: 'https://drive.google.com/file/d/1oexSavKrWxp6rzsf4r-78fdu6AWCasvp/view?usp=sharing',
@@ -5857,18 +5859,7 @@ flashcards: [
         difficulty: 'Medio'
       }
     ],
-    flashcards: [
-      {
-        id: 'fc-08-1',
-        topicId: 'tema-08',
-        concept: 'Tetrazol como Bioisóstero de Carboxilato',
-        front: '¿Qué ventajas bioisostéricas aporta el anillo 1H-tetrazol-5-ilo presente en el losartán frente a un grupo ácido carboxílico tradicional?',
-        back: 'El tetrazol tiene un pKa muy similar (~4.5-5.0), por lo que se desprotona a pH fisiológico manteniendo la interacción iónica con el receptor AT1, pero es 10 veces más lipofílico y más voluminoso, resistiendo la glucuronidación directa y mejorando la penetración membranar.',
-        smiles: 'CCCCC1=NC(=C(N1CC2=CC=C(C=C2)C3=CC=CC=C3C4=NNN=N4)CO)Cl',
-        difficulty: 'hard',
-        category: 'Bioisosterismo'
-      }
-    ]
+    flashcards: TEMA8_FLASHCARDS
   },
   {
     id: 'tema-09',

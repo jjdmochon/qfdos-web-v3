@@ -122,7 +122,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
                 </span>
               </div>
               <p className="qf-modal-desc" style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                {nCartas} Cartas Coleccionables · {baraja.titulo} · Escala comparativa de afinidad e índices SAR
+                {nCartas} Cartas Coleccionables · {baraja.titulo}{baraja.farmacos.some(f => Object.values(f.indices ?? {}).some(v => typeof v === 'number')) ? ' · Escala comparativa de afinidad e índices SAR' : ''}
               </p>
             </div>
           </div>
