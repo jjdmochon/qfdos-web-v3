@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   QFDOS_INFO,
   COURSE_DATA_VERSION,
@@ -38,6 +38,8 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
+import { TestPrivadoModal } from './components/TestPrivadoModal';
+import { cargarTemaPrivado, cargarAudioPrivado, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -46,7 +48,7 @@ import { ExamGeneratorModal } from './components/ExamGeneratorModal';
 import { FirSimulatorModal } from './components/FirSimulatorModal';
 import { AdminCmsModal } from './components/AdminCmsModal';
 import { Model3DViewerModal } from './components/Model3DViewerModal';
-import { CartasDocenteModal, BARAJAS } from './components/cartas';
+import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
 import type { TemaCartas } from './components/cartas';
 import { LimiteDeError } from './components/LimiteDeError';
 import { AvisoGrabacionTests } from './components/AvisoGrabacionTests';
@@ -374,9 +376,126 @@ export const App: React.FC = () => {
   const abrirCartas = (tema: TemaCartas = 1) => { setCartasTema(tema); setIsCartasModalOpen(true); };
   // Barajas que ve el alumnado: las de temas publicados o en revisión, nunca las de «Próximamente»
   const barajasVisibles = (Object.keys(BARAJAS).map(Number) as TemaCartas[]).filter(n =>
-    isProfesor || topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente'
+    isProfesor || (!BARAJAS_SOLO_DOCENTE.includes(n) && topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente')
   );
   const [publicadoEn, setPublicadoEn] = useState<string>(contenidoEnCache()?.publicadoEn ?? '');
+
+  // Vista docente privada del Tema 7: solo en memoria, nunca en `topics` (que se guarda en localStorage y se publica)
+  const [privadoT7, setPrivadoT7] = useState<TemaPrivado | null>(null);
+  const [audioPrivadoT7, setAudioPrivadoT7] = useState<string | null>(null);
+  // Estado del podcast privado: avance «X de N» o error con «Reintentar» (solo en memoria)
+  const [estadoAudioT7, setEstadoAudioT7] = useState<{ fase: 'cargando' | 'listo' | 'error'; hechos: number; total: number; mensaje?: string } | null>(null);
+  const [intentoAudioT7, setIntentoAudioT7] = useState(0);
+  const urlAudioT7 = useRef<string | null>(null);
+  const [testPrivadoAbierto, setTestPrivadoAbierto] = useState(false);
+  // Modelos de examen privados de los Temas 1-6 (solo docente, solo en memoria; nunca en `topics`)
+  const [modelosDocente, setModelosDocente] = useState<Record<string, TemaPrivado>>({});
+  const [eleccionTest, setEleccionTest] = useState<QfdosTopic | null>(null);
+  const [modeloDocenteAbierto, setModeloDocenteAbierto] = useState<{ topic: QfdosTopic; datos: TemaPrivado } | null>(null);
+  // Tema 8 no tiene test público: el docente nunca debe caer en el test de muestra (el «Modelo E»
+  // legacy) aunque su modelo privado aún no haya llegado de la carga de fondo, que es secuencial.
+  // Si falta, se pide en el momento y se espera; si falla, se avisa y se puede reintentar.
+  const [esperaModelo, setEsperaModelo] = useState<{ topic: QfdosTopic; error: boolean } | null>(null);
+  const esperaModeloId = useRef<string | null>(null);
+  const cancelarEsperaModelo = () => { esperaModeloId.current = null; setEsperaModelo(null); };
+  const abrirModeloDocente = async (t: QfdosTopic) => {
+    esperaModeloId.current = t.id;
+    setEsperaModelo({ topic: t, error: false });
+    const d = await cargarTemaPrivado(t.id);
+    // Cancelado (cierre de sesión o el docente cerró el aviso): la respuesta tardía se descarta
+    if (esperaModeloId.current !== t.id) return;
+    esperaModeloId.current = null;
+    if (!d) { setEsperaModelo({ topic: t, error: true }); return; }
+    setModelosDocente(prev => ({ ...prev, [t.id]: d }));
+    setEsperaModelo(null);
+    setModeloDocenteAbierto({ topic: t, datos: d });
+  };
+  useEffect(() => {
+    if (!isProfesor) { setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); setEsperaModelo(null); esperaModeloId.current = null; return; }
+    let vivo = true;
+    (async () => {
+      for (const id of TEMAS_MODELOS_DOCENTE) {
+        const d = await cargarTemaPrivado(id);
+        if (!vivo) return;
+        if (d) setModelosDocente(prev => ({ ...prev, [id]: d }));
+      }
+    })();
+    return () => { vivo = false; esperaModeloId.current = null; setEsperaModelo(null); setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); };
+  }, [isProfesor]);
+  useEffect(() => {
+    if (!isProfesor) { setPrivadoT7(null); setAudioPrivadoT7(null); setEstadoAudioT7(null); return; }
+    let vivo = true;
+    cargarTemaPrivado().then(d => {
+      if (!vivo || !d) return;
+      setPrivadoT7(d);
+    });
+    return () => {
+      vivo = false;
+      setPrivadoT7(null);
+      setEstadoAudioT7(null);
+    };
+  }, [isProfesor]);
+  // El audio solo se pide cuando el servidor ya ha confirmado el acceso privado (así no se avisa a quien no es titular)
+  const hayPrivadoT7 = privadoT7 !== null;
+  useEffect(() => {
+    if (!hayPrivadoT7) return;
+    let vivo = true;
+    setEstadoAudioT7({ fase: 'cargando', hechos: 0, total: 0 });
+    cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT7({ fase: 'cargando', hechos, total }); }).then(r => {
+      if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
+      if ('url' in r) { urlAudioT7.current = r.url; setAudioPrivadoT7(r.url); setEstadoAudioT7({ fase: 'listo', hechos: 1, total: 1 }); }
+      else setEstadoAudioT7({ fase: 'error', hechos: 0, total: 0, mensaje: r.error });
+    });
+    return () => {
+      vivo = false;
+      if (urlAudioT7.current) { URL.revokeObjectURL(urlAudioT7.current); urlAudioT7.current = null; }
+      setAudioPrivadoT7(null);
+    };
+  }, [hayPrivadoT7, intentoAudioT7]);
+  const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
+    if (!privadoT7 || t.id !== 'tema-07') return t;
+    return {
+      ...t,
+      testQuestions: preguntasComoTest(privadoT7),
+      testDisponible: true,
+      flashcards: privadoT7.flashcards,
+      flashcardsDisponibles: true,
+      vistaPrivada: true,
+      audioPrivado: estadoAudioT7 && estadoAudioT7.fase !== 'listo' ? { fase: estadoAudioT7.fase, hechos: estadoAudioT7.hechos, total: estadoAudioT7.total, mensaje: estadoAudioT7.mensaje } : undefined,
+      audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
+      audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
+    };
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7]);
+  const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
+  /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
+  const sinPrivado = (t: QfdosTopic): QfdosTopic => {
+    if (t.id !== 'tema-07' || !privadoT7) return t;
+    const orig = topics.find(x => x.id === 'tema-07');
+    return {
+      ...t,
+      testQuestions: orig?.testQuestions,
+      testDisponible: orig?.testDisponible,
+      flashcards: orig?.flashcards,
+      flashcardsDisponibles: orig?.flashcardsDisponibles,
+      vistaPrivada: undefined,
+      audioPrivado: undefined,
+      audioPodcastUrl: t.audioPodcastUrl?.startsWith('blob:') ? orig?.audioPodcastUrl : t.audioPodcastUrl,
+      audioPodcastName: t.audioPodcastName === 'Tema 7: Podcast de histamina (vista privada)' ? orig?.audioPodcastName : t.audioPodcastName
+    };
+  };
+  const abrirTest = (t: QfdosTopic) => {
+    if (!testHabilitado(t, isProfesor)) return;
+    if (t.id === 'tema-07' && privadoT7) setTestPrivadoAbierto(true);
+    else if (isProfesor && modelosDocente[t.id]) {
+      // Sin test público para el alumnado (p. ej. Tema 8): el docente va directo al
+      // modelo privado, sin ofrecer un «test publicado» que no existe.
+      if (!testHabilitado(t, false)) setModeloDocenteAbierto({ topic: t, datos: modelosDocente[t.id] });
+      else setEleccionTest(t);
+    }
+    // Tema sin test público (Tema 8) y modelo privado aún sin cargar: se espera, nunca el test legacy
+    else if (isProfesor && TEMAS_MODELOS_DOCENTE.includes(t.id) && !testHabilitado(t, false)) void abrirModeloDocente(t);
+    else setSelectedQuizTopic(t);
+  };
 
   const handleOpenAdmet = (drug: MoleculeDrug) => {
     setSelectedAdmetDrug(drug);
@@ -492,6 +611,10 @@ export const App: React.FC = () => {
         abrirCartas(5);
       } else if (raw === 'cartas-tema-06') {
         abrirCartas(6);
+      } else if (raw === 'cartas-tema-07') {
+        abrirCartas(7);
+      } else if (raw === 'cartas-tema-08') {
+        abrirCartas(8);
       } else {
         setIsCartasModalOpen(false);
       }
@@ -624,13 +747,13 @@ export const App: React.FC = () => {
         {activeTab === 'info' && <CourseInfoSection />}
         {activeTab === 'temas' && (
           <TemasSection
-            topics={topics}
+            topics={topicsVista}
             onSelectTopic={(topic, tab) => { 
               setTopicInitialTab(tab);
               setSelectedTopicDetail(topic); 
               navigateTo('temas', topic.id); 
             }}
-            onOpenQuiz={t => { if (testHabilitado(t, isProfesor)) setSelectedQuizTopic(t); }}
+            onOpenQuiz={abrirTest}
             onOpenFlashcards={t => { if (flashcardsHabilitadas(t, isProfesor)) setSelectedFlashcardsTopic(t); }}
             onOpenCartas={(tema?: TemaCartas) => abrirCartas(tema ?? 1)}
             onEditTopic={handleOpenAdminCmsForTopic}
@@ -664,7 +787,7 @@ export const App: React.FC = () => {
       {/* Modals */}
       {selectedTopicDetail && (
         <TopicDetailModal
-          topic={selectedTopicDetail}
+          topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
           onClose={() => {
             setSelectedTopicDetail(null);
@@ -674,21 +797,57 @@ export const App: React.FC = () => {
             }
           }}
           onUpdateTopic={updatedTopic => {
-            setTopics(prev => prev.map(t => t.id === updatedTopic.id ? updatedTopic : t));
-            setSelectedTopicDetail(updatedTopic);
+            const limpio = sinPrivado(updatedTopic);
+            setTopics(prev => prev.map(t => t.id === limpio.id ? limpio : t));
+            setSelectedTopicDetail(conPrivado(limpio));
           }}
           onEditTopicInCms={handleOpenAdminCmsForTopic}
-          onOpenQuiz={t => { if (!testHabilitado(t, isProfesor)) return; setSelectedTopicDetail(null); setSelectedQuizTopic(t); }}
+          onOpenQuiz={t => { if (!testHabilitado(t, isProfesor)) return; setSelectedTopicDetail(null); abrirTest(t); }}
           onOpenFlashcards={t => { if (!flashcardsHabilitadas(t, isProfesor)) return; setSelectedTopicDetail(null); setSelectedFlashcardsTopic(t); }}
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
+          onReintentarAudioPrivado={() => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
       )}
       {selectedQuizTopic && (
         <QuizModal topic={selectedQuizTopic} onClose={() => setSelectedQuizTopic(null)} />
       )}
+      {eleccionTest && modelosDocente[eleccionTest.id] && (
+        <div className="modal-overlay" onClick={() => setEleccionTest(null)}>
+          <div className="modal-container" style={{ maxWidth: '460px', width: '95%' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header"><h3 style={{ margin: 0, fontSize: '1.05rem' }}>{eleccionTest.number} · Test</h3></div>
+            <div className="modal-body" style={{ display: 'grid', gap: '10px' }}>
+              <button className="btn btn-primary" onClick={() => { const t = eleccionTest; setEleccionTest(null); setSelectedQuizTopic(t); }}>Tests publicados (alumnado)</button>
+              <button className="btn btn-teal" onClick={() => { const t = eleccionTest; setEleccionTest(null); setModeloDocenteAbierto({ topic: t, datos: modelosDocente[t.id] }); }}>Modelo de examen (solo docente)</button>
+              <button className="btn btn-outline" onClick={() => setEleccionTest(null)}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {esperaModelo && (
+        <div className="modal-overlay" onClick={cancelarEsperaModelo}>
+          <div className="modal-container" style={{ maxWidth: '460px', width: '95%' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header"><h3 style={{ margin: 0, fontSize: '1.05rem' }}>{esperaModelo.topic.number} · Modelos de examen (solo docente)</h3></div>
+            <div className="modal-body" style={{ display: 'grid', gap: '10px' }} role="status" aria-live="polite">
+              <p style={{ margin: 0 }}>
+                {esperaModelo.error
+                  ? 'No se han podido cargar los modelos privados: la sesión de docente ha caducado o el servidor no ha respondido a tiempo.'
+                  : 'Cargando los modelos privados…'}
+              </p>
+              {esperaModelo.error && <button className="btn btn-teal" onClick={() => void abrirModeloDocente(esperaModelo.topic)}>Reintentar</button>}
+              <button className="btn btn-outline" onClick={cancelarEsperaModelo}>{esperaModelo.error ? 'Cerrar' : 'Cancelar'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {modeloDocenteAbierto && (
+        <TestPrivadoModal datos={modeloDocenteAbierto.datos} nombreTema={`${modeloDocenteAbierto.topic.number} · ${modeloDocenteAbierto.topic.title}`} etiquetaTema={`Tema ${Number(modeloDocenteAbierto.topic.id.slice(-2))}`} onClose={() => setModeloDocenteAbierto(null)} />
+      )}
+      {testPrivadoAbierto && privadoT7 && (
+        <TestPrivadoModal datos={privadoT7} onClose={() => setTestPrivadoAbierto(false)} />
+      )}
       {selectedFlashcardsTopic && (
-        <FlashcardsModal topic={selectedFlashcardsTopic} onClose={() => setSelectedFlashcardsTopic(null)} />
+        <FlashcardsModal topic={conPrivado(selectedFlashcardsTopic)} privado={!!privadoT7 && selectedFlashcardsTopic.id === 'tema-07'} onClose={() => setSelectedFlashcardsTopic(null)} />
       )}
       {selectedSpotifyAttachment && (
         <SpotifyPlayerModal attachment={selectedSpotifyAttachment} onClose={() => setSelectedSpotifyAttachment(null)} />

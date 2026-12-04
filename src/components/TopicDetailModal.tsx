@@ -8,7 +8,7 @@ import { BotonSubirDrive } from './BotonSubirDrive';
 import { Model3DViewerModal } from './Model3DViewerModal';
 import { recurso } from '../services/rutas';
 import { CartasDeckView } from './cartas';
-import { BARAJAS, TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
 
 /** Número de baraja de cartas de un tema (`tema-03` → 3), o undefined si no tiene. */
 const numeroTemaCartas = (topicId: string): TemaCartas | undefined => {
@@ -58,6 +58,8 @@ interface TopicDetailModalProps {
   onOpenAdmet?: (drug: MoleculeDrug) => void;
   onUpdateTopic?: (updatedTopic: QfdosTopic) => void;
   onEditTopicInCms?: (topicId: string) => void;
+  /** Vista privada del Tema 7: vuelve a descargar el podcast si falló */
+  onReintentarAudioPrivado?: () => void;
 }
 
 export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
@@ -69,7 +71,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onOpenSpotifyPlayer,
   onOpenAdmet,
   onUpdateTopic,
-  onEditTopicInCms
+  onEditTopicInCms,
+  onReintentarAudioPrivado
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
@@ -380,7 +383,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                 </span>
               </button>
             )}
-            {numeroTemaCartas(topic.id) && (
+            {numeroTemaCartas(topic.id) && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(numeroTemaCartas(topic.id)!)) && (
               <button
                 onClick={() => setActiveTab('cartas')}
                 className={`tab-btn ${activeTab === 'cartas' ? 'active' : ''}`} role="tab" aria-selected={activeTab === 'cartas'}
@@ -779,7 +782,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                     justifyContent: 'center',
                                     fontSize: '0.78rem',
                                     fontWeight: 700,
-                                    background: 'linear-gradient(135deg, #10b981, #059669)',
+                                    background: 'linear-gradient(135deg, #047857, #065f46)',
                                     color: '#ffffff',
                                     border: 'none',
                                     boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)'
@@ -819,6 +822,44 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 </div>
                               )}
                             </div>
+                          ) : topic.audioPrivado ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              {topic.audioPrivado.fase === 'cargando' ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled
+                                    aria-busy="true"
+                                    className="btn btn-sm"
+                                    style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700, background: 'var(--surface-alt)', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}
+                                  >
+                                    <Headphones size={13} /> Cargando audio…{topic.audioPrivado.total > 0 ? ` (${topic.audioPrivado.hechos} de ${topic.audioPrivado.total})` : ''}
+                                  </button>
+                                  <div
+                                    role="progressbar"
+                                    aria-label="Descarga del podcast privado"
+                                    aria-valuemin={0}
+                                    aria-valuemax={topic.audioPrivado.total || 1}
+                                    aria-valuenow={topic.audioPrivado.hechos}
+                                    style={{ height: 6, borderRadius: 3, background: 'var(--surface-alt)', overflow: 'hidden' }}
+                                  >
+                                    <div style={{ height: '100%', width: topic.audioPrivado.total > 0 ? `${(100 * topic.audioPrivado.hechos) / topic.audioPrivado.total}%` : '8%', background: '#10b981', transition: 'width 0.3s ease' }} />
+                                  </div>
+                                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>El podcast privado se descarga por partes; puede tardar un poco.</span>
+                                </>
+                              ) : (
+                                <>
+                                  <div role="alert" style={{ fontSize: '0.74rem', color: 'var(--bad-ink)', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--radius-md)', padding: '6px 8px', lineHeight: 1.4 }}>
+                                    ⚠ {topic.audioPrivado.mensaje || 'No se ha podido cargar el audio.'}
+                                  </div>
+                                  {onReintentarAudioPrivado && (
+                                    <button type="button" onClick={onReintentarAudioPrivado} className="btn btn-sm btn-outline" style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}>
+                                      Reintentar
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
                           ) : (
                             <span className="qfdos-badge badge-neutral" style={{ width: '100%', justifyContent: 'center', fontSize: '0.74rem', padding: '6px' }}>
                               Próximamente disponible
@@ -855,7 +896,13 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                             </div>
                             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.45 }}>
                               {isProfesor
-                                ? `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales (${topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`
+                                ? (topic.vistaPrivada
+                                  ? 'Tres modelos de 15 preguntas del banco privado, solo visibles en esta sesión de docente. No se registra ninguna calificación.'
+                                  : topic.id === 'tema-08'
+                                  ? 'Cuatro modelos de 15 preguntas del banco privado del Tema 8, solo visibles en esta sesión de docente. No se registra ninguna calificación.'
+                                  : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales (${topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`)
+                                : topic.id === 'tema-08'
+                                ? 'Cuatro modelos de 15 preguntas (solo docente).'
                                 : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales calibradas (${topic.id === 'tema-02' || topic.id === 'tema-03' ? '3 modelos disponibles' : 'modelos disponibles'}). Respondes sin ver la corrección y entregas cuando quieras; tu nota se registra en Google Sheets.`
                               }
                             </p>
@@ -920,7 +967,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                 // tema 1, el taller de retrosíntesis) viven aquí. Los adjuntos que son
                 // el mismo recurso (GLB/enlace 3D, XLSX, CSV) se omiten para no
                 // mostrarlos dos veces.
-                const interactivos = topic.id === 'tema-01' ? 4 : topic.id === 'tema-02' ? 3 : (topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06') ? 1 : 0;
+                const interactivos = topic.id === 'tema-01' ? 4 : topic.id === 'tema-02' ? 3 : (topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') ? 1 : 0;
                 const yaIncluidos = topic.id === 'tema-01'
                   ? ['nicotinic_acetylcholine_receptor.glb', 'estructuras/estructuras_qfdos.xlsx', 'estructuras/propiedades_qfdos.csv']
                   : topic.id === 'tema-02'
@@ -1303,8 +1350,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {/* Libro Interactivo 3D Temas 01 al 06 y Tema 08 (solo docente, cifrado) */}
-                      {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || (topic.id === 'tema-08' && isProfesor)) && (() => {
+                      {/* Libro Interactivo 3D Temas 01 al 07 y Tema 08 (solo docente, cifrado) */}
+                      {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && (() => {
                         const archivo =
                           topic.id === 'tema-01'
                             ? 'acetilcolina-3d.html'
@@ -1318,7 +1365,9 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                     ? 'gaba-3d.html'
                                     : topic.id === 'tema-08'
                                       ? 'angiotensina-3d.html'
-                                      : 'opioides-3d.html';
+                                      : topic.id === 'tema-06'
+                                      ? 'opioides-3d.html'
+                                      : 'histamina-3d.html';
                         const tituloLibro =
                           topic.id === 'tema-01'
                             ? 'Libro Interactivo 3D · Acetilcolina'
@@ -1332,7 +1381,9 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                     ? 'Libro Interactivo 3D · GABA'
                                     : topic.id === 'tema-08'
                                       ? 'Libro Interactivo 3D · Tema 8 (acceso docente)'
-                                      : 'Libro Interactivo 3D · Opioides';
+                                      : topic.id === 'tema-06'
+                                      ? 'Libro Interactivo 3D · Opioides'
+                                      : 'Libro Interactivo 3D · Histamina';
                         const numPreguntas = topic.id === 'tema-01' ? 40 : topic.id === 'tema-02' ? 38 : topic.id === 'tema-08' ? 28 : 45;
                         const numLecciones = topic.id === 'tema-08' ? 7 : 8;
                         const hrefLibro = recurso(`libros/${archivo}`);
@@ -1398,6 +1449,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               >
                                 <BookOpen size={13} /> Abrir Libro Interactivo 3D <ExternalLink size={12} style={{ marginLeft: 4 }} />
                               </a>
+                              {isProfesor && (
                               <a
                                 href={hrefLibro}
                                 download={archivo}
@@ -1413,6 +1465,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               >
                                 <Download size={12} /> HTML
                               </a>
+                              )}
                             </div>
                           </div>
                         );
@@ -1976,7 +2029,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
               <>
                 {isProfesor && testHabilitado(topic, isProfesor) && (
                   <button onClick={() => onOpenQuiz(topic)} className="btn btn-sm btn-primary">
-                    <HelpCircle size={14} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' ? 'Test (MODELOS)' : `Test (${topic.testQuestions?.length || 0})`}
+                    <HelpCircle size={14} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-08' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions?.length || 0})`}
                   </button>
                 )}
                 {flashcardsHabilitadas(topic, isProfesor) && (

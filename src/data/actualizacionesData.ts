@@ -27,6 +27,49 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.28-tema8-afi',
+    version: 'v3.99.28',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · índice AFI en las cartas',
+    texto: 'Las 27 cartas de fármacos del Tema 8 muestran ya el índice AFI (afinidad por su diana, escala orientativa de 0 a 99 calculada como 10 × pKi − 10). Donde no hay dato fiable, la carta indica «sin datos».'
+  },
+  {
+    id: 'act-3.99.27-tema8-tests',
+    version: 'v3.99.27',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · ya podéis hacer los tests',
+    texto: 'Abrimos los cuatro modelos de test del Tema 8 (Modelos 1, 2, 3 y D): 15 preguntas cada uno, con las estructuras en el enunciado y en las opciones. Los encontraréis en la ficha del tema, con el mismo selector de modelos que en los temas anteriores.'
+  },
+  {
+    id: 'act-3.99.24-tema8-cartas-flashcards',
+    version: 'v3.99.24',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · cartas de fármacos y flashcards',
+    texto: 'Ya están disponibles las 27 cartas de fármacos del Tema 8 (inhibidores de la anhidrasa carbónica, tiazidas, aliskirén, IECA, ARA-II y las novedades 2021-2026) y las 29 flashcards con sus estructuras, en la ficha del tema.'
+  },
+  {
+    id: 'act-3.99.23-tema8-titulo',
+    version: 'v3.99.23',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · título unificado con el PDF',
+    texto: 'El Tema 8 pasa a llamarse «Inhibidores enzimáticos farmacodinámicos I», como en las diapositivas oficiales: lo veréis así en la ficha, el temario, las Historias, el podcast de audio y el Simulador FIR.'
+  },
+  {
+    id: 'act-3.99.22-tema8-clip',
+    version: 'v3.99.22',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · clip en las Historias',
+    texto: 'El Tema 8 (Inhibidores enzimáticos farmacodinámicos I) ya tiene su cartel y un clip animado de 30 segundos en las Historias, con las estructuras del captopril, el enalapril y el losartán. La escena de cámara AR del clip es una simulación. El vídeo del podcast llegará en breve.',
+    imagen: 'historias/tema-08-brag.jpg'
+  },
+  {
+    id: 'act-3.99.19-tema8-publicado',
+    version: 'v3.99.19',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 disponible · Inhibidores enzimáticos farmacodinámicos I',
+    texto: 'Ya tenéis publicado el Tema 8 (Inhibidores enzimáticos farmacodinámicos I: IECA y ARA-II). En la ficha encontraréis los apuntes, las diapositivas oficiales, el cuaderno de NotebookLM y el podcast de audio del tema. El vídeo llegará en los próximos días.'
+  },
+  {
     id: 'act-3.84.0-parcial-bloques',
     version: 'v3.84.0',
     fecha: '19 Noviembre 2026',

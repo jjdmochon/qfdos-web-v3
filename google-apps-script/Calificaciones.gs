@@ -126,32 +126,177 @@ function hoja_() {
   return sheet;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Cuentas vinculadas (alias)                                          */
+/* ------------------------------------------------------------------ */
+
 /**
- * Devuelve los intentos de un correo concreto.
+ * Un mismo estudiante puede entrar con su Gmail y con su cuenta UGR. La
+ * pestaña `_Alias` del libro de evaluación (privada, solo la edita el
+ * profesorado) vincula esas cuentas: columna A, cuenta principal;
+ * columna B, cuenta vinculada; una fila por vínculo confirmado.
+ * Aquí solo se lee. Si la pestaña no existe o no se puede leer, todo
+ * sigue como antes: cada correo ve únicamente lo suyo.
+ *
+ * El rol (profesor/estudiante) NO se toca aquí: sale de la sesión, en
+ * iniciarSesion. Esto solo decide qué filas de intentos se devuelven.
+ */
+var ALIAS_LIBRO_ID = '1gbbet7PZavZQKffB3d7BUs3nhbg9dMJy4ZYGoh3q9yQ';
+var ALIAS_HOJA = '_Alias';
+var ALIAS_MAX_GRUPO = 5;
+// Cuentas personales del profesorado: tampoco se vinculan aunque no estén en
+// la lista PROFESORES (que solo lleva las institucionales).
+var CUENTAS_NO_VINCULABLES = ['jjdmochon@gmail.com', 'jjdugr@gmail.com', 'jjduni@gmail.com', 'juan@destinagenomics.com', 'juanjose.diaz@genyo.es'];
+
+var PROFESORES_POR_DEFECTO_ALIAS = ['juandiaz@ugr.es', 'juandiaz@go.ugr.es', 'jjdiaz@ugr.es', 'jjdiaz@go.ugr.es'];
+
+/** Lista de cuentas docentes (misma propiedad PROFESORES que el CMS). */
+function listaProfesoresAlias_() {
+  var p = (PropertiesService.getScriptProperties().getProperty('PROFESORES') || '').trim();
+  if (!p) return PROFESORES_POR_DEFECTO_ALIAS;
+  return p.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return x; });
+}
+
+/**
+ * Pares (principal, vinculada) ya saneados de la tabla _Alias. Leer ese libro
+ * cuesta ~2 s, así que el resultado se guarda 5 min en CacheService (un cambio
+ * en la tabla tarda como mucho ese tiempo en notarse). null = sin tabla.
+ * Si la caché falla, se lee la tabla como antes.
+ */
+var ALIAS_CACHE_SEG = 300;
+function paresAliasValidos_() {
+  var cache = null;
+  try {
+    cache = CacheService.getScriptCache();
+    var guardado = cache.get('alias_validos_v1');
+    if (guardado) return JSON.parse(guardado);
+  } catch (e0) { cache = null; }
+  var validos = leerParesAlias_();
+  if (cache && validos) {
+    try { cache.put('alias_validos_v1', JSON.stringify(validos), ALIAS_CACHE_SEG); } catch (e1) {}
+  }
+  return validos;
+}
+
+function leerParesAlias_() {
+    var id = ((PropertiesService.getScriptProperties().getProperty('ALIAS_LIBRO_ID') || '').trim()) || ALIAS_LIBRO_ID;
+    var hoja = SpreadsheetApp.openById(id).getSheetByName(ALIAS_HOJA);
+    if (!hoja || hoja.getLastRow() < 2) return [];
+    var filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, 2).getValues();
+
+    // Reglas de saneado de la tabla, pensadas para que un dato mal metido
+    // NUNCA una historiales de dos personas distintas:
+    var profes = {};
+    CUENTAS_NO_VINCULABLES.forEach(function (c) { profes[c] = true; });
+    listaProfesoresAlias_().forEach(function (p) { profes[p] = true; });
+    var pares = [];
+    var vistos = {};
+    for (var i = 0; i < filas.length; i++) {
+      var a = String(filas[i][0] || '').toLowerCase().trim();
+      var b = String(filas[i][1] || '').toLowerCase().trim();
+      if (a.indexOf('@') <= 0 || b.indexOf('@') <= 0 || a === b) continue;
+      // 1. Una cuenta docente no se vincula jamás: fuera la fila entera.
+      if (profes[a] || profes[b]) continue;
+      var clave = a + '\n' + b;
+      if (vistos[clave]) continue; // fila duplicada exacta: cuenta una vez
+      vistos[clave] = true;
+      pares.push([a, b]);
+    }
+    // 2. Direcciones ambiguas: una misma cuenta vinculada (columna B) en dos
+    //    filas distintas, o una cuenta que aparece como principal en una fila
+    //    y como vinculada en otra. Cualquiera de las dos señales invalida
+    //    todos los pares que la tocan: podrían unir dos alumnos.
+    var enA = {}, enB = {}, repetidaB = {};
+    for (var p = 0; p < pares.length; p++) {
+      enA[pares[p][0]] = true;
+      if (enB[pares[p][1]]) repetidaB[pares[p][1]] = true;
+      enB[pares[p][1]] = true;
+    }
+    var validos = [];
+    for (var q = 0; q < pares.length; q++) {
+      var pa = pares[q][0], pb = pares[q][1];
+      if (repetidaB[pb]) continue;   // la vinculada cuelga de dos principales
+      if (enB[pa]) continue;         // la principal es vinculada en otra fila
+      if (enA[pb]) continue;         // la vinculada es principal en otra fila
+      validos.push([pa, pb]);
+    }
+    return validos;
+}
+
+/** [correos vinculados a `email`, él incluido]. Falla en cerrado: solo él. */
+function correosVinculados_(email) {
+  var norm = String(email || '').toLowerCase().trim();
+  if (!norm) return [];
+  var grupo = [norm];
+  try {
+    var validos = paresAliasValidos_();
+    if (!validos) return grupo;
+    // Con esas reglas cada grupo es una estrella: una principal con sus
+    // vinculadas. La expansión queda por seguridad, con tope.
+    var cambio = true, vueltas = 0;
+    while (cambio && vueltas < 10) {
+      cambio = false; vueltas++;
+      for (var r = 0; r < validos.length; r++) {
+        var tieneA = grupo.indexOf(validos[r][0]) !== -1;
+        var tieneB = grupo.indexOf(validos[r][1]) !== -1;
+        if (tieneA !== tieneB) {
+          grupo.push(tieneA ? validos[r][1] : validos[r][0]);
+          cambio = true;
+        }
+      }
+    }
+    // 3. Tope de grupo: un grupo anómalo no mezcla historiales.
+    if (grupo.length > ALIAS_MAX_GRUPO) return [norm];
+  } catch (err) {
+    return [norm];
+  }
+  return grupo;
+}
+
+/**
+ * Devuelve los intentos de un correo concreto (y de sus cuentas vinculadas).
  *
  * Se exige el correo siempre: sin él no se devuelve nada. Así esta ruta no
  * sirve para volcar la clase entera, sólo para que cada cual recupere lo suyo.
  */
-function misCalificaciones_(email) {
+function calcularMisCalificaciones_(email, conDetalle) {
   var norm = String(email || '').toLowerCase().trim();
   if (!norm) return { ok: false, error: 'falta_email', intentos: [] };
+  var vinculados = correosVinculados_(norm);
 
   var sheet = hoja_();
   var ultima = sheet.getLastRow();
   if (ultima < 2) return { ok: true, intentos: [] };
 
-  var filas = sheet.getRange(2, 1, ultima - 1, CABECERAS.length).getValues();
+  var n = ultima - 1;
+  var filas;
+  if (conDetalle) {
+    filas = sheet.getRange(2, 1, n, CABECERAS.length).getValues();
+  } else {
+    // El alumno no necesita el «Detalle de Respuestas» (columna M, la que más
+    // pesa): se leen A-L y O-P y se recompone la fila con M y N vacías, de modo
+    // que los índices de COL_CORRECCION y COL_ID_INTENTO no cambian.
+    var izq = sheet.getRange(2, 1, n, 12).getValues();
+    var der = sheet.getRange(2, COL_CORRECCION + 1, n, 2).getValues();
+    filas = new Array(n);
+    for (var k = 0; k < n; k++) {
+      filas[k] = izq[k].concat(['', ''], der[k]);
+    }
+  }
   var intentos = [];
 
   for (var i = 0; i < filas.length; i++) {
     var f = filas[i];
-    if (String(f[2] || '').toLowerCase().trim() !== norm) continue;
+    if (vinculados.indexOf(String(f[2] || '').toLowerCase().trim()) === -1) continue;
 
     var detalle = [];
-    try {
-      detalle = JSON.parse(f[12] || '[]');
-    } catch (err) {
-      detalle = [];
+    if (conDetalle) {
+      try {
+        detalle = JSON.parse(f[12] || '[]');
+      } catch (err) {
+        detalle = [];
+      }
     }
 
     intentos.push({
@@ -182,6 +327,39 @@ function misCalificaciones_(email) {
   return { ok: true, intentos: intentos };
 }
 
+/**
+ * Caché del resultado por correo y modo (2 min). Cualquier escritura (nuevo
+ * intento, recorrección al publicar claves) cambia la «generación» y deja
+ * inservibles las entradas anteriores. Una edición manual de la hoja tarda
+ * como mucho 2 min en notarse. Solo se guardan respuestas correctas (ok) y si
+ * caben (100 KB por valor); si CacheService falla, se calcula como siempre.
+ */
+var RESULTADO_CACHE_SEG = 120;
+function generacionCache_(cache) {
+  return cache.get('gen_resultados') || '0';
+}
+function invalidarCacheResultados_() {
+  try {
+    CacheService.getScriptCache().put('gen_resultados', String(new Date().getTime()), 21600);
+  } catch (e) {}
+}
+function misCalificaciones_(email, conDetalle) {
+  var norm = String(email || '').toLowerCase().trim();
+  if (!norm) return { ok: false, error: 'falta_email', intentos: [] };
+  var cache = null, clave = '';
+  try {
+    cache = CacheService.getScriptCache();
+    clave = 'mc:' + generacionCache_(cache) + ':' + (conDetalle ? 'd' : 's') + ':' + norm;
+    var guardado = cache.get(clave);
+    if (guardado) return JSON.parse(guardado);
+  } catch (e0) { cache = null; }
+  var res = calcularMisCalificaciones_(norm, conDetalle);
+  if (cache && res && res.ok) {
+    try { cache.put(clave, JSON.stringify(res), RESULTADO_CACHE_SEG); } catch (e1) {}
+  }
+  return res;
+}
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.accion === 'misCalificaciones') {
@@ -189,7 +367,7 @@ function doGet(e) {
     var s = verificarSesion_(p.sesion);
     if (!s) return json_(SESION_INVALIDA);
     var correo = (s.r === 'profesor' && p.email) ? p.email : s.e;
-    return json_(misCalificaciones_(correo));
+    return json_(misCalificaciones_(correo, s.r === 'profesor'));
   }
   if (p.accion === 'estadoClaves') {
     var sp = verificarSesion_(p.sesion);
@@ -405,6 +583,7 @@ function publicarClaves_(s, data) {
     hoja.getRange(2, 1, filas.length, 3).setValues(filas);
     SpreadsheetApp.flush();
     var r = recorregirPendientes_();
+    invalidarCacheResultados_();
     return json_({
       ok: true, claves: filas.length, actualizadoEn: ahora.toISOString(),
       recorregidos: r.recorregidos, pendientes: r.pendientes
@@ -551,6 +730,7 @@ function doPost(e) {
       versionWeb
     ]);
 
+    invalidarCacheResultados_();
     return json_({
       ok: true, status: 'success', fila: sheet.getLastRow(),
       correccion: correccion, score: score, correctCount: aciertos, totalQuestions: total
@@ -561,3 +741,4 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
+

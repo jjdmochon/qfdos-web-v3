@@ -48,6 +48,12 @@ export interface TestQuestion {
   correctIndex: number;
   explanation: string;
   difficulty?: 'Fácil' | 'Medio' | 'Avanzado';
+  /** Nivel de razonamiento (skill qfdos-exam-generator): 1 recuerdo, 2 aplicación, 3 dos o más pasos */
+  nivel?: number;
+  /** Sección de los apuntes publicados que respalda la respuesta (solucionario docente) */
+  fuenteApuntes?: string;
+  /** Por qué cada distractor es falso (solucionario docente) */
+  analisisDistractores?: string;
   imagePath?: string;
   badge?: string;
   authorEmail?: string;
@@ -205,6 +211,10 @@ export interface QfdosTopic {
   studentSubmissionUrl?: string;
   testQuestions?: TestQuestion[];
   flashcards?: Flashcard[];
+  /** Solo en memoria: el tema lleva contenido de la vista docente privada (nunca se guarda ni se publica) */
+  vistaPrivada?: boolean;
+  /** Solo en memoria: avance o error de la descarga del podcast privado (nunca se guarda ni se publica) */
+  audioPrivado?: { fase: 'cargando' | 'error'; hechos: number; total: number; mensaje?: string };
   lectureAudios?: LectureAudioNote[];
   /** false = el test existe pero aún no se ofrece al alumnado */
   testDisponible?: boolean;
@@ -619,10 +629,55 @@ export interface StudentQuestion {
  * v3.86.2 — Temas 01, 02 y 06: retirada temporal de acetilcolina-3d.html, noradrenalina-3d.html y opioides-3d.html del repositorio público y ocultación de sus enlaces hasta implantar acceso docente real (Temas 03 y 04 intactos).
  * v3.87.0 — Temas 01, 02, 05 y 06: acceso docente real a los Libros Interactivos 3D mediante cifrado AES-256-GCM en navegador (Web Crypto), claves individuales en PropertiesService y validación de sesión docente en cada petición (Codigo.gs v15 · accion=libroClave); Temas 03 y 04 públicos intactos.
  * v3.88.0 — Temas 01, 02, 05 y 06: publicación abierta para todo el alumnado de los Libros Interactivos 3D (Acetilcolina, Noradrenalina, GABA y Opioides) en claro sin acceso docente ni cifrado, junto con Dopamina y Serotonina.
- * v3.89.0 — Tema 08: Libro Interactivo 3D (Inhibidores Enzimáticos Farmacodinámicos I) de acceso exclusivo docente, cifrado con AES-256-GCM y clave LIBRO_CLAVE_ANGIOTENSINA validada contra la sesión docente en Apps Script; enlace visible solo para profesorado.
+ * v3.89.0 — Aviso «Libros interactivos 3D» con vídeo propio (historias/libros-3d-novedad.mp4): se reproduce en «Novedades del curso» de las Historias (videoUrl del aviso, con cartel de póster) y dentro de su tarjeta del Tablón de avisos; los enlaces internos (#/temario) se abren en la misma pestaña.
+ * v3.90.0 — Test del Tema 6: las opciones con imagen ya no revelan el nombre antes de responder, en examen y en práctica (miniatura y ampliador usan copias -sin-leyenda de las 31 estructuras QFDOS-* con el nombre impreso; alfentanilo y dextropropoxifeno, sin leyenda de origen, se ven intactos y sin recorte); tras responder vuelve el original con el nombre.
+ * v3.95.1 — Tema 7: las 34 flashcards del banco pasan al código y se abren al alumnado junto con el test (mismas tarjetas que la vista docente).
+ * v3.96.1 — Tema 7: el podcast de audio de 8:50 (MP3) se abre a todos los perfiles dentro de la web (audio/podcast_histamina.mp3), junto al vídeo-podcast de Spotify.
+ * v3.97.1 — Sin cambios de función: se retira temporalmente el anuncio de cuentas vinculadas del panel de novedades hasta activar y verificar el servidor.
+ * v3.97.0 — Cuentas vinculadas: quien tenga su Gmail y su go.ugr.es vinculados (pestaña `_Alias` de la hoja de evaluación, confirmados uno a uno) ve todo su historial de tests y su evaluación entrando con cualquiera de las dos cuentas (Calificaciones.gs y Codigo.gs leen la tabla en el servidor; EvaluationSection acepta la fila única que devuelve el servidor).
+ * v3.96.0 — Tema 7: Libro Interactivo 3D de la Histamina (histamina-3d.html, abierto a todos los perfiles), historia del tema con cartel y clip brag (tema-07-brag.jpg y tema-07-clip.mp4) y aviso en el Tablón.
+ * v3.95.0 — Tema 7: banco de 3 modelos de 15 preguntas (45) en el código, con las mismas pantallas que los Temas 3 a 6 (examen registrado y repetible, o preparación) y sus claves en el panel de publicación. El tema sigue «En Revisión»: el alumnado no ve el test hasta que el profesorado lo publique.
+ * v3.94.1 — Test privado del Tema 7: figura compacta dentro de la pregunta (altura máxima adaptable a la pantalla, object-fit contain) con ampliación a pantalla completa; solo tamaño, sin tocar el banco ni el backend.
+ * v3.94.4 — Seguimiento del alumnado: el límite de espera de la consulta al servidor pasa de 8 s a 30 s (la consulta abre tres hojas y puede tardar más de 8 s). Solo cliente.
+ * v3.94.3 — Vista docente del Tema 7: botón verde del podcast con contraste suficiente (texto blanco sobre verde oscuro) y tarjeta «5. Test de Autoevaluación» con el texto veraz (tres modelos, sin registro de calificaciones). Integra la figura compacta (3.94.1) y el estado del audio (3.94.2). Solo código; sin datos privados.
+ * v3.94.2 — Podcast privado del Tema 7: estado visible desde que se confirma el acceso, con «Cargando audio… (X de N)» y, si falla un paso, mensaje claro y botón «Reintentar». El audio sigue solo en memoria.
+ * v3.94.0 — Test privado del Tema 7 con el mismo formato que el Test (MODELOS) del Tema 6 (pantalla inicial, tarjetas de modelo, examen y preparación) y flashcards privadas sin guardado, sin sincronización y sin envío de opiniones. Solo docente; sigue sin registro de notas.
+ * v3.93.0 — Vista docente privada del Tema 7 (test interactivo con corrección, flashcards y podcast): solo para el profesor titular, el contenido se pide a Apps Script con comprobación de sesión en el servidor, vive en memoria y no está en la web ni en el repositorio. El Tema 7 sigue «En Revisión» para el alumnado.
+ * v3.92.0 — Gestión docente: sección «Exámenes privados» (solo profesor; los documentos se piden a Codigo.gs a demanda, con comprobación de sesión en el servidor, y no se guardan en el navegador ni en la web).
+ * v3.97.2 — Test privado del Tema 7 (modelo 4, solo profesor): cada opción puede llevar su propia estructura (opcionesImagen) en vez de una rejilla en el enunciado. Compatible con los modelos 1 a 3 (campo ausente).
+ * v3.99.0 — Modelo D de test en los Temas 6 y 7 (15 preguntas cada uno, con estructuras en enunciado y opciones, abierto al alumnado) y Temas 6 y 7 en estado Publicado.
+ * v3.98.0 — Modelos de examen privados por tema (solo profesor): el cargador privado admite los Temas 1 a 6 (tema-01 a tema-06, cada uno con su propio JSON privado en Apps Script; el Tema 7 no cambia). El botón Test de un tema con modelo ofrece elegir entre los tests publicados y el modelo docente; sin JSON privado del tema todo se comporta como antes. No hay datos de preguntas en el código.
+ * v3.99.1 — Cabecera del test: los modelos de los Temas 4 a 7 muestran su nombre (p. ej. «Modelo D») en lugar de «Modelo A Oficial».
+ * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
+ * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
+ * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.28 — Tema 8: índice AFI de las 27 cartas de fármacos (escala docente orientativa 10 × pKi − 10, tope 99, a partir de ChEMBL y fuentes primarias; «sin datos» en los 7 sin dato fiable). Los demás índices y la relevancia quedan sin fijar. La baraja del T8 pinta solo la fila AFI en el anverso (`indicesVisibles`) y rotula «sin datos» (`etiquetaSinDato`); T1-T7 siguen con todos los índices y «sin fuente» y la nota del tema sustituye al texto de borrador. No se toca el título del tema ni el contenido de las cartas salvo el AFI.
+ * v3.99.27 — Tema 8: test abierto al alumnado con los 4 modelos de 15 preguntas (Modelos 1, 2, 3 y D; 60 preguntas con figuras y claves ya publicadas). El Modelo 1 es el banco del tema (`testQuestions`), `QuizModal` ofrece los cuatro en el selector y se retira la vista privada del docente para el Tema 8 (`TEMAS_MODELOS_DOCENTE` ya no lo incluye). Ahora el docente y el alumnado ven los mismos modelos. No se toca el título del tema. Arreglo de paso: `geminiService.ts` no importaba `getCatalogoApuntes` (error de tipos desde la v3.99.10).
+ * v3.99.26 — Tema 8: 56 imágenes de las preguntas de examen (`public/estructuras/tema-08/M1_…` a `M4_…`; M4 = Modelo D), todas las rutas de `tema08ExamsData.ts` y `tema08ModeloD.ts` existen y no sobra ninguna. Los tests siguen cerrados al alumnado.
+ * v3.99.25 — Tema 8: banco de tests definitivo (Modelos 1, 2, 3 y D; 60 preguntas, ids `t08-mN-qNN`) en `tema08ExamsData.ts` y `tema08ModeloD.ts`, registrado en `construirClaves`. Los tests siguen cerrados al alumnado (solo docente): este paso solo prepara las claves, que se publican desde Gestión docente → Seguimiento. Carta de baxdrostat: se quita el texto «pendiente de actualizar».
+ * v3.99.24 — Tema 8: baraja de cartas Fármacos (27 cartas, `farmacosTema08.json`, estructuras ReShiki en `public/estructuras/tema-08/`, ruta `#/cartas-tema-08`) y 29 flashcards (`tema08FlashcardsData.ts`) abiertas al alumnado (`flashcardsDisponibles: true`). Los campos «[pendiente]» de los borradores no se muestran: se filtran al pintar (`src/utils/textoPendiente.ts`). Los tests siguen solo para el docente.
+ * v3.99.23 — Tema 8: el título visible pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I», en la ficha, la tarjeta del temario, el pie de la Historia del círculo «Tema 08», el título del podcast de audio y el selector y la tabla del Simulador FIR. Solo texto: no cambia el estado del tema, los tests ni las flashcards.
+ * v3.99.22 — Tema 8: cartel y clip brag de 30 s en las Historias (círculo «Tema 08» y «Novedades del curso») y aviso en el Tablón con el vídeo. El título del aviso y de la entrada de Actualizaciones pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I». La escena de cámara AR del clip está rotulada como simulada y el audio lleva solo efectos CC0 (Kenney). No cambia el estado del tema ni los tests.
+ * v3.99.21 — Perfil docente, Tema 8: el botón «Test (MODELOS)» ya no abre a veces el test de muestra («Modelo E» legacy) en lugar de los 4 modelos privados. Pasaba al pulsarlo antes de que terminara la carga de fondo de los modelos (se pedían uno a uno y el Tema 8 era el último). Ahora el Tema 8 se pide el primero y, si aún falta, se pide en el momento y se espera, con aviso y «Reintentar» si falla. No cambia lo que ve el alumnado (tests solo docente, flashcards ocultas).
+ * v3.99.19 — Tema 8 (SRAA) abierto al alumnado: estado «Publicado». El alumnado ya ve la ficha con apuntes, diapositivas, cuaderno NotebookLM y el podcast de audio; el vídeo sigue «Próximamente». Los 4 modelos de test siguen siendo privados (solo docente) y las flashcards quedan ocultas (`flashcardsDisponibles: false`) hasta tener baraja real. No se tocan claves ni Apps Script.
+ * v3.99.18 — Tema 8: añadido el MP3 del podcast (public/audio/podcast_ieca.mp3, 9:24 min) y duración exacta en el nombre. Vista docente privada: las tarjetas y cabeceras de modelo usan el título del banco (p. ej. «Modelo D») en lugar de numerarlos por posición («Modelo 4»); afecta a todos los temas con modelos privados.
+ * v3.99.17 — Tema 8: podcast de audio oficial servido como MP3 dentro de la web (audio/podcast_ieca.mp3), igual que los Temas 1-7. La sección «Podcast de Audio y Vídeo» de la ficha pasa de «Próximamente» a disponible con el botón «Escuchar Podcast de Audio»; el vídeo (Spotify) sigue «Próximamente». El Tema 8 sigue en «Próximamente» y los tests no cambian.
+ * v3.99.16 — Tema 8 (perfil docente): corregidas las etiquetas del test. La tarjeta del Temario y la ficha muestran «Test (MODELOS)» y «Cuatro modelos de 15 preguntas del banco privado», en lugar de «Test (1)» y «1 preguntas oficiales». Solo texto; no cambian datos ni claves.
+ * v3.99.15 — Tema 8 (SRAA) en la web: enlaces oficiales de diapositivas, apuntes y cuaderno NotebookLM, y modelos de examen privados (Modelos 1, 2, 3 y D) solo para perfil docente, servidos cifrados por Apps Script. El Tema 8 permanece en «Próximamente»: el alumnado ve el candado y no ve ni los enlaces ni los tests. No afecta a ninguna clave de otros temas.
+ * v3.99.14 — Test del Tema 6 (banco de preguntas): corregida la nomenclatura de anillos (A-B-C-D-E) en los textos de opciones y explicaciones de la pregunta de benzomorfanos (t06-m2-q06) y en las explicaciones de levorfanol, petidina y buprenorfina. Las claves de corrección no cambian.
+ * v3.99.13 — Test de los Temas 6 y 7: el Modelo D aparece como «Realizado» (con sus intentos y nota) en el selector de modelos; antes figuraba siempre «No realizado» aunque el intento constara en Mis Calificaciones.
+ * v3.99.12 — Mis Calificaciones: la lectura del registro espera hasta 20 s (con un reintento) en lugar de 8 s y, si no puede leerlo, dice el motivo real (sesión caducada, tarda más de lo normal o no disponible). Un fallo al fusionar el historial ya no se presenta como falta de conexión.
+ * v3.99.11 — Libros interactivos 3D: el botón «HTML» de descarga del capítulo autocontenido pasa a ser solo docente; el alumnado conserva «Abrir Libro Interactivo 3D» pero ya no ve la descarga directa.
+ * v3.99.10 — Generador de exámenes (perfil docente): alineado con la skill qfdos-exam-generator del 26-11. El dossier de la IA incluye el catálogo consolidado de los apuntes publicados de cada tema (fuente de verdad docente); el modelo devuelve nivel de razonamiento (1-3), fuente en los apuntes y análisis de distractores por pregunta, y hay exportación «Solucionario Docente» (clave rápida, distribución de letras, justificación y referencias).
+ * v3.99.9 — Cartas: si una carta no tiene fuente para ninguno de los 6 índices, el bloque de índices ya no desaparece: se muestran las 6 filas como «sin fuente» (9 cartas: Isoetarina, Dipivaloildopamina, 5-CT, Glicina, Fosfato de piridoxal, Vigabatrina, Ácido barbitúrico, N-Fenetilnormorfina y Fenbenzamina).
+ * v3.99.8 — Cartas: la baraja del Tema 7 (35 cartas de histamina y antihistamínicos) se abre al alumnado; deja de estar en la lista de barajas solo docente.
+ * v3.99.7 — Cartas: en T1-T7 los índices sin fuente citable se muestran como «sin fuente» (sin barra ni número). En T1-T6 se recalibran los índices que tienen fuente (reglas fijas, mismas del Tema 7) y la nota metodológica de cada baraja se muestra bajo el aviso docente.
+ * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
+ * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
+ * v3.100.0 — Tema 08: Libro Interactivo 3D (Inhibidores enzimáticos farmacodinámicos I) de acceso exclusivo docente, cifrado con AES-256-GCM y clave LIBRO_CLAVE_ANGIOTENSINA validada contra la sesión docente en Apps Script; enlace visible solo para profesorado y fuera del precaché.
  */
-export const COURSE_DATA_VERSION = '3.89.0';
-export const COURSE_BUILD_TIMESTAMP = '2026-12-04T15:00:00.000Z';
+export const COURSE_DATA_VERSION = '3.100.0';
+export const COURSE_BUILD_TIMESTAMP = '2026-12-04T19:30:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
 
@@ -652,9 +707,48 @@ export const QFDOS_INFO = {
 };
 
 /** Avisos del código que se ofrecen al profesorado para publicarlos (ver utils/enlacesNuevos.ts). */
-export const AVISOS_A_OFRECER = ['ann-tema06-revision', 'ann-tema05-lanzamiento', 'ann-parcial-19-nov-turnos', 'ann-convocatoria-especial-10-nov', 'ann-tema04-material-completo', 'ann-tests-grabacion-solucionado', 'ann-tema03-tests-recursos', 'ann-tema02-tests-recursos', 'ann-podcast-t01'];
+export const AVISOS_A_OFRECER = ['ann-tema08-brag-historia', 'ann-tema07-libro-historia', 'ann-libros-3d-novedad', 'ann-tema06-revision', 'ann-tema05-lanzamiento', 'ann-parcial-19-nov-turnos', 'ann-convocatoria-especial-10-nov', 'ann-tema04-material-completo', 'ann-tests-grabacion-solucionado', 'ann-tema03-tests-recursos', 'ann-tema02-tests-recursos', 'ann-podcast-t01'];
 
 export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
+  {
+    id: 'ann-tema08-brag-historia',
+    title: '🧪 Tema 8 · Inhibidores enzimáticos farmacodinámicos I: ya disponible',
+    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel y un clip animado de 30 segundos; la escena de cámara AR del clip es una simulación. El vídeo del podcast llegará en breve.',
+    date: '4 Diciembre 2026',
+    priority: 'alta',
+    imageUrl: 'historias/tema-08-brag.jpg',
+    imageCaption: 'Del zinc de la ECA al bifenil-tetrazol.',
+    videoUrl: 'historias/tema-08-clip.mp4',
+    linkUrl: '#/temario',
+    linkLabel: 'Abrir el temario',
+    enHistorias: true,
+    temaId: 'tema-08'
+  },
+  {
+    id: 'ann-tema07-libro-historia',
+    title: '🧪 Tema 7 · Histamina y antihistamínicos: libro interactivo 3D e historia',
+    content: 'Respecto al Tema 7 (Sistema histaminérgico), ya podéis abrir su Libro Interactivo 3D desde la ficha del tema, con las lecciones, las estructuras en 2D y 3D y las preguntas de test. En las Historias de la portada tenéis también el cartel y un clip animado de 24 segundos.',
+    date: '25 Noviembre 2026',
+    priority: 'alta',
+    imageUrl: 'historias/tema-07-brag.jpg',
+    imageCaption: 'De la histamina a la cimetidina.',
+    linkUrl: '#/temario',
+    linkLabel: 'Abrir el temario',
+    enHistorias: true,
+    temaId: 'tema-07'
+  },
+  {
+    id: 'ann-libros-3d-novedad',
+    title: 'Libros interactivos 3D',
+    content: 'Ya tenéis disponibles los libros de los seis primeros temas. Iremos completando los diez. En el vídeo podéis ver los visores 2D y 3D y la cámara opcional, mostrada con un fondo simulado.',
+    date: '23 Noviembre 2026',
+    priority: 'normal',
+    imageUrl: 'historias/libros-3d-novedad.jpg',
+    videoUrl: 'historias/libros-3d-novedad.mp4',
+    linkUrl: '#/temario',
+    linkLabel: 'Abrir el temario',
+    enHistorias: true
+  },
   {
     id: 'ann-tema06-revision',
     title: '🎙️ Tema 6 · Sistema Opioide e Hipnoanalgésicos: materiales y podcast disponibles',
@@ -2297,7 +2391,13 @@ import { TEMA5_MODELO_1_TEST_QUESTIONS } from './tema05ExamsData';
 import { TEMA5_FLASHCARDS } from './tema05FlashcardsData';
 export * from './tema06ExamsData';
 import { TEMA6_MODELO_1_TEST_QUESTIONS } from './tema06ExamsData';
+export * from './tema07ExamsData';
+import { TEMA7_MODELO_1_TEST_QUESTIONS } from './tema07ExamsData';
 import { TEMA6_FLASHCARDS } from './tema06FlashcardsData';
+import { TEMA7_FLASHCARDS } from './tema07FlashcardsData';
+import { TEMA8_FLASHCARDS } from './tema08FlashcardsData';
+import { TEMA8_MODELO_1_TEST_QUESTIONS } from './tema08ExamsData';
+export * from './tema08ExamsData';
 
 export const INITIAL_TOPICS: QfdosTopic[] = [
   {
@@ -5561,7 +5661,8 @@ flashcards: [
     slideCount: 58,
     pdbTargetId: '4DKL',
     targetName: 'Receptor Opioide Mu Humano unido al Antagonista β-FNA',
-    status: 'En Revisión',
+    status: 'Publicado',
+    // Abierto al alumnado por indicación de Juan (28 nov 19:22): Modelos 1-3 y Modelo D visibles.
     // Test (3 modelos JEV, 45P) y 31 flashcards listos para revisión docente.
     testDisponible: true,
     flashcardsDisponibles: true,
@@ -5629,13 +5730,15 @@ flashcards: [
     slideCount: 46,
     pdbTargetId: '3RZE',
     targetName: 'Receptor Histaminérgico H1 Humano unido a Doxepina',
-    status: 'Próximamente',
+    status: 'Publicado',
     slidesPdfUrl: '',
     slidesPdfName: 'Tema 07: Diapositivas Oficiales Sistema Histaminérgico.pdf',
     notesPdfUrl: '',
     notesPdfName: 'Tema 07: Apuntes Magistrales Antihistamínicos H1 y H2.pdf',
     geminiNotebookUrl: '',
     spotifyPodcastUrl: '',
+    audioPodcastUrl: 'audio/podcast_histamina.mp3',
+    audioPodcastName: 'Podcast de Audio 07: Histamina y Antihistamínicos (Audio MP3 · 9 min)',
     drugs: [
       {
         name: 'Cetirizina',
@@ -5673,41 +5776,14 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: [
-      {
-        id: 't07-q1',
-        topicId: 'tema-07',
-        block: 'Antihistamínicos H1',
-        question: '¿Qué característica estructural explica la ausencia de efectos sedantes centrales en la cetirizina frente a la hidroxizina de la que deriva?',
-        questionSmiles: 'c1ccc(cc1)C(c2ccc(Cl)cc2)N3CCN(CC3)CCOCC(=O)O',
-        options: [
-          'La eliminación completa del anillo aromático clorado.',
-          'La presencia de un grupo ácido carboxílico terminal (-COOH) que a pH fisiológico existe como ion carboxilato zwitteriónico, impidiendo atravesar la BHE.',
-          'Su degradación ácida ultra-rápida en el torrente sanguíneo.',
-          'Su unión irreversible a los receptores H2 gástricos.'
-        ],
-        correctIndex: 1,
-        explanation: 'La cetirizina es el metabolito carboxílico de la hidroxizina. Su carácter polar zwitteriónico reduce drásticamente la permeabilidad pasiva a través de la barrera hematoencefálica, eliminando la somnolencia central.',
-        difficulty: 'Fácil'
-      }
-    ],
-    flashcards: [
-      {
-        id: 'fc-07-1',
-        topicId: 'tema-07',
-        concept: 'Grupos Isósteros en Antagonistas H2',
-        front: '¿Por qué en los antagonistas H2 se sustituyó el grupo tiourea de la metiamida por cianoguanidina (cimetidina) o nitroetenodiamina (ranitidina)?',
-        back: 'El grupo tiourea producía agranulocitosis tóxica en humanos. Los grupos cianoguanidina y nitroetenodiamina actúan como bioisósteros neutros polares coplanares, no ionizables a pH fisiológico, conservando la alta afinidad por H2 sin citotoxicidad medular.',
-        smiles: 'CN/C(=C\[N+](=O)[O-])/NCCSCC1=CC=C(O1)CN(C)C',
-        difficulty: 'medium',
-        category: 'Bioisosterismo & Toxicología'
-      }
-    ]
+    testQuestions: TEMA7_MODELO_1_TEST_QUESTIONS,
+    flashcardsDisponibles: true,
+    flashcards: TEMA7_FLASHCARDS
   },
   {
     id: 'tema-08',
     number: 'Tema 08',
-    title: 'Sistema Renina-Angiotensina',
+    title: 'Inhibidores enzimáticos farmacodinámicos I',
     subtitle: 'Inhibidores de ECA (IECA Peptidomiméticos) y Antagonistas de Receptores AT1 (ARA-II)',
     description: 'Fisiopatología del eje renina-angiotensina-aldosterona (SRAA). Diseño racional de inhibidores de la Enzima Convertidora de Angiotensina (ECA, metaloproteasa con Zn2+): de los venenos de serpiente (Bothrops jararaca) y el modelo de carboxipeptidasa A al diseño de Captopril (grupo sulfhidrilo), Enalapril (profármaco dicarboxílico) y Lisinopril. Antagonistas de receptores de Angiotensina II (ARA-II) basados en el sistema bifenil-tetrazol (Losartán, Valsartán, Candesartán).',
     keyConcepts: [
@@ -5720,13 +5796,18 @@ flashcards: [
     slideCount: 54,
     pdbTargetId: '1E86',
     targetName: 'ECA Humana Somática Complejada con Captopril (Zn2+)',
-    status: 'Próximamente',
-    slidesPdfUrl: '',
+    status: 'Publicado',
+    // Flashcards abiertas al alumnado (29 tarjetas, tema08FlashcardsData.ts).
+    // Test abierto al alumnado: 4 modelos (tema08ExamsData.ts y tema08ModeloD.ts).
+    flashcardsDisponibles: true,
+    slidesPdfUrl: 'https://drive.google.com/file/d/1vBxkN2prso2fGM7R-vDRBeBYsROWTG2c/view?usp=sharing',
     slidesPdfName: 'Tema 08: Diapositivas Oficiales SRAA (IECA & ARA-II).pdf',
-    notesPdfUrl: '',
+    notesPdfUrl: 'https://drive.google.com/file/d/1oexSavKrWxp6rzsf4r-78fdu6AWCasvp/view?usp=sharing',
     notesPdfName: 'Tema 08: Apuntes de Inhibidores de ECA y Antagonistas AT1.pdf',
-    geminiNotebookUrl: '',
+    geminiNotebookUrl: 'https://notebooklm.google.com/notebook/da716072-ed11-4fe6-88c3-796e1dc24559',
     spotifyPodcastUrl: '',
+    audioPodcastUrl: 'audio/podcast_ieca.mp3',
+    audioPodcastName: 'Podcast de Audio 08: Inhibidores enzimáticos farmacodinámicos I · IECA y ARA-II (Audio MP3 · 9:24 min)',
     drugs: [
       {
         name: 'Captopril',
@@ -5764,36 +5845,9 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: [
-      {
-        id: 't08-q1',
-        topicId: 'tema-08',
-        block: 'IECA & ARA-II',
-        question: '¿Por qué el enalaprilat (el principio activo con ambos carboxilatos libres) debe administrarse por vía oral en forma de su profármaco éster monoetílico enalapril?',
-        questionSmiles: 'CCOC(=O)[C@H](CCC1=CC=CC=C1)N[C@@H](C)C(=O)N2CCC[C@H]2C(=O)O',
-        options: [
-          'Porque el enalaprilat se oxida inmediatamente al entrar en contacto con el aire.',
-          'Porque el enalaprilat es un zwitterión tri-iónico con LogP negativo y absorción oral insignificante (<10%), mientras que el monoéster tiene la lipofilia óptima para atravesar el epitelio intestinal y luego ser hidrolizado por esterasas hepáticas.',
-          'Porque el enalaprilat destruye la microbiota intestinal.',
-          'Porque el éster etílico se une de forma covalente a la renina.'
-        ],
-        correctIndex: 1,
-        explanation: 'El enalaprilat libre contiene dos ácidos carboxílicos y una amina secundaria, resultando en una polaridad excesiva que impide su difusión pasiva. El profármaco éster etílico enmascara una carga negativa facilitando su absorción oral adecuada (~60%).',
-        difficulty: 'Medio'
-      }
-    ],
-    flashcards: [
-      {
-        id: 'fc-08-1',
-        topicId: 'tema-08',
-        concept: 'Tetrazol como Bioisóstero de Carboxilato',
-        front: '¿Qué ventajas bioisostéricas aporta el anillo 1H-tetrazol-5-ilo presente en el losartán frente a un grupo ácido carboxílico tradicional?',
-        back: 'El tetrazol tiene un pKa muy similar (~4.5-5.0), por lo que se desprotona a pH fisiológico manteniendo la interacción iónica con el receptor AT1, pero es 10 veces más lipofílico y más voluminoso, resistiendo la glucuronidación directa y mejorando la penetración membranar.',
-        smiles: 'CCCCC1=NC(=C(N1CC2=CC=C(C=C2)C3=CC=CC=C3C4=NNN=N4)CO)Cl',
-        difficulty: 'hard',
-        category: 'Bioisosterismo'
-      }
-    ]
+    testQuestions: TEMA8_MODELO_1_TEST_QUESTIONS,
+    testDisponible: true,
+    flashcards: TEMA8_FLASHCARDS
   },
   {
     id: 'tema-09',

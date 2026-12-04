@@ -5,6 +5,9 @@ import rawTema03 from '../../data/farmacosTema03.json';
 import rawTema04 from '../../data/farmacosTema04.json';
 import rawTema05 from '../../data/farmacosTema05.json';
 import rawTema06 from '../../data/farmacosTema06.json';
+import rawTema07 from '../../data/farmacosTema07.json';
+import rawTema08 from '../../data/farmacosTema08.json';
+import { limpiarPendienteProfundo } from '../../utils/textoPendiente';
 import { MoleculeDrug } from '../../data/qfdosData';
 import './cartas.css';
 import {
@@ -33,18 +36,18 @@ export interface FarmacoCartaIndices {
 export interface FarmacoCarta {
   id: string;
   nombre: string;
-  relevancia: number;
+  relevancia: number | null;
   rol: string;
   grupo: string;
   badge: string;
   clase: string;
   formula: string;
-  masa: number;
+  masa: number | null;
   smiles: string;
   estructura: string;
   indices: FarmacoCartaIndices;
   accion: string;
-  indicacion: string;
+  indicacion?: string;
   diseno: string;
   examen: string;
   /** Situación de mercado: clave de `estados` en la baraja (en uso, retirado, nunca comercializado...). */
@@ -55,7 +58,10 @@ export interface FarmacoCarta {
   regulatorio?: string;
 }
 
-export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6;
+export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
+/** Barajas que solo ve el profesor (el alumnado no las ve aunque el tema esté publicado). Para abrirlas, quitar el tema de esta lista. */
+export const BARAJAS_SOLO_DOCENTE: TemaCartas[] = [];
 
 export interface EstadoRegulatorio {
   etiqueta: string;
@@ -68,6 +74,12 @@ interface BarajaTema {
   grupos: Record<string, string>;
   /** Opcional: si la baraja lo define, las cartas muestran su estado regulatorio y se puede filtrar por él. */
   estados?: Record<string, EstadoRegulatorio>;
+  /** Nota metodológica de la baraja (se muestra bajo el aviso docente solo en barajas del profesor). */
+  nota?: string;
+  /** Texto de un índice sin valor (por defecto «sin fuente»; el Tema 8 usa «sin datos»). */
+  etiquetaSinDato?: string;
+  /** Si se define, solo se pintan estos índices en el anverso (el Tema 8 muestra solo AFI). */
+  indicesVisibles?: string[];
   farmacos: FarmacoCarta[];
 }
 
@@ -88,6 +100,9 @@ export const BARAJAS: Record<TemaCartas, BarajaTema & { familia: string }> = {
   4: { ...(rawTema04 as unknown as BarajaTema), familia: 'Serotoninérgicos' },
   5: { ...(rawTema05 as unknown as BarajaTema), familia: 'GABAérgicos' },
   6: { ...(rawTema06 as unknown as BarajaTema), familia: 'Opioides' },
+  7: { ...(rawTema07 as unknown as BarajaTema), familia: 'Histaminérgicos' },
+  // Tema 8: el JSON puede marcar con «[pendiente]» lo que no consta en las fuentes; se filtra aquí. Los índices sin valor dicen «sin datos».
+  8: { ...(limpiarPendienteProfundo(rawTema08) as unknown as BarajaTema), etiquetaSinDato: 'sin datos', indicesVisibles: ['AFI'], familia: 'Inhibidores' },
 };
 
 export interface CartasDeckViewProps {
@@ -126,6 +141,11 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
   const farmacos = useMemo(() => {
     return (baraja.farmacos || []) as FarmacoCarta[];
   }, [baraja]);
+  // Los índices 0-99 solo se pintan si alguna carta de la baraja los trae
+  const hayIndices = useMemo(
+    () => farmacos.some(f => ORDEN_INDICES.some(k => typeof f.indices?.[k] === 'number')),
+    [farmacos]
+  );
 
   // Al cambiar de baraja se reinician filtro, búsqueda y cartas volteadas
   useEffect(() => {
@@ -275,7 +295,10 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <Info size={16} color="var(--secondary, #0d9488)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>Aviso docente:</strong> Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.
+            <strong>Aviso docente:</strong> {hayIndices ? 'Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.' : 'Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas proceden de los apuntes del tema y de las bases de datos citadas en cada carta.'}
+            {baraja.nota ? (
+              <span style={{ display: 'block', marginTop: 6 }}>{baraja.nota}</span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -386,10 +409,13 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
         <div className="qf-cartas-grid">
           {filteredFarmacos.map(f => {
             const isFlipped = !!flippedCards[f.id];
-            const isReshiki = f.estructura.startsWith('estructuras/tema-06/') || f.estructura.includes('tema-06');
-            const imgSrc = f.estructura.startsWith('estructuras/tema-06/')
-              ? `${cleanBase}${f.estructura}`
-              : `${cleanBase}cartas/${f.estructura}`;
+            const sinImagen = !f.estructura;
+            const isReshiki = !sinImagen && /^estructuras\/(tema-06|tema-08|cartas-tema-07)\//.test(f.estructura);
+            const imgSrc = sinImagen
+              ? ''
+              : isReshiki
+                ? `${cleanBase}${f.estructura}`
+                : `${cleanBase}cartas/${f.estructura}`;
             const est = estados && f.estado ? estados[f.estado] : undefined;
             const sello = f.estado ? SELLO_ESTADO[f.estado] : undefined;
 
@@ -442,7 +468,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     {/* Cabecera: Relevancia, Rol y Badge con sello oficial QFDOS */}
                     <div className="qf-cabecera">
                       <div>
-                        <div className="qf-rel">{f.relevancia}</div>
+                        {f.relevancia != null && <div className="qf-rel">{f.relevancia}</div>}
                         <div className="qf-rol">{conGriegas(f.rol)}</div>
                       </div>
                       <div className="qf-cabecera-der">
@@ -465,6 +491,9 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
 
                     {/* Contenedor Molecular con render ReShiki o SVG */}
                     <div className={`qf-estructura ${isReshiki ? 'qf-estructura--reshiki' : ''}`}>
+                      {sinImagen ? (
+                        <span className="qf-sin-estructura">Estructura no dibujada en el tema</span>
+                      ) : (
                       <img
                         src={imgSrc}
                         alt={`Estructura molecular 2D de ${f.nombre}`}
@@ -479,6 +508,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                           }
                         }}
                       />
+                      )}
                       {sello && <span className="qf-estado-sello">{sello}</span>}
                     </div>
 
@@ -490,10 +520,11 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     <div className="qf-regla" />
 
                     {/* Índices Comparativos */}
+                    {hayIndices && f.indices && (
                     <div className="qf-indices">
-                      {ORDEN_INDICES.map(key => {
+                      {ORDEN_INDICES.filter(k => !baraja.indicesVisibles || baraja.indicesVisibles.includes(k)).map(key => {
                         const val = f.indices[key];
-                        const text = val === null || val === undefined ? '—' : String(val).padStart(2, '0');
+                        const text = val === null || val === undefined ? (baraja.etiquetaSinDato ?? 'sin fuente') : String(val).padStart(2, '0');
                         const widthPct = val === null || val === undefined ? 0 : val;
                         return (
                           <div key={key} className="qf-indice">
@@ -501,15 +532,16 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                             <i>
                               <span style={{ width: `${widthPct}%` }} />
                             </i>
-                            <em>{text}</em>
+                            <em className={val === null || val === undefined ? 'qf-indice-sf' : undefined}>{text}</em>
                           </div>
                         );
                       })}
                     </div>
+                    )}
 
                     {/* Pie: Fórmula y Masa Molecular */}
                     <div className="qf-pie">
-                      <span>{f.formula} · {Number(f.masa).toFixed(2)} Da</span>
+                      <span>{[f.formula, f.masa != null ? `${Number(f.masa).toFixed(2)} Da` : ''].filter(Boolean).join(' · ')}</span>
                       <span className="qf-flip-hint">
                         <RotateCw size={10} /> Girar
                       </span>
@@ -547,6 +579,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     {/* Contenido Desplazable del Dorso */}
                     <div className="qf-dorso-scroll" onClick={(e) => e.stopPropagation()}>
                       {/* SMILES con botón de copiado */}
+                      {f.smiles && (
                       <div className="qf-smiles-box">
                         <span className="qf-smiles-text">{f.smiles}</span>
                         <button
@@ -558,6 +591,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                           {copiedId === f.id ? <Check size={12} color="#0d9488" /> : <Copy size={12} />}
                         </button>
                       </div>
+                      )}
 
                       {est && f.regulatorio && (
                         <div className="qf-estado-dorso">
@@ -569,12 +603,13 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                       <h3>Acción Farmacológica</h3>
                       <p>{f.accion}</p>
 
-                      <h3>Indicación Clínica</h3>
-                      <p>{f.indicacion}</p>
+                      {f.indicacion && (<><h3>Indicación Clínica</h3>
+                      <p>{f.indicacion}</p></>)}
 
-                      <h3>Clave de Diseño Molecular</h3>
-                      <p>{f.diseno}</p>
+                      {f.diseno && (<><h3>Clave de Diseño Molecular</h3>
+                      <p>{f.diseno}</p></>)}
 
+                      {f.examen && (
                       <div className="qf-examen">
                         <strong>
                           <Sparkles size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
@@ -582,6 +617,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                         </strong>
                         {f.examen}
                       </div>
+                      )}
                     </div>
 
                     {/* Botón de voltear en dorso */}

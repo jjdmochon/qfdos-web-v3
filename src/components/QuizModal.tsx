@@ -25,7 +25,13 @@ import {
   TEMA5_MODELO_3_TEST_QUESTIONS,
   TEMA6_MODELO_1_TEST_QUESTIONS,
   TEMA6_MODELO_2_TEST_QUESTIONS,
-  TEMA6_MODELO_3_TEST_QUESTIONS
+  TEMA6_MODELO_3_TEST_QUESTIONS,
+  TEMA7_MODELO_1_TEST_QUESTIONS,
+  TEMA7_MODELO_2_TEST_QUESTIONS,
+  TEMA7_MODELO_3_TEST_QUESTIONS,
+  TEMA8_MODELO_1_TEST_QUESTIONS,
+  TEMA8_MODELO_2_TEST_QUESTIONS,
+  TEMA8_MODELO_3_TEST_QUESTIONS
 } from '../data/qfdosData';
 import {
   submitAttemptToGoogleSheets,
@@ -33,11 +39,16 @@ import {
   setGoogleSheetsUrl,
   GOOGLE_APPS_SCRIPT_TEMPLATE,
   GoogleSheetsSubmissionResult,
-  misCalificaciones,
+  leerCalificaciones,
+  MotivoLectura,
   esIntentoDeTest
 } from '../services/googleSheetsService';
 import { encolarIntento, anotarResultado, intentosPendientes, reenviarPendientes } from '../services/intentosPendientes';
 import { useAuth } from '../context/AuthContext';
+import { opcionTema6AntesDeResponder } from '../data/tema06OpcionesSinLeyenda';
+import { TEMA6_MODELO_4_TEST_QUESTIONS } from '../data/tema06ModeloD';
+import { TEMA7_MODELO_4_TEST_QUESTIONS } from '../data/tema07ModeloD';
+import { TEMA8_MODELO_4_TEST_QUESTIONS } from '../data/tema08ModeloD';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { ImageLightboxModal, LightboxImagePayload } from './ImageLightboxModal';
 import { pulsable } from '../utils/a11y';
@@ -93,10 +104,12 @@ export type QuizModelType =
   | 't3-modelo-1' | 't3-modelo-2' | 't3-modelo-3'
   | 't4-modelo-1' | 't4-modelo-2' | 't4-modelo-3'
   | 't5-modelo-1' | 't5-modelo-2' | 't5-modelo-3'
-  | 't6-modelo-1' | 't6-modelo-2' | 't6-modelo-3';
+  | 't6-modelo-1' | 't6-modelo-2' | 't6-modelo-3' | 't6-modelo-d'
+  | 't7-modelo-1' | 't7-modelo-2' | 't7-modelo-3' | 't7-modelo-d'
+  | 't8-modelo-1' | 't8-modelo-2' | 't8-modelo-3' | 't8-modelo-d';
 
 /** Modelos del Tema 3 que ve el alumnado en el selector (tarjetas generadas desde esta lista). */
-const MODELOS_TEMA3: { id: QuizModelType; n: number; titulo: string; etiqueta: string; resumen: string; color: string; fondo: string; tinta: string }[] = [
+const MODELOS_TEMA3: { id: QuizModelType; n: number | string; titulo: string; etiqueta: string; resumen: string; color: string; fondo: string; tinta: string }[] = [
   {
     id: 't3-modelo-1', n: 1, titulo: 'Dopamina, profármacos y síntesis de neurolépticos', etiqueta: 'Consensuado · Calibrado JEV',
     resumen: 'Apomorfina, levodopa e inhibidores periféricos, biosíntesis de la dopamina, retención por carga, MAO-B y COMT, SAR de fenotiazinas y difenilbutilpiperidinas y síntesis de clorprotixeno, haloperidol y trifluperidol.',
@@ -168,10 +181,63 @@ const MODELOS_TEMA6: typeof MODELOS_TEMA3 = [
     id: 't6-modelo-3', n: 3, titulo: 'Rigidez molecular, orvinoles, benzomorfanos, síntesis de fentanilo y análogos peptídicos DAMGO', etiqueta: 'Consolidado con los apuntes',
     resumen: 'Cicloadición de Diels–Alder en tebaína, adición de Grignard, etorfina y buprenorfina, síntesis de fentanilo por aminación reductora, anilidopiperidinas y carfentanilo, metadona y receptores NMDA/hERG, estabilización de encefalinas (D-Ala2, DAMGO).',
     color: '#8b5cf6', fondo: 'rgba(139, 92, 246, 0.05)', tinta: '#6d28d9'
+  },
+  {
+    id: 't6-modelo-d', n: 'D', titulo: 'SAR, síntesis y biotransformación de opioides', etiqueta: 'Nuevo · Revisado por el profesor',
+    resumen: 'Modelo adicional del Tema 6: 5 preguntas de SAR, 5 de síntesis y 5 de biotransformación, con estructuras en el enunciado y en las opciones. Se contesta con los apuntes y las diapositivas.',
+    color: '#d97706', fondo: 'rgba(217, 119, 6, 0.05)', tinta: '#b45309'
   }
 ];
 
-const MODELOS_TEMAS_TEST = [...MODELOS_TEMA3, ...MODELOS_TEMA4, ...MODELOS_TEMA5, ...MODELOS_TEMA6];
+/** Modelos del Tema 7 (Sistema histaminérgico). */
+const MODELOS_TEMA7: typeof MODELOS_TEMA3 = [
+  {
+    id: 't7-modelo-1', n: 1, titulo: 'Antihistamínicos H₁, Síntesis de antihistamínicos, Biosíntesis y almacenamiento', etiqueta: 'Revisado por el profesor',
+    resumen: "Antihistamínicos H₁, Síntesis de antihistamínicos, Biosíntesis y almacenamiento, Tautomería del anillo de imidazol, Segunda generación, Antagonistas H₂, Los cuatro receptores, Propilaminas, H₁ frente a H₂.",
+    color: 'var(--navy)', fondo: 'rgba(30, 58, 138, 0.05)', tinta: 'var(--navy-ink)'
+  },
+  {
+    id: 't7-modelo-2', n: 2, titulo: 'Tautomería del anillo de imidazol, Antagonistas H₂, Los cuatro receptores', etiqueta: 'Revisado por el profesor',
+    resumen: "Tautomería del anillo de imidazol, Antagonistas H₂, Los cuatro receptores, Síntesis de antihistamínicos, Etilendiaminas, Primera generación, Conformación, Segunda generación, De la tiourea a la cianoguanidina.",
+    color: 'var(--teal)', fondo: 'rgba(13, 148, 136, 0.05)', tinta: 'var(--teal-ink)'
+  },
+  {
+    id: 't7-modelo-3', n: 3, titulo: 'Antagonistas H₂, Síntesis de antihistamínicos, Biosíntesis y almacenamiento', etiqueta: 'Revisado por el profesor',
+    resumen: "Antagonistas H₂, Síntesis de antihistamínicos, Biosíntesis y almacenamiento, Tautomería del anillo de imidazol, Primera generación, Segunda generación, Los cuatro receptores.",
+    color: '#8b5cf6', fondo: 'rgba(139, 92, 246, 0.05)', tinta: '#6d28d9'
+  },
+  {
+    id: 't7-modelo-d', n: 'D', titulo: 'SAR, síntesis y biosíntesis en el sistema histaminérgico', etiqueta: 'Nuevo · Revisado por el profesor',
+    resumen: 'Modelo adicional del Tema 7: 4 preguntas de SAR, 7 de síntesis y 4 de biosíntesis y metabolismo, con estructuras en el enunciado y en las opciones. Se contesta con los apuntes y las diapositivas.',
+    color: '#d97706', fondo: 'rgba(217, 119, 6, 0.05)', tinta: '#b45309'
+  }
+];
+
+/** Modelos del Tema 8 (Sistema renina-angiotensina). */
+const MODELOS_TEMA8: typeof MODELOS_TEMA3 = [
+  {
+    id: 't8-modelo-1', n: 1, titulo: 'Anhidrasa carbónica, Profármacos, Diseño de los IECA', etiqueta: 'Revisado por el profesor',
+    resumen: "Anhidrasa carbónica, Sistema renina-angiotensina, Peptidasas y estereoquímica, Diseño de los IECA, Profármacos, Síntesis, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: 'var(--navy)', fondo: 'rgba(30, 58, 138, 0.05)', tinta: 'var(--navy-ink)'
+  },
+  {
+    id: 't8-modelo-2', n: 2, titulo: 'Diseño de los IECA, Anhidrasa carbónica, Síntesis', etiqueta: 'Revisado por el profesor',
+    resumen: "Diseño de los IECA, Anhidrasa carbónica, Sistema renina-angiotensina, Peptidasas y estereoquímica, Profármacos, Síntesis, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: 'var(--teal)', fondo: 'rgba(13, 148, 136, 0.05)', tinta: 'var(--teal-ink)'
+  },
+  {
+    id: 't8-modelo-3', n: 3, titulo: 'Diseño de los IECA, Anhidrasa carbónica, Síntesis', etiqueta: 'Revisado por el profesor',
+    resumen: "Diseño de los IECA, Anhidrasa carbónica, Síntesis, Profármacos, Sistema renina-angiotensina, Peptidasas y estereoquímica, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: '#8b5cf6', fondo: 'rgba(139, 92, 246, 0.05)', tinta: '#6d28d9'
+  },
+  {
+    id: 't8-modelo-d', n: 'D', titulo: 'Síntesis, Anhidrasa carbónica, Peptidasas y estereoquímica', etiqueta: 'Nuevo · Revisado por el profesor',
+    resumen: 'Modelo adicional del Tema 8: 4 preguntas de síntesis y el resto repartidas entre anhidrasa carbónica, peptidasas, IECA, profármacos, SRAA y novedades, con estructuras en el enunciado y en las opciones.',
+    color: '#d97706', fondo: 'rgba(217, 119, 6, 0.05)', tinta: '#b45309'
+  }
+];
+
+const MODELOS_TEMAS_TEST = [...MODELOS_TEMA3, ...MODELOS_TEMA4, ...MODELOS_TEMA5, ...MODELOS_TEMA6, ...MODELOS_TEMA7, ...MODELOS_TEMA8];
 
 export const QuizModal: React.FC<QuizModalProps> = ({
   topic,
@@ -182,7 +248,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
   // Model Selection State
   const [selectedModel, setSelectedModel] = useState<QuizModelType>(
-    topic.id === 'tema-02' ? 't2-modelo-1' : topic.id === 'tema-03' ? 't3-modelo-1' : topic.id === 'tema-04' ? 't4-modelo-1' : topic.id === 'tema-05' ? 't5-modelo-1' : topic.id === 'tema-06' ? 't6-modelo-1' : 'modelo-e'
+    topic.id === 'tema-02' ? 't2-modelo-1' : topic.id === 'tema-03' ? 't3-modelo-1' : topic.id === 'tema-04' ? 't4-modelo-1' : topic.id === 'tema-05' ? 't5-modelo-1' : topic.id === 'tema-06' ? 't6-modelo-1' : topic.id === 'tema-07' ? 't7-modelo-1' : topic.id === 'tema-08' ? 't8-modelo-1' : 'modelo-e'
   );
 
   useEffect(() => {
@@ -196,6 +262,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       setSelectedModel('t5-modelo-1');
     } else if (topic.id === 'tema-06') {
       setSelectedModel('t6-modelo-1');
+    } else if (topic.id === 'tema-07') {
+      setSelectedModel('t7-modelo-1');
+    } else if (topic.id === 'tema-08') {
+      setSelectedModel('t8-modelo-1');
     } else if (topic.id === 'tema-01') {
       setSelectedModel('modelo-e');
     }
@@ -248,7 +318,20 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     if (topic.id === 'tema-06') {
       if (selectedModel === 't6-modelo-2') return TEMA6_MODELO_2_TEST_QUESTIONS;
       if (selectedModel === 't6-modelo-3') return TEMA6_MODELO_3_TEST_QUESTIONS;
+      if (selectedModel === 't6-modelo-d') return TEMA6_MODELO_4_TEST_QUESTIONS;
       return TEMA6_MODELO_1_TEST_QUESTIONS;
+    }
+    if (topic.id === 'tema-07') {
+      if (selectedModel === 't7-modelo-2') return TEMA7_MODELO_2_TEST_QUESTIONS;
+      if (selectedModel === 't7-modelo-3') return TEMA7_MODELO_3_TEST_QUESTIONS;
+      if (selectedModel === 't7-modelo-d') return TEMA7_MODELO_4_TEST_QUESTIONS;
+      return TEMA7_MODELO_1_TEST_QUESTIONS;
+    }
+    if (topic.id === 'tema-08') {
+      if (selectedModel === 't8-modelo-2') return TEMA8_MODELO_2_TEST_QUESTIONS;
+      if (selectedModel === 't8-modelo-3') return TEMA8_MODELO_3_TEST_QUESTIONS;
+      if (selectedModel === 't8-modelo-d') return TEMA8_MODELO_4_TEST_QUESTIONS;
+      return TEMA8_MODELO_1_TEST_QUESTIONS;
     }
     return topic.testQuestions && topic.testQuestions.length > 0 ? topic.testQuestions : MODELO_E_TEST_QUESTIONS;
   }, [topic, selectedModel, isProfesor]);
@@ -342,6 +425,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   });
   const [estadoHistorial, setEstadoHistorial] =
     useState<'local' | 'cargando' | 'sincronizado' | 'sin_conexion'>('local');
+  const [motivoHistorial, setMotivoHistorial] = useState<MotivoLectura | null>(null);
   const [recordsFilterTopic, setRecordsFilterTopic] = useState<'current' | 'all'>('current');
   const [recordsSearchQuery, setRecordsSearchQuery] = useState<string>('');
   const [expandedRecordId, setExpandedRecordId] = useState<string | null>(null);
@@ -496,43 +580,54 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       // Reenvío de pendientes en background (sin bloquear la carga si falla)
       reenviarPendientes().catch(() => 0);
 
-      // Traer intentos remotos con timeout estricto de 8s y señal abortable para no colgar la pestaña
-      const remotos = await misCalificaciones(correo, 8000, abortCtrl.signal);
+      // Traer intentos remotos: 20 s y un reintento (la hoja crece y el servidor puede tardar),
+      // señal abortable para no colgar la pestaña.
+      const lectura = await leerCalificaciones(correo, 20000, abortCtrl.signal);
+      const remotos = lectura.registros;
 
       if (!mountedRef.current || abortCtrl.signal.aborted) return;
+      setMotivoHistorial(lectura.motivo ?? null);
 
-      if (remotos === null) {
+      // Si no se ha podido leer la hoja se enseña lo local (nunca una copia vieja de la hoja ni se
+      // sobrescribe lo local con ella) y se dice por qué.
+      if (remotos === null || lectura.motivo) {
         const enCola = intentosPendientes(correo).filter(p => !locales.some(l => l.id === p.id));
         setRecords([...enCola, ...locales]);
         setEstadoHistorial('sin_conexion');
         return;
       }
 
-      // Intentos de este navegador que no constan en la hoja: pasan a la cola
-      const yaEnHoja = (l: QuizRegistrationRecord) => remotos.some(r =>
-        (r.idIntento && r.idIntento === l.id) ||
-        (r.topicId === l.topicId && (
-          (r.timestamp && l.timestamp && r.timestamp.trim() === l.timestamp.trim()) ||
-          (parseTimestampMinutes(r.timestamp) > 0 && Math.abs(parseTimestampMinutes(r.timestamp) - parseTimestampMinutes(l.timestamp)) <= 2)
-        ))
-      );
-      const huerfanos = locales.filter(l =>
-        l.id.startsWith('rec_') && esIntentoDeTest(l) &&
-        (l.answersDetail ?? []).some(a => a.questionId) &&
-        (l.studentEmail || '').toLowerCase().trim() === correo.toLowerCase() &&
-        !yaEnHoja(l)
-      );
-      if (huerfanos.length) {
-        huerfanos.forEach(h => encolarIntento(h, correo));
-        // Lanzamos reenvío en background sin bloquear la UI ni encadenar más awaits
-        reenviarPendientes().catch(() => 0);
-      }
+      // Un fallo al fusionar o encolar NO es "sin conexión": la lectura ya se hizo.
+      try {
+        // Intentos de este navegador que no constan en la hoja: pasan a la cola
+        const yaEnHoja = (l: QuizRegistrationRecord) => remotos.some(r =>
+          (r.idIntento && r.idIntento === l.id) ||
+          (r.topicId === l.topicId && (
+            (r.timestamp && l.timestamp && r.timestamp.trim() === l.timestamp.trim()) ||
+            (parseTimestampMinutes(r.timestamp) > 0 && Math.abs(parseTimestampMinutes(r.timestamp) - parseTimestampMinutes(l.timestamp)) <= 2)
+          ))
+        );
+        const huerfanos = locales.filter(l =>
+          l.id.startsWith('rec_') && esIntentoDeTest(l) &&
+          (l.answersDetail ?? []).some(a => a.questionId) &&
+          (l.studentEmail || '').toLowerCase().trim() === correo.toLowerCase() &&
+          !yaEnHoja(l)
+        );
+        if (huerfanos.length) {
+          huerfanos.forEach(h => encolarIntento(h, correo));
+          // Lanzamos reenvío en background sin bloquear la UI ni encadenar más awaits
+          reenviarPendientes().catch(() => 0);
+        }
 
-      const fusionados = fusionar(remotos, locales);
-      const enCola = intentosPendientes(correo).filter(p =>
-        !fusionados.some(r => (r.idIntento && r.idIntento === p.id) || sonMismoIntento(r, p))
-      );
-      setRecords([...enCola, ...fusionados]);
+        const fusionados = fusionar(remotos, locales);
+        const enCola = intentosPendientes(correo).filter(p =>
+          !fusionados.some(r => (r.idIntento && r.idIntento === p.id) || sonMismoIntento(r, p))
+        );
+        setRecords([...enCola, ...fusionados]);
+      } catch (errFusion) {
+        console.warn('[QuizModal] Error al fusionar el historial (la lectura de la hoja fue correcta):', errFusion);
+        setRecords(remotos);
+      }
       setEstadoHistorial('sincronizado');
     } catch (err: any) {
       if (err?.name === 'AbortError' || abortCtrl.signal.aborted) return;
@@ -636,6 +731,15 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       case 't6-modelo-1': return 'var(--navy)';
       case 't6-modelo-2': return 'var(--teal)';
       case 't6-modelo-3': return '#8b5cf6';
+      case 't6-modelo-d': return '#d97706';
+      case 't7-modelo-1': return 'var(--navy)';
+      case 't7-modelo-2': return 'var(--teal)';
+      case 't7-modelo-3': return '#8b5cf6';
+      case 't7-modelo-d': return '#d97706';
+      case 't8-modelo-1': return 'var(--navy)';
+      case 't8-modelo-2': return 'var(--teal)';
+      case 't8-modelo-3': return '#8b5cf6';
+      case 't8-modelo-d': return '#d97706';
       case 'modelo-e': return 'var(--navy)';
       case 'modelo-fir': return 'var(--teal)';
       case 'modelo-b': return '#8b5cf6';
@@ -662,6 +766,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       if (!MODELOS_TEMA5.some(m => m.id === selectedModel)) setSelectedModel('t5-modelo-1');
     } else if (topic.id === 'tema-06') {
       if (!MODELOS_TEMA6.some(m => m.id === selectedModel)) setSelectedModel('t6-modelo-1');
+    } else if (topic.id === 'tema-07') {
+      if (!MODELOS_TEMA7.some(m => m.id === selectedModel)) setSelectedModel('t7-modelo-1');
+    } else if (topic.id === 'tema-08') {
+      if (!MODELOS_TEMA8.some(m => m.id === selectedModel)) setSelectedModel('t8-modelo-1');
     } else {
       if (selectedModel !== 'modelo-e' && selectedModel !== 'modelo-fir' && selectedModel !== 'modelo-a') {
         setSelectedModel('modelo-e');
@@ -690,7 +798,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
       const m = (r.modelName || '').toLowerCase();
       const t3 = MODELOS_TEMAS_TEST.find(x => x.id === model);
-      if (t3) return m.includes(`modelo ${t3.n}`) || m.includes(`modelo-${t3.n}`);
+      if (t3) { const n = String(t3.n).toLowerCase(); return m.includes(`modelo ${n}`) || m.includes(`modelo-${n}`); }
       if (model === 't2-modelo-1') {
         return m.includes('modelo 1') || m.includes('modelo-1') || (m.includes('adrenérgico') && m.includes('1'));
       }
@@ -1143,16 +1251,16 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                 </h3>
                 <span className="qfdos-badge quiz-header-badge" style={{ 
                   fontSize: '0.66rem', 
-                  background: selectedModel === 'modelo-e' ? 'var(--navy)' : selectedModel === 'modelo-fir' ? 'var(--teal)' : selectedModel === 'modelo-b' ? '#8b5cf6' : selectedModel === 'modelo-c' ? '#ea580c' : selectedModel === 'retrosintesis' ? '#0d9488' : '#3b82f6', 
+                  background: selectedModel === 'modelo-e' ? 'var(--navy)' : selectedModel === 'modelo-fir' ? 'var(--teal)' : selectedModel === 'modelo-b' ? '#8b5cf6' : selectedModel === 'modelo-c' ? '#ea580c' : selectedModel === 'retrosintesis' ? '#0d9488' : (MODELOS_TEMAS_TEST.find(m => m.id === selectedModel)?.color ?? '#3b82f6'), 
                   color: '#fff',
                   whiteSpace: 'nowrap',
                   flexShrink: 0
                 }}>
-                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : (selectedModel.startsWith('t2-') || selectedModel.startsWith('t3-')) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
+                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : /^t[2-8]-/.test(selectedModel) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
                 </span>
               </div>
               <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0 0', lineHeight: 1.3 }}>
-                {selectedModel === 'modelo-fir' ? '10 Preguntas Oficiales FIR' : '15 Preguntas Calibradas JEV System-1'} · Evaluación Continua QFDOS {isProfesor ? '(Modo Profesor)' : '(Portal Alumnado)'}
+                {selectedModel === 'modelo-fir' ? '10 Preguntas Oficiales FIR' : (isProfesor ? '15 Preguntas Calibradas JEV System-1' : '15 Preguntas')} · Evaluación Continua QFDOS {isProfesor ? '(Modo Profesor)' : '(Portal Alumnado)'}
               </p>
             </div>
           </div>
@@ -1712,7 +1820,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                               <div>
                                 <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--teal-ink)' }}>
-                                  Oficial 2026/27 · Calibrado JEV
+                                  {isProfesor ? 'Oficial 2026/27 · Calibrado JEV' : 'Oficial 2026/27'}
                                 </span>
                                 <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--teal-ink)', margin: '2px 0 0 0' }}>
                                   Modelo 2 (15 Preguntas)
@@ -1764,7 +1872,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                               <div>
                                 <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#7c3aed' }}>
-                                  Examen Oficial Previo · Claude Code
+                                  {isProfesor ? 'Examen Oficial Previo · Claude Code' : 'Examen Oficial Previo'}
                                 </span>
                                 <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#6d28d9', margin: '2px 0 0 0' }}>
                                   Modelo 3 (15 Preguntas)
@@ -1797,9 +1905,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                       </div>
                     )}
 
-                    {(topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06') && (
+                    {(topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
-                        {(topic.id === 'tema-06' ? MODELOS_TEMA6 : topic.id === 'tema-05' ? MODELOS_TEMA5 : topic.id === 'tema-04' ? MODELOS_TEMA4 : MODELOS_TEMA3).map(mod => {
+                        {(topic.id === 'tema-08' ? MODELOS_TEMA8 : topic.id === 'tema-07' ? MODELOS_TEMA7 : topic.id === 'tema-06' ? MODELOS_TEMA6 : topic.id === 'tema-05' ? MODELOS_TEMA5 : topic.id === 'tema-04' ? MODELOS_TEMA4 : MODELOS_TEMA3).map(mod => {
                           const st = getModelStats(mod.id);
                           const activo = selectedModel === mod.id;
                           return (
@@ -1824,7 +1932,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                                   <div>
                                     <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: mod.tinta }}>
-                                      {mod.etiqueta}
+                                      {isProfesor ? mod.etiqueta : mod.etiqueta.replace(' · Calibrado JEV', '')}
                                     </span>
                                     <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: mod.tinta, margin: '2px 0 0 0' }}>
                                       Modelo {mod.n} (15 Preguntas)
@@ -2112,15 +2220,15 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                           {getModelLabel(selectedModel, 'badge')}:
                         </strong>{' '}
                         {MODELOS_TEMAS_TEST.some(m => m.id === selectedModel)
-                          ? `15 preguntas calibradas JEV: ${MODELOS_TEMAS_TEST.find(m => m.id === selectedModel)!.resumen}`
+                          ? `${isProfesor ? '15 preguntas calibradas JEV' : '15 preguntas'}: ${MODELOS_TEMAS_TEST.find(m => m.id === selectedModel)!.resumen}`
                           : selectedModel === 't2-modelo-1'
                           ? '15 preguntas calibradas Modelo B: clasificación de Ahlquist, transposición de Fries, farmacóforo β₂ en salbutamol, isoetarina vs COMT, puente oximetilénico, estereoquímica CIP y eudismia.'
                           : selectedModel === 't2-modelo-2'
-                          ? '15 preguntas calibradas JEV System-1: bloqueantes α y β, farmacóforo de ariloxipropanolaminas, cardioselectividad β₁, alquilación irreversible vía ion aziridinio (fenoxibenzamina) y estereoquímica CIP.'
+                          ? `${isProfesor ? '15 preguntas calibradas JEV System-1' : '15 preguntas'}: bloqueantes α y β, farmacóforo de ariloxipropanolaminas, cardioselectividad β₁, alquilación irreversible vía ion aziridinio (fenoxibenzamina) y estereoquímica CIP.`
                           : selectedModel === 't2-modelo-3'
-                          ? '15 preguntas calibradas Claude Code: farmacóforo β₂ (Asp113, Ser203/207, Asn293), síntesis orgánica de salbutamol, propranolol y guanetidina, bioisosterismo no clásico y eudismia.'
+                          ? `${isProfesor ? '15 preguntas calibradas Claude Code' : '15 preguntas'}: farmacóforo β₂ (Asp113, Ser203/207, Asn293), síntesis orgánica de salbutamol, propranolol y guanetidina, bioisosterismo no clásico y eudismia.`
                           : selectedModel === 'modelo-e'
-                          ? '15 preguntas calibradas JEV System-1 (sin retrosíntesis): biosíntesis ChAT, SAR betanecol, eudismia metacolina, síntesis industrial directa, catálisis Ser/His de AChE, 2-PAM, aging, BHE y tubocurarina (1.4 nm).'
+                          ? `${isProfesor ? '15 preguntas calibradas JEV System-1' : '15 preguntas'} (sin retrosíntesis): biosíntesis ChAT, SAR betanecol, eudismia metacolina, síntesis industrial directa, catálisis Ser/His de AChE, 2-PAM, aging, BHE y tubocurarina (1.4 nm).`
                           : selectedModel === 'modelo-fir'
                           ? '10 preguntas reales de exámenes del Ministerio de Sanidad (2020-2025): estabilidad de carbamatos, suxametonio/cetilpiridinio como fármacos blandos, atracurio y Hofmann, oximas y reactivación de AChE, donepezilo, rivastigmina y pirenzepina.'
                           : selectedModel === 'modelo-b'
@@ -2433,6 +2541,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                       const optSmiles = typeof opt === 'string' ? undefined : opt.smiles;
                       const optImagePath = typeof opt === 'string' ? undefined : opt.imagePath;
                       const optRevealedName = typeof opt === 'string' ? undefined : opt.revealedName;
+                      // Tema 6: hasta responder se enseña la copia sin la leyenda del nombre (en examen y en
+                      // práctica), sin recortes por CSS; tras responder, el original con el nombre
+                      const optImageAntes = optImagePath ? opcionTema6AntesDeResponder(optImagePath) : undefined;
+                      const optImageVista = optImageAntes && !showExplanation ? optImageAntes : optImagePath;
+                      // Las PNG del Modelo D (…_mD_…) se generaron sin leyenda: no hay franja que tapar ni recortar
+                      const sinLeyendaPropia = !!optImagePath && /_mD_/.test(optImagePath);
+                      const ocultarPieImagen = isExamMode && !showExplanation && !optImageAntes && !sinLeyendaPropia;
 
                       let optionBg = 'var(--surface)';
                       let optionBorder = 'var(--border-color)';
@@ -2512,13 +2627,15 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    const src = optImagePath.startsWith('http') ? optImagePath : `${import.meta.env.BASE_URL || '/'}${optImagePath.replace(/^\//, '')}`;
+                                    const ruta = optImageVista ?? optImagePath;
+                                    const src = ruta.startsWith('http') ? ruta : `${import.meta.env.BASE_URL || '/'}${ruta.replace(/^\//, '')}`;
                                     setLightboxImage({
                                       src,
                                       title: showExplanation && optRevealedName ? optRevealedName : (optText || `Opción ${String.fromCharCode(65 + idx)}`),
                                       subtitle: `Pregunta ${currentIndex + 1}`,
                                       tag: `Opción ${String.fromCharCode(65 + idx)}`,
-                                      hideBottomLabel: isExamMode && !showExplanation
+                                      hideBottomLabel: ocultarPieImagen,
+                                      hideDownload: isExamMode && !showExplanation
                                     });
                                   }}
                                   title="Haz clic para ampliar la estructura (no selecciona la opción)"
@@ -2533,7 +2650,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                                     }}
                                   >
                                     <img
-                                      src={optImagePath.startsWith('http') ? optImagePath : `${import.meta.env.BASE_URL || '/'}${optImagePath.replace(/^\//, '')}`}
+                                      src={(optImageVista ?? optImagePath).startsWith('http') ? (optImageVista ?? optImagePath) : `${import.meta.env.BASE_URL || '/'}${(optImageVista ?? optImagePath).replace(/^\//, '')}`}
                                       alt={showExplanation && optRevealedName ? optRevealedName : (optText || `Opción ${String.fromCharCode(65 + idx)}`)}
                                       style={{
                                         maxHeight: '110px',
@@ -2542,12 +2659,12 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                                         height: 'auto',
                                         objectFit: 'contain',
                                         display: 'block',
-                                        ...((isExamMode && !showExplanation) ? {
+                                        ...(ocultarPieImagen ? {
                                           clipPath: 'inset(0 0 13% 0)'
                                         } : {})
                                       }}
                                     />
-                                    {(isExamMode && !showExplanation) && (
+                                    {ocultarPieImagen && (
                                       <div
                                         style={{
                                           position: 'absolute',
@@ -2913,8 +3030,12 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     <>
                       <AlertCircle size={15} color="var(--accent-amber)" />
                       <span>
-                        No se ha podido consultar el registro del profesor, así que abajo sólo aparece
-                        lo hecho en este navegador. Tus notas siguen registradas.
+                        {motivoHistorial === 'sesion_invalida' || motivoHistorial === 'sin_sesion'
+                          ? 'Tu sesión ha caducado. Cierra sesión y vuelve a entrar para ver todo tu historial.'
+                          : motivoHistorial === 'tiempo'
+                            ? 'El registro del profesor tarda más de lo normal en responder.'
+                            : 'No se ha podido consultar el registro del profesor.'}
+                        {' '}Abajo sólo aparece lo hecho en este navegador. Tus notas siguen registradas.
                       </span>
                       <button
                         onClick={sincronizarRegistros}
@@ -3613,3 +3734,4 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     </div>
   );
 };
+

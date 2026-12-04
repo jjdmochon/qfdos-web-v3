@@ -4,7 +4,7 @@ import { Chem2DDrawer } from './Chem2DDrawer';
 import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
-import { BARAJAS, TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
 import { 
   BookOpen, 
   Box,
@@ -181,7 +181,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
-          const baraja = nBaraja in BARAJAS ? BARAJAS[nBaraja as TemaCartas] : undefined;
+          const baraja = nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
 
           return (
             <div
@@ -286,7 +286,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                   )}
                   {(!soloPublicados || (topic.spotifyPodcastUrl || topic.audioPodcastUrl)) && (
                     <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: (topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? 'rgba(29,185,84,0.15)' : 'var(--surface-alt)', color: (topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? 'var(--ok-ink)' : 'var(--text-muted)' }}>
-                      🎙️ Podcast {(topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? '✓' : ''}
+                      🎙️ Podcast {(topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? '✓' : topic.audioPrivado ? (topic.audioPrivado.fase === 'error' ? '⚠' : '…') : ''}
                     </span>
                   )}
                   {topic.id === 'tema-01' && (
@@ -334,7 +334,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       )}
                     </>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || (topic.id === 'tema-08' && isProfesor)) && (
+                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && (
                     <span
                       style={{
                         fontSize: '0.66rem',
@@ -349,7 +349,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       📘 Libro 3D · AR ✓
                     </span>
                   )}
-                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06') && test && (
+                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && test && (
                     <span 
                       style={{ 
                         fontSize: '0.66rem', 
@@ -361,7 +361,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800 
                       }}
                     >
-                      🧪 Test (3 Modelos · 45P) ✓
+                      🧪 Test ({topic.id === 'tema-08' ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
                     </span>
                   )}
                 </div>
@@ -484,7 +484,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       <GitBranch size={13} /> Retrosíntesis
                     </button>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || (topic.id === 'tema-08' && isProfesor)) && !bloqueado && (
+                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && !bloqueado && (
                     <a
                       href={recurso(
                         topic.id === 'tema-01'
@@ -499,7 +499,9 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                                   ? 'libros/gaba-3d.html'
                                   : topic.id === 'tema-08'
                                     ? 'libros/angiotensina-3d.html'
-                                    : 'libros/opioides-3d.html'
+                                    : topic.id === 'tema-06'
+                                    ? 'libros/opioides-3d.html'
+                                    : 'libros/histamina-3d.html'
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -583,7 +585,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Realizar autoevaluación tipo test"
                       >
-                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
+                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
                       </button>
                     )}
 

@@ -540,6 +540,14 @@
   transition: width 300ms ease;
 }
 
+.qf-indice em.qf-indice-sf {
+  font-size: 6.5px;
+  font-style: normal;
+  opacity: 0.6;
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+
 .qf-indice em {
   font-family: var(--font-mono, 'Roboto Mono', monospace);
   font-size: 10.5px;
@@ -1031,4 +1039,13 @@
   .qf-dorso-header { flex-wrap: wrap; }
   .qf-cabecera-der { min-width: 0; }
   .qf-badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Carta sin estructura dibujada (p. ej. teprótido): rótulo discreto en lugar de una imagen rota */
+.qf-sin-estructura {
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted, #64748b);
+  padding: 0 14px;
 }
