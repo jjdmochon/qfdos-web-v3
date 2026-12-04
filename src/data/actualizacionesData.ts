@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.28-tema8-afi',
+    version: 'v3.99.28',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · índice AFI en las cartas',
+    texto: 'Las 27 cartas de fármacos del Tema 8 muestran ya el índice AFI (afinidad por su diana, escala orientativa de 0 a 99 calculada como 10 × pKi − 10). Donde no hay dato fiable, la carta indica «sin datos».'
+  },
+  {
     id: 'act-3.99.27-tema8-tests',
     version: 'v3.99.27',
     fecha: '4 Diciembre 2026',
