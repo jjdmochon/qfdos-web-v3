@@ -235,6 +235,9 @@ export function enRevisionParaAlumnado(t: QfdosTopic, esDocente = false): boolea
 export function testHabilitado(t: QfdosTopic, esDocente = false): boolean {
   if (enRevisionParaAlumnado(t, esDocente)) return false;
   if (t.id === 'tema-01' || t.id === 'tema-02' || t.id === 'tema-03') return true;
+  // Tema 8: test solo docente (modelos privados servidos por Apps Script). El
+  // alumnado no ve el botón ni el test; el docente sí, para abrir el modelo privado.
+  if (t.id === 'tema-08') return esDocente;
   return t.testDisponible !== false && (t.testQuestions?.length ?? 0) > 0;
 }
 
@@ -5766,11 +5769,11 @@ flashcards: [
     pdbTargetId: '1E86',
     targetName: 'ECA Humana Somática Complejada con Captopril (Zn2+)',
     status: 'Próximamente',
-    slidesPdfUrl: '',
+    slidesPdfUrl: 'https://drive.google.com/file/d/1vBxkN2prso2fGM7R-vDRBeBYsROWTG2c/view?usp=sharing',
     slidesPdfName: 'Tema 08: Diapositivas Oficiales SRAA (IECA & ARA-II).pdf',
-    notesPdfUrl: '',
+    notesPdfUrl: 'https://drive.google.com/file/d/1oexSavKrWxp6rzsf4r-78fdu6AWCasvp/view?usp=sharing',
     notesPdfName: 'Tema 08: Apuntes de Inhibidores de ECA y Antagonistas AT1.pdf',
-    geminiNotebookUrl: '',
+    geminiNotebookUrl: 'https://notebooklm.google.com/notebook/da716072-ed11-4fe6-88c3-796e1dc24559',
     spotifyPodcastUrl: '',
     drugs: [
       {

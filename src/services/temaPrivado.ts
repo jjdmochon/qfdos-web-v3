@@ -80,7 +80,7 @@ function dataUrl(imagenes: Record<string, { mime?: unknown; base64?: unknown }>,
 }
 
 /** Temas con modelos de examen privados (solo docente). El Tema 7 conserva además tests propios, flashcards y podcast. */
-export const TEMAS_MODELOS_DOCENTE = ['tema-01', 'tema-02', 'tema-03', 'tema-04', 'tema-05', 'tema-06'];
+export const TEMAS_MODELOS_DOCENTE = ['tema-01', 'tema-02', 'tema-03', 'tema-04', 'tema-05', 'tema-06', 'tema-08'];
 
 /** Contenido privado de un tema (por defecto el 7) o null (no es el titular, no hay red, el script no tiene ese tema o el formato no es el esperado). */
 export async function cargarTemaPrivado(temaId: string = 'tema-07'): Promise<TemaPrivado | null> {
