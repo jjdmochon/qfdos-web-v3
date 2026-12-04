@@ -235,9 +235,6 @@ export function enRevisionParaAlumnado(t: QfdosTopic, esDocente = false): boolea
 export function testHabilitado(t: QfdosTopic, esDocente = false): boolean {
   if (enRevisionParaAlumnado(t, esDocente)) return false;
   if (t.id === 'tema-01' || t.id === 'tema-02' || t.id === 'tema-03') return true;
-  // Tema 8: test solo docente (modelos privados servidos por Apps Script). El
-  // alumnado no ve el botón ni el test; el docente sí, para abrir el modelo privado.
-  if (t.id === 'tema-08') return esDocente;
   return t.testDisponible !== false && (t.testQuestions?.length ?? 0) > 0;
 }
 
@@ -654,7 +651,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
- * v3.99.26 — Tema 8: 56 imágenes de las preguntas de examen (`public/estructuras/tema-08/M1_…` a `M4_…`; M4 = Modelo D), todas las rutas de `tema08ExamsData.ts` y `tema08ModeloD.ts` existen y no sobra ninguna. Los tests siguen cerrados al alumnado.
+ * v3.99.27 — Tema 8: test abierto al alumnado con los 4 modelos de 15 preguntas (Modelos 1, 2, 3 y D; 60 preguntas con figuras y claves ya publicadas). El Modelo 1 es el banco del tema (`testQuestions`), `QuizModal` ofrece los cuatro en el selector y se retira la vista privada del docente para el Tema 8 (`TEMAS_MODELOS_DOCENTE` ya no lo incluye). Ahora el docente y el alumnado ven los mismos modelos. No se toca el título del tema. Arreglo de paso: `geminiService.ts` no importaba `getCatalogoApuntes` (error de tipos desde la v3.99.10).\n * v3.99.26 — Tema 8: 56 imágenes de las preguntas de examen (`public/estructuras/tema-08/M1_…` a `M4_…`; M4 = Modelo D), todas las rutas de `tema08ExamsData.ts` y `tema08ModeloD.ts` existen y no sobra ninguna. Los tests siguen cerrados al alumnado.
  * v3.99.25 — Tema 8: banco de tests definitivo (Modelos 1, 2, 3 y D; 60 preguntas, ids `t08-mN-qNN`) en `tema08ExamsData.ts` y `tema08ModeloD.ts`, registrado en `construirClaves`. Los tests siguen cerrados al alumnado (solo docente): este paso solo prepara las claves, que se publican desde Gestión docente → Seguimiento. Carta de baxdrostat: se quita el texto «pendiente de actualizar».
  * v3.99.24 — Tema 8: baraja de cartas Fármacos (27 cartas, `farmacosTema08.json`, estructuras ReShiki en `public/estructuras/tema-08/`, ruta `#/cartas-tema-08`) y 29 flashcards (`tema08FlashcardsData.ts`) abiertas al alumnado (`flashcardsDisponibles: true`). Los campos «[pendiente]» de los borradores no se muestran: se filtran al pintar (`src/utils/textoPendiente.ts`). Los tests siguen solo para el docente.
  * v3.99.23 — Tema 8: el título visible pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I», en la ficha, la tarjeta del temario, el pie de la Historia del círculo «Tema 08», el título del podcast de audio y el selector y la tabla del Simulador FIR. Solo texto: no cambia el estado del tema, los tests ni las flashcards.
@@ -676,7 +673,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.26';
+export const COURSE_DATA_VERSION = '3.99.27';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -2396,6 +2393,8 @@ import { TEMA7_MODELO_1_TEST_QUESTIONS } from './tema07ExamsData';
 import { TEMA6_FLASHCARDS } from './tema06FlashcardsData';
 import { TEMA7_FLASHCARDS } from './tema07FlashcardsData';
 import { TEMA8_FLASHCARDS } from './tema08FlashcardsData';
+import { TEMA8_MODELO_1_TEST_QUESTIONS } from './tema08ExamsData';
+export * from './tema08ExamsData';
 
 export const INITIAL_TOPICS: QfdosTopic[] = [
   {
@@ -5796,7 +5795,7 @@ flashcards: [
     targetName: 'ECA Humana Somática Complejada con Captopril (Zn2+)',
     status: 'Publicado',
     // Flashcards abiertas al alumnado (29 tarjetas, tema08FlashcardsData.ts).
-    // Los 4 modelos de test siguen siendo privados (solo docente) por `testHabilitado`.
+    // Test abierto al alumnado: 4 modelos (tema08ExamsData.ts y tema08ModeloD.ts).
     flashcardsDisponibles: true,
     slidesPdfUrl: 'https://drive.google.com/file/d/1vBxkN2prso2fGM7R-vDRBeBYsROWTG2c/view?usp=sharing',
     slidesPdfName: 'Tema 08: Diapositivas Oficiales SRAA (IECA & ARA-II).pdf',
@@ -5843,24 +5842,8 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: [
-      {
-        id: 't08-q1',
-        topicId: 'tema-08',
-        block: 'IECA & ARA-II',
-        question: '¿Por qué el enalaprilat (el principio activo con ambos carboxilatos libres) debe administrarse por vía oral en forma de su profármaco éster monoetílico enalapril?',
-        questionSmiles: 'CCOC(=O)[C@H](CCC1=CC=CC=C1)N[C@@H](C)C(=O)N2CCC[C@H]2C(=O)O',
-        options: [
-          'Porque el enalaprilat se oxida inmediatamente al entrar en contacto con el aire.',
-          'Porque el enalaprilat es un zwitterión tri-iónico con LogP negativo y absorción oral insignificante (<10%), mientras que el monoéster tiene la lipofilia óptima para atravesar el epitelio intestinal y luego ser hidrolizado por esterasas hepáticas.',
-          'Porque el enalaprilat destruye la microbiota intestinal.',
-          'Porque el éster etílico se une de forma covalente a la renina.'
-        ],
-        correctIndex: 1,
-        explanation: 'El enalaprilat libre contiene dos ácidos carboxílicos y una amina secundaria, resultando en una polaridad excesiva que impide su difusión pasiva. El profármaco éster etílico enmascara una carga negativa facilitando su absorción oral adecuada (~60%).',
-        difficulty: 'Medio'
-      }
-    ],
+    testQuestions: TEMA8_MODELO_1_TEST_QUESTIONS,
+    testDisponible: true,
     flashcards: TEMA8_FLASHCARDS
   },
   {
