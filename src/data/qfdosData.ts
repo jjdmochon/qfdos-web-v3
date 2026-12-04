@@ -654,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.22 — Tema 8: cartel y clip brag de 30 s en las Historias (círculo «Tema 08» y «Novedades del curso») y aviso en el Tablón con el vídeo. El título del aviso y de la entrada de Actualizaciones pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I». La escena de cámara AR del clip está rotulada como simulada y el audio lleva solo efectos CC0 (Kenney). No cambia el estado del tema ni los tests.
  * v3.99.21 — Perfil docente, Tema 8: el botón «Test (MODELOS)» ya no abre a veces el test de muestra («Modelo E» legacy) en lugar de los 4 modelos privados. Pasaba al pulsarlo antes de que terminara la carga de fondo de los modelos (se pedían uno a uno y el Tema 8 era el último). Ahora el Tema 8 se pide el primero y, si aún falta, se pide en el momento y se espera, con aviso y «Reintentar» si falla. No cambia lo que ve el alumnado (tests solo docente, flashcards ocultas).
  * v3.99.19 — Tema 8 (SRAA) abierto al alumnado: estado «Publicado». El alumnado ya ve la ficha con apuntes, diapositivas, cuaderno NotebookLM y el podcast de audio; el vídeo sigue «Próximamente». Los 4 modelos de test siguen siendo privados (solo docente) y las flashcards quedan ocultas (`flashcardsDisponibles: false`) hasta tener baraja real. No se tocan claves ni Apps Script.
  * v3.99.18 — Tema 8: añadido el MP3 del podcast (public/audio/podcast_ieca.mp3, 9:24 min) y duración exacta en el nombre. Vista docente privada: las tarjetas y cabeceras de modelo usan el título del banco (p. ej. «Modelo D») en lugar de numerarlos por posición («Modelo 4»); afecta a todos los temas con modelos privados.
@@ -671,7 +672,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.21';
+export const COURSE_DATA_VERSION = '3.99.22';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -702,9 +703,23 @@ export const QFDOS_INFO = {
 };
 
 /** Avisos del código que se ofrecen al profesorado para publicarlos (ver utils/enlacesNuevos.ts). */
-export const AVISOS_A_OFRECER = ['ann-tema07-libro-historia', 'ann-libros-3d-novedad', 'ann-tema06-revision', 'ann-tema05-lanzamiento', 'ann-parcial-19-nov-turnos', 'ann-convocatoria-especial-10-nov', 'ann-tema04-material-completo', 'ann-tests-grabacion-solucionado', 'ann-tema03-tests-recursos', 'ann-tema02-tests-recursos', 'ann-podcast-t01'];
+export const AVISOS_A_OFRECER = ['ann-tema08-brag-historia', 'ann-tema07-libro-historia', 'ann-libros-3d-novedad', 'ann-tema06-revision', 'ann-tema05-lanzamiento', 'ann-parcial-19-nov-turnos', 'ann-convocatoria-especial-10-nov', 'ann-tema04-material-completo', 'ann-tests-grabacion-solucionado', 'ann-tema03-tests-recursos', 'ann-tema02-tests-recursos', 'ann-podcast-t01'];
 
 export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
+  {
+    id: 'ann-tema08-brag-historia',
+    title: '🧪 Tema 8 · Inhibidores enzimáticos farmacodinámicos I: ya disponible',
+    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel y un clip animado de 30 segundos; la escena de cámara AR del clip es una simulación. El vídeo del podcast llegará en breve.',
+    date: '4 Diciembre 2026',
+    priority: 'alta',
+    imageUrl: 'historias/tema-08-brag.jpg',
+    imageCaption: 'Del zinc de la ECA al bifenil-tetrazol.',
+    videoUrl: 'historias/tema-08-clip.mp4',
+    linkUrl: '#/temario',
+    linkLabel: 'Abrir el temario',
+    enHistorias: true,
+    temaId: 'tema-08'
+  },
   {
     id: 'ann-tema07-libro-historia',
     title: '🧪 Tema 7 · Histamina y antihistamínicos: libro interactivo 3D e historia',
