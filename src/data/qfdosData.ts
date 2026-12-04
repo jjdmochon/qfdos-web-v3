@@ -619,9 +619,10 @@ export interface StudentQuestion {
  * v3.86.2 — Temas 01, 02 y 06: retirada temporal de acetilcolina-3d.html, noradrenalina-3d.html y opioides-3d.html del repositorio público y ocultación de sus enlaces hasta implantar acceso docente real (Temas 03 y 04 intactos).
  * v3.87.0 — Temas 01, 02, 05 y 06: acceso docente real a los Libros Interactivos 3D mediante cifrado AES-256-GCM en navegador (Web Crypto), claves individuales en PropertiesService y validación de sesión docente en cada petición (Codigo.gs v15 · accion=libroClave); Temas 03 y 04 públicos intactos.
  * v3.88.0 — Temas 01, 02, 05 y 06: publicación abierta para todo el alumnado de los Libros Interactivos 3D (Acetilcolina, Noradrenalina, GABA y Opioides) en claro sin acceso docente ni cifrado, junto con Dopamina y Serotonina.
+ * v3.89.0 — Tema 08: Libro Interactivo 3D (Inhibidores Enzimáticos Farmacodinámicos I) de acceso exclusivo docente, cifrado con AES-256-GCM y clave LIBRO_CLAVE_ANGIOTENSINA validada contra la sesión docente en Apps Script; enlace visible solo para profesorado.
  */
-export const COURSE_DATA_VERSION = '3.88.0';
-export const COURSE_BUILD_TIMESTAMP = '2026-11-23T08:36:00.000Z';
+export const COURSE_DATA_VERSION = '3.89.0';
+export const COURSE_BUILD_TIMESTAMP = '2026-12-04T15:00:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
 

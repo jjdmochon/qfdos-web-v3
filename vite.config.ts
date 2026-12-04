@@ -65,6 +65,8 @@ const pwa = VitePWA({
   },
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,woff2}', 'icons/*.png', '*.webp'],
+    // El libro 3D del Tema 8 es de acceso docente (cifrado): no se precachea.
+    globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', 'libros/angiotensina-3d.html'],
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     // La versión nueva se activa sola en cuanto se descarga. La recarga de las

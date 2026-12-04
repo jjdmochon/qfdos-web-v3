@@ -30,6 +30,7 @@
  *       · LIBRO_CLAVE_NORADRENALINA — clave AES-256-GCM en Base64 (32 bytes)
  *       · LIBRO_CLAVE_GABA          — clave AES-256-GCM en Base64 (32 bytes)
  *       · LIBRO_CLAVE_OPIOIDES      — clave AES-256-GCM en Base64 (32 bytes)
+ *       · LIBRO_CLAVE_ANGIOTENSINA  — clave AES-256-GCM en Base64 (32 bytes) · Tema 8
  *  4. Implementar → Gestionar implementaciones (o Nueva implementación) → Editar:
  *       · Versión:             Nueva versión
  *       · Ejecutar como:       Yo
@@ -1761,7 +1762,8 @@ var CLAVES_LIBROS_3D = {
   acetilcolina: 'LIBRO_CLAVE_ACETILCOLINA',
   noradrenalina: 'LIBRO_CLAVE_NORADRENALINA',
   gaba: 'LIBRO_CLAVE_GABA',
-  opioides: 'LIBRO_CLAVE_OPIOIDES'
+  opioides: 'LIBRO_CLAVE_OPIOIDES',
+  angiotensina: 'LIBRO_CLAVE_ANGIOTENSINA'
 };
 
 /**
