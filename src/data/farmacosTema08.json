@@ -563,7 +563,7 @@
    "indices": {},
    "estado": "fuera",
    "estadoCorto": "Sin registro en CIMA",
-   "regulatorio": "Sin registro en CIMA. FDA: Baxfendy (mayo 2026). ChEMBL lo recoge en fase 3 (pendiente de actualizar).",
+   "regulatorio": "Sin registro en CIMA. FDA: Baxfendy (mayo 2026).",
    "accion": "Inhibe de forma selectiva la aldosterona sintasa (CYP11B2): reduce la aldosterona sin bloquear el receptor mineralocorticoide.",
    "indicacion": "[pendiente]",
    "diseno": "Inhibe CYP11B2 sin bloquear CYP11B1.",
