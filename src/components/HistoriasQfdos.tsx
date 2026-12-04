@@ -108,8 +108,9 @@ const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen
     clip: 'historias/tema-07-clip.mp4',
     imagen: 'historias/tema-07-brag.jpg'
   },
-  // Tema 8: cartel y clip brag. El vídeo podcast (Spotify) se añade cuando exista.
+  // Tema 8: cartel, clip brag (24 s) y vídeo podcast (resumen de 30 s). El enlace a Spotify no sale hasta que el tema tenga spotifyPodcastUrl.
   'tema-08': {
+    videoPodcast: 'historias/tema-08-video-podcast.mp4',
     clip: 'historias/tema-08-clip.mp4',
     imagen: 'historias/tema-08-brag.jpg'
   }

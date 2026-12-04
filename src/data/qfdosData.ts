@@ -651,6 +651,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.29 — Historia del Tema 8 completa: cartel y clip brag nuevos (24 s, sin escena AR; sustituyen a `tema-08-clip.mp4` y `tema-08-brag.jpg`), podcast de audio y vídeo podcast de 30 s (`tema-08-video-podcast.mp4`, `MEDIOS_TEMA['tema-08'].videoPodcast`). El tema sigue sin `spotifyPodcastUrl`, así que no sale ningún botón de Spotify. El aviso `ann-tema08-brag-historia` describe lo que hay (cartel, clip de 24 s, audio y resumen en vídeo).
  * v3.99.28 — Tema 8: índice AFI de las 27 cartas de fármacos (escala docente orientativa 10 × pKi − 10, tope 99, a partir de ChEMBL y fuentes primarias; «sin datos» en los 7 sin dato fiable). Los demás índices y la relevancia quedan sin fijar. La baraja del T8 pinta solo la fila AFI en el anverso (`indicesVisibles`) y rotula «sin datos» (`etiquetaSinDato`); T1-T7 siguen con todos los índices y «sin fuente» y la nota del tema sustituye al texto de borrador. No se toca el título del tema ni el contenido de las cartas salvo el AFI.
  * v3.99.27 — Tema 8: test abierto al alumnado con los 4 modelos de 15 preguntas (Modelos 1, 2, 3 y D; 60 preguntas con figuras y claves ya publicadas). El Modelo 1 es el banco del tema (`testQuestions`), `QuizModal` ofrece los cuatro en el selector y se retira la vista privada del docente para el Tema 8 (`TEMAS_MODELOS_DOCENTE` ya no lo incluye). Ahora el docente y el alumnado ven los mismos modelos. No se toca el título del tema. Arreglo de paso: `geminiService.ts` no importaba `getCatalogoApuntes` (error de tipos desde la v3.99.10).
  * v3.99.26 — Tema 8: 56 imágenes de las preguntas de examen (`public/estructuras/tema-08/M1_…` a `M4_…`; M4 = Modelo D), todas las rutas de `tema08ExamsData.ts` y `tema08ModeloD.ts` existen y no sobra ninguna. Los tests siguen cerrados al alumnado.
@@ -675,7 +676,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.28';
+export const COURSE_DATA_VERSION = '3.99.29';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -712,7 +713,7 @@ export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
   {
     id: 'ann-tema08-brag-historia',
     title: '🧪 Tema 8 · Inhibidores enzimáticos farmacodinámicos I: ya disponible',
-    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel y un clip animado de 30 segundos; la escena de cámara AR del clip es una simulación. El vídeo del podcast llegará en breve.',
+    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel, el clip animado de 24 segundos, el podcast de audio y el resumen en vídeo del tema.',
     date: '4 Diciembre 2026',
     priority: 'alta',
     imageUrl: 'historias/tema-08-brag.jpg',
