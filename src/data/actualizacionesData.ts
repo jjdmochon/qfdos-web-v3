@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.100.1-tema8-poster-video-podcast',
+    version: 'v3.100.1',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · portada del vídeo podcast',
+    texto: 'El vídeo podcast del Tema 8 ya tiene su propia portada, la del episodio 8 de la tercera temporada.'
+  },
+  {
     id: 'act-3.99.29-tema8-historia',
     version: 'v3.99.29',
     fecha: '4 Diciembre 2026',

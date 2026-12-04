@@ -74,7 +74,7 @@ const SEGUNDOS_PODCAST = 30;
  * `scripts/preparar-historias.ps1` desde las carpetas de Drive; hasta que
  * estén en /historias la historia correspondiente no se muestra.
  */
-const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen?: string; /** Duración del extracto del vídeo podcast si no es la estándar (30 s). */ segundosVideoPodcast?: number }> = {
+const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen?: string; /** Duración del extracto del vídeo podcast si no es la estándar (30 s). */ segundosVideoPodcast?: number; /** Póster propio de la historia «Vídeo podcast»; sin él sale el del episodio 1. */ posterVideoPodcast?: string }> = {
   'tema-01': {
     videoPodcast: 'historias/tema-01-video-podcast.mp4',
     clip: 'historias/tema-01-clip.mp4',
@@ -112,6 +112,7 @@ const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen
   'tema-08': {
     videoPodcast: 'historias/tema-08-video-podcast.mp4',
     segundosVideoPodcast: 40,
+    posterVideoPodcast: 'assets/Podcast/qfdos-podcast-ep08-16x9.jpg',
     clip: 'historias/tema-08-clip.mp4',
     imagen: 'historias/tema-08-brag.jpg'
   }
@@ -270,7 +271,7 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       historias.push({
         id: `podcast-video-${t.id}`, grupo: t.id, fondo: 'podcast', etiqueta: 'Vídeo podcast',
         titulo: `${t.number} · ${t.title}`, texto: 'Resumen en vídeo del tema.',
-        video: resolver(m.videoPodcast), imagen: resolver('assets/Podcast/qfdos-podcast-ep01-16x9.png'), ajuste: 'contener',
+        video: resolver(m.videoPodcast), imagen: resolver(m.posterVideoPodcast ?? 'assets/Podcast/qfdos-podcast-ep01-16x9.png'), ajuste: 'contener',
         maxSegundos: m.segundosVideoPodcast ?? SEGUNDOS_PODCAST, requiere: m.videoPodcast,
         acciones: spotify ? [{ label: 'Ver el episodio en Spotify', icono: 'spotify', href: spotify }] : [],
         duracionMs: (m.segundosVideoPodcast ?? SEGUNDOS_PODCAST) * 1000
