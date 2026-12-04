@@ -303,7 +303,7 @@ export const TEMA6_MODELO_2_TEST_QUESTIONS: TestQuestion[] = [
       { text: "Estructura D", imagePath: "estructuras/tema-06/QFDOS-333_petidina.png", smiles: "CCOC(=O)C1(c2ccccc2)CCN(C)CC1", revealedName: "Petidina" },
     ],
     correctIndex: 1,
-    explanation: "El levorfanol representa la simplificación a morfinano (sistema tetracíclico A-B-C-D), prescindiendo del anillo E (furano) y del oxígeno alílico en C6, rindiendo un fármaco con afinidad mu y potencia superiores a la morfina.\n\nDescartamos la A: La morfina conserva el anillo dihidrofuránico E (puente éter 4,5-epóxido).\nDescartamos la C: La pentazocina es un 6,7-benzomorfano donde también se ha eliminado el anillo C de ciclohexano.\nDescartamos la D: La petidina es una 4-fenilpiperidina monocíclica con éster etílico, no un morfinano tetracíclico.\n\nReferencia: Apuntes, Morfinanos: eliminación del puente éter (anillo B)."
+    explanation: "El levorfanol representa la simplificación a morfinano (sistema tetracíclico A-B-C-E), prescindiendo del anillo D (furano) y del oxígeno alílico en C6, rindiendo un fármaco con afinidad mu y potencia superiores a la morfina.\n\nDescartamos la A: La morfina conserva el anillo dihidrofuránico D (puente éter 4,5-epóxido).\nDescartamos la C: La pentazocina es un 6,7-benzomorfano donde también se ha eliminado el anillo C de ciclohexano.\nDescartamos la D: La petidina es una 4-fenilpiperidina monocíclica con éster etílico, no un morfinano tetracíclico.\n\nReferencia: Apuntes, Morfinanos: eliminación del puente éter (anillo D)."
   },
   {
     id: "t06-m2-q05",
@@ -329,12 +329,12 @@ export const TEMA6_MODELO_2_TEST_QUESTIONS: TestQuestion[] = [
     question: "En la serie de los 6,7-benzomorfanos representada por la pentazocina y metazocina, ¿qué elementos del esqueleto original de la morfina han sido suprimidos?",
     options: [
       { text: "Se ha eliminado únicamente el fenol C3-OH, manteniendo intactos los cinco ciclos" },
-      { text: "Se conservan los anillos B y C eliminando por completo la amina de la piperidina" },
-      { text: "Se han suprimido los anillos B y C, conservando el núcleo benzomorfanicidónico" },
-      { text: "Se ha escindido el anillo aromático A, reteniendo los anillos B, C, D y el éter E" },
+      { text: "Se conservan los anillos C (ciclohexeno) y D (éter) eliminando por completo la amina de la piperidina (anillo E)" },
+      { text: "Se han suprimido el anillo C (ciclohexeno) y el anillo D (éter), conservando los anillos A, B y E (piperidina)" },
+      { text: "Se ha escindido el anillo aromático A, reteniendo los anillos B, C, D (éter) y E (piperidina)" },
     ],
     correctIndex: 2,
-    explanation: "Los 6,7-benzomorfanos proceden de la supresión simultánea del anillo furánico (éter 4,5) y del anillo C (ciclohexénico), dejando únicamente el anillo aromático A fusionado a la piperidina D (sistema bicíclico benzomorfanicidónico) con dos metilos en las posiciones equivalentes a C13 y C14.\n\nDescartamos la A: El fenol aromático se conserva para la interacción mu; lo que se suprime son los anillos B y C.\nDescartamos la B: El nitrógeno básico del anillo D es indispensable para el par iónico y no puede suprimirse.\nDescartamos la D: El anillo aromático A es un pilar farmacofórico absoluto y se conserva siempre.\n\nReferencia: Apuntes, 6,7-Benzomorfanos: eliminación de los anillos B y C."
+    explanation: "Los 6,7-benzomorfanos proceden de la supresión simultánea del anillo D (puente éter furánico 4,5) y del anillo C (ciclohexénico), dejando el anillo aromático A, el anillo B (carbociclo central) y la piperidina E con el nitrógeno básico (sistema tricíclico), con dos metilos en las posiciones equivalentes a C13 y C14.\n\nDescartamos la A: El fenol aromático se conserva para la interacción mu; lo que se suprime son el anillo C (ciclohexeno) y el anillo D (éter).\nDescartamos la B: El nitrógeno básico de la piperidina (anillo E) es indispensable para el par iónico y no puede suprimirse; además, el ciclohexeno C y el éter D son los que se eliminan, no los que se conservan.\nDescartamos la D: El anillo aromático A es un pilar farmacofórico absoluto y se conserva siempre.\n\nReferencia: Apuntes, 6,7-Benzomorfanos: eliminación de los anillos C (ciclohexeno) y D (éter)."
   },
   {
     id: "t06-m2-q07",
@@ -364,7 +364,7 @@ export const TEMA6_MODELO_2_TEST_QUESTIONS: TestQuestion[] = [
       { text: "Estructura D", imagePath: "estructuras/tema-06/QFDOS-333_petidina.png", smiles: "CCOC(=O)C1(c2ccccc2)CCN(C)CC1", revealedName: "Petidina" },
     ],
     correctIndex: 3,
-    explanation: "La petidina fue el primer opioide sintético simple; conserva únicamente el anillo aromático A y la piperidina D (4-fenilpiperidina) con un éster etílico en el carbono cuaternario C4 y un grupo N-metilo.\n\nDescartamos la A: La morfina es un sistema pentacíclico rígido, mientras que la petidina es una piperidina monocíclica flexible.\nDescartamos la B: La cetobemidona porta una cetona propionilo en C4 y un fenol en meta sobre el anillo aromático.\nDescartamos la C: La metadona es una difenilheptanona acíclica de cadena abierta, sin anillo de piperidina.\n\nReferencia: Apuntes, 4-Fenilpiperidinas: petidina y cetobemidona."
+    explanation: "La petidina fue el primer opioide sintético simple; conserva únicamente el anillo aromático A y la piperidina E (4-fenilpiperidina) con un éster etílico en el carbono cuaternario C4 y un grupo N-metilo.\n\nDescartamos la A: La morfina es un sistema pentacíclico rígido, mientras que la petidina es una piperidina monocíclica flexible.\nDescartamos la B: La cetobemidona porta una cetona propionilo en C4 y un fenol en meta sobre el anillo aromático.\nDescartamos la C: La metadona es una difenilheptanona acíclica de cadena abierta, sin anillo de piperidina.\n\nReferencia: Apuntes, 4-Fenilpiperidinas: petidina y cetobemidona."
   },
   {
     id: "t06-m2-q09",
@@ -642,7 +642,7 @@ export const TEMA6_MODELO_3_TEST_QUESTIONS: TestQuestion[] = [
       { text: "Apertura del puente éter furánico con BBr3 y reducción con borohidruro sódico" },
     ],
     correctIndex: 0,
-    explanation: "La síntesis de buprenorfina a partir del aducto de tebaína involucra: 1) hidrogenación catalítica del alqueno del puente eteno (C7=C8), 2) adición del reactivo de Grignard t-butilmagnesio para generar el alcohol terciario voluminoso, 3) N-desmetilación y 4) N-alquilación con bromometilciclopropano (ciclopropilmetilo, CPM).\n\nDescartamos la B: La buprenorfina requiere el fenol C3-OH libre para unirse a receptores opioides.\nDescartamos la C: La ruta no emplea bromaciones radicalarias sino cicloadición y química organometálica.\nDescartamos la D: El anillo dihidrofuránico E y el puente éter 4,5 se conservan intactos en la buprenorfina.\n\nReferencia: Apuntes, Etorfina, diprenorfina y buprenorfina."
+    explanation: "La síntesis de buprenorfina a partir del aducto de tebaína involucra: 1) hidrogenación catalítica del alqueno del puente eteno (C7=C8), 2) adición del reactivo de Grignard t-butilmagnesio para generar el alcohol terciario voluminoso, 3) N-desmetilación y 4) N-alquilación con bromometilciclopropano (ciclopropilmetilo, CPM).\n\nDescartamos la B: La buprenorfina requiere el fenol C3-OH libre para unirse a receptores opioides.\nDescartamos la C: La ruta no emplea bromaciones radicalarias sino cicloadición y química organometálica.\nDescartamos la D: El anillo dihidrofuránico D y el puente éter 4,5 se conservan intactos en la buprenorfina.\n\nReferencia: Apuntes, Etorfina, diprenorfina y buprenorfina."
   },
   {
     id: "t06-m3-q12",
