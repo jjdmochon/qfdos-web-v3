@@ -1256,7 +1256,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                   whiteSpace: 'nowrap',
                   flexShrink: 0
                 }}>
-                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : /^t[2-7]-/.test(selectedModel) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
+                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : /^t[2-8]-/.test(selectedModel) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
                 </span>
               </div>
               <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0 0', lineHeight: 1.3 }}>
