@@ -20,6 +20,8 @@ import { TEMA6_MODELO_4_TEST_QUESTIONS } from '../data/tema06ModeloD';
 import { TEMA7_MODELO_4_TEST_QUESTIONS } from '../data/tema07ModeloD';
 import { TEMA6_MODELO_1_TEST_QUESTIONS, TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS } from '../data/tema06ExamsData';
 import { TEMA7_MODELO_1_TEST_QUESTIONS, TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS } from '../data/tema07ExamsData';
+import { TEMA8_MODELO_1_TEST_QUESTIONS, TEMA8_MODELO_2_TEST_QUESTIONS, TEMA8_MODELO_3_TEST_QUESTIONS } from '../data/tema08ExamsData';
+import { TEMA8_MODELO_4_TEST_QUESTIONS } from '../data/tema08ModeloD';
 import { getGoogleSheetsUrl, senalConLimite } from './googleSheetsService';
 import { tokenSesion, renovarSiHaceFalta, esSesionInvalida } from './sesion';
 
@@ -60,6 +62,7 @@ export function construirClaves(topics: QfdosTopic[]): { claves: Record<string, 
     TEMA6_MODELO_1_TEST_QUESTIONS, TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS,
     TEMA7_MODELO_1_TEST_QUESTIONS, TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS,
     TEMA6_MODELO_4_TEST_QUESTIONS, TEMA7_MODELO_4_TEST_QUESTIONS,
+    TEMA8_MODELO_1_TEST_QUESTIONS, TEMA8_MODELO_2_TEST_QUESTIONS, TEMA8_MODELO_3_TEST_QUESTIONS, TEMA8_MODELO_4_TEST_QUESTIONS,
     ...topics.map(t => t.testQuestions ?? [])
   ];
   const claves: Record<string, number> = {};
