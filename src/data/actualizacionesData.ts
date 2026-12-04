@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.100.2-tema8-libro3d',
+    version: 'v3.100.2',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · Libro 3D abierto',
+    texto: 'El Libro Interactivo 3D del Tema 8 (7 lecciones, 28 preguntas y las estructuras en 2D y 3D) ya se abre sin restricciones, como los de los temas anteriores.'
+  },
+  {
     id: 'act-3.100.1-tema8-poster-video-podcast',
     version: 'v3.100.1',
     fecha: '4 Diciembre 2026',
