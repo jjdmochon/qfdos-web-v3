@@ -654,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.23 — Tema 8: el título visible pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I», en la ficha, la tarjeta del temario, el pie de la Historia del círculo «Tema 08», el título del podcast de audio y el selector y la tabla del Simulador FIR. Solo texto: no cambia el estado del tema, los tests ni las flashcards.
  * v3.99.22 — Tema 8: cartel y clip brag de 30 s en las Historias (círculo «Tema 08» y «Novedades del curso») y aviso en el Tablón con el vídeo. El título del aviso y de la entrada de Actualizaciones pasa a ser el del PDF del tema, «Inhibidores enzimáticos farmacodinámicos I». La escena de cámara AR del clip está rotulada como simulada y el audio lleva solo efectos CC0 (Kenney). No cambia el estado del tema ni los tests.
  * v3.99.21 — Perfil docente, Tema 8: el botón «Test (MODELOS)» ya no abre a veces el test de muestra («Modelo E» legacy) en lugar de los 4 modelos privados. Pasaba al pulsarlo antes de que terminara la carga de fondo de los modelos (se pedían uno a uno y el Tema 8 era el último). Ahora el Tema 8 se pide el primero y, si aún falta, se pide en el momento y se espera, con aviso y «Reintentar» si falla. No cambia lo que ve el alumnado (tests solo docente, flashcards ocultas).
  * v3.99.19 — Tema 8 (SRAA) abierto al alumnado: estado «Publicado». El alumnado ya ve la ficha con apuntes, diapositivas, cuaderno NotebookLM y el podcast de audio; el vídeo sigue «Próximamente». Los 4 modelos de test siguen siendo privados (solo docente) y las flashcards quedan ocultas (`flashcardsDisponibles: false`) hasta tener baraja real. No se tocan claves ni Apps Script.
@@ -672,7 +673,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.22';
+export const COURSE_DATA_VERSION = '3.99.23';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -5776,7 +5777,7 @@ flashcards: [
   {
     id: 'tema-08',
     number: 'Tema 08',
-    title: 'Sistema Renina-Angiotensina',
+    title: 'Inhibidores enzimáticos farmacodinámicos I',
     subtitle: 'Inhibidores de ECA (IECA Peptidomiméticos) y Antagonistas de Receptores AT1 (ARA-II)',
     description: 'Fisiopatología del eje renina-angiotensina-aldosterona (SRAA). Diseño racional de inhibidores de la Enzima Convertidora de Angiotensina (ECA, metaloproteasa con Zn2+): de los venenos de serpiente (Bothrops jararaca) y el modelo de carboxipeptidasa A al diseño de Captopril (grupo sulfhidrilo), Enalapril (profármaco dicarboxílico) y Lisinopril. Antagonistas de receptores de Angiotensina II (ARA-II) basados en el sistema bifenil-tetrazol (Losartán, Valsartán, Candesartán).',
     keyConcepts: [
@@ -5800,7 +5801,7 @@ flashcards: [
     geminiNotebookUrl: 'https://notebooklm.google.com/notebook/da716072-ed11-4fe6-88c3-796e1dc24559',
     spotifyPodcastUrl: '',
     audioPodcastUrl: 'audio/podcast_ieca.mp3',
-    audioPodcastName: 'Podcast de Audio 08: Sistema Renina-Angiotensina · IECA y ARA-II (Audio MP3 · 9:24 min)',
+    audioPodcastName: 'Podcast de Audio 08: Inhibidores enzimáticos farmacodinámicos I · IECA y ARA-II (Audio MP3 · 9:24 min)',
     drugs: [
       {
         name: 'Captopril',

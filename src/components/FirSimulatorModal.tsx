@@ -199,7 +199,7 @@ const FirSimulatorContenido: React.FC<FirSimulatorModalProps> = ({
     { id: 'tema-05', label: 'Tema 05: GABAérgico' },
     { id: 'tema-06', label: 'Tema 06: Opioides' },
     { id: 'tema-07', label: 'Tema 07: Histaminérgico & Antiulcerosos' },
-    { id: 'tema-08', label: 'Tema 08: Renina-Angiotensina & Diuréticos' },
+    { id: 'tema-08', label: 'Tema 08: Inhibidores enzimáticos farmacodinámicos I' },
     { id: 'tema-09', label: 'Tema 09: AINEs & Coxibs' },
     { id: 'tema-10', label: 'Tema 10: ADMET & Farmacocinética' },
     { id: 'quimica-farmaceutica-general', label: 'Química Farmacéutica General' },
@@ -963,7 +963,7 @@ const FirSimulatorContenido: React.FC<FirSimulatorModalProps> = ({
                       { topic: 'Tema 05: GABAérgico', drugs: '1,4-Benzodiazepinas (sustituciones en C-3, C-7), clorazepato, isoguvacina', count: 4 },
                       { topic: 'Tema 06: Opioides', drugs: 'Morfina, oripavinas por cicloadición [4+2] en tebaína, morfinanos sin puente 4,5-epoxi', count: 5 },
                       { topic: 'Tema 07: Histaminérgico', drugs: 'Omeprazol (bioactivación ácida), antihistamínicos H1 y H2', count: 4 },
-                      { topic: 'Tema 08: Renina-Angiotensina', drugs: 'Inhibidores ECA (captopril, enalapril), quelación de Zn²⁺, hidroclorotiazida', count: 9 },
+                      { topic: 'Tema 08: Inhibidores enzimáticos farmacodinámicos I', drugs: 'Inhibidores ECA (captopril, enalapril), quelación de Zn²⁺, hidroclorotiazida', count: 9 },
                       { topic: 'Tema 09: AINEs & Coxibs', drugs: 'Aspirina, ibuprofeno, selectividad COX-2, derivados de ácido salicílico', count: 2 },
                       { topic: 'Tema 10: ADMET', drugs: 'Reglas de Lipinski (Ro5), diseño de profármacos, metabolismo Fase I/II, aciloximetilésteres', count: 16 }
                     ].map((row, idx) => (
