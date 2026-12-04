@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.19-tema8-publicado',
+    version: 'v3.99.19',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 disponible · Sistema Renina-Angiotensina',
+    texto: 'Ya tenéis publicado el Tema 8 (Sistema Renina-Angiotensina: IECA y ARA-II). En la ficha encontraréis los apuntes, las diapositivas oficiales, el cuaderno de NotebookLM y el podcast de audio del tema. El vídeo llegará en los próximos días.'
+  },
+  {
     id: 'act-3.84.0-parcial-bloques',
     version: 'v3.84.0',
     fecha: '19 Noviembre 2026',
