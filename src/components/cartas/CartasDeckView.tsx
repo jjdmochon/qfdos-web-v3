@@ -76,6 +76,10 @@ interface BarajaTema {
   estados?: Record<string, EstadoRegulatorio>;
   /** Nota metodológica de la baraja (se muestra bajo el aviso docente solo en barajas del profesor). */
   nota?: string;
+  /** Texto de un índice sin valor (por defecto «sin fuente»; el Tema 8 usa «sin datos»). */
+  etiquetaSinDato?: string;
+  /** Si se define, solo se pintan estos índices en el anverso (el Tema 8 muestra solo AFI). */
+  indicesVisibles?: string[];
   farmacos: FarmacoCarta[];
 }
 
@@ -97,8 +101,8 @@ export const BARAJAS: Record<TemaCartas, BarajaTema & { familia: string }> = {
   5: { ...(rawTema05 as unknown as BarajaTema), familia: 'GABAérgicos' },
   6: { ...(rawTema06 as unknown as BarajaTema), familia: 'Opioides' },
   7: { ...(rawTema07 as unknown as BarajaTema), familia: 'Histaminérgicos' },
-  // Tema 8: el borrador marca con «[pendiente]» lo que no consta en las fuentes; se filtra aquí y la nota de borrador no se muestra.
-  8: { ...(limpiarPendienteProfundo(rawTema08) as unknown as BarajaTema), nota: undefined, familia: 'Inhibidores' },
+  // Tema 8: el JSON puede marcar con «[pendiente]» lo que no consta en las fuentes; se filtra aquí. Los índices sin valor dicen «sin datos».
+  8: { ...(limpiarPendienteProfundo(rawTema08) as unknown as BarajaTema), etiquetaSinDato: 'sin datos', indicesVisibles: ['AFI'], familia: 'Inhibidores' },
 };
 
 export interface CartasDeckViewProps {
@@ -518,9 +522,9 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     {/* Índices Comparativos */}
                     {hayIndices && f.indices && (
                     <div className="qf-indices">
-                      {ORDEN_INDICES.map(key => {
+                      {ORDEN_INDICES.filter(k => !baraja.indicesVisibles || baraja.indicesVisibles.includes(k)).map(key => {
                         const val = f.indices[key];
-                        const text = val === null || val === undefined ? 'sin fuente' : String(val).padStart(2, '0');
+                        const text = val === null || val === undefined ? (baraja.etiquetaSinDato ?? 'sin fuente') : String(val).padStart(2, '0');
                         const widthPct = val === null || val === undefined ? 0 : val;
                         return (
                           <div key={key} className="qf-indice">
