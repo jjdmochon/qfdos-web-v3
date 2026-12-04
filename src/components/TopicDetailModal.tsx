@@ -1350,8 +1350,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {/* Libro Interactivo 3D Temas 01 al 07 y Tema 08 (solo docente, cifrado) */}
-                      {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || (topic.id === 'tema-08' && isProfesor)) && (() => {
+                      {/* Libro Interactivo 3D Temas 01 al 08 */}
+                      {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && (() => {
                         const archivo =
                           topic.id === 'tema-01'
                             ? 'acetilcolina-3d.html'
@@ -1380,7 +1380,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                   : topic.id === 'tema-05'
                                     ? 'Libro Interactivo 3D · GABA'
                                     : topic.id === 'tema-08'
-                                      ? 'Libro Interactivo 3D · Tema 8 (acceso docente)'
+                                      ? 'Libro Interactivo 3D · Tema 8'
                                       : topic.id === 'tema-06'
                                       ? 'Libro Interactivo 3D · Opioides'
                                       : 'Libro Interactivo 3D · Histamina';

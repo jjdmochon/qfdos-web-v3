@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.100.3-tema8-libro3d-enlace',
+    version: 'v3.100.3',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · enlace al Libro 3D',
+    texto: 'El enlace al Libro Interactivo 3D del Tema 8 ya aparece para todo el alumnado en el Temario y en la ficha del tema, como en los temas anteriores.'
+  },
+  {
     id: 'act-3.100.2-tema8-libro3d',
     version: 'v3.100.2',
     fecha: '4 Diciembre 2026',
