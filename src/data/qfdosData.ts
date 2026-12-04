@@ -710,7 +710,7 @@ export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
   {
     id: 'ann-tema08-brag-historia',
     title: '🧪 Tema 8 · Inhibidores enzimáticos farmacodinámicos I: ya disponible',
-    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel y un clip animado de 30 segundos; la escena de cámara AR del clip es una simulación. El vídeo del podcast llegará en breve.',
+    content: 'Respecto al Tema 8 (Inhibidores enzimáticos farmacodinámicos I), ya podéis consultar en la ficha las diapositivas, los apuntes, el cuaderno de NotebookLM y el podcast de audio del tema (9 min 24 s). Trabajamos los inhibidores de la ECA (captopril, enalapril) y los antagonistas de receptores AT1 (losartán). En las Historias de la portada tenéis el cartel y un clip animado de 30 segundos; la escena de cámara AR del clip es una simulación. Música del clip: «Happy Beats & Business Moves Vol. 1», Sascha Ende, ende.app, CC BY 4.0. El vídeo del podcast llegará en breve.',
     date: '4 Diciembre 2026',
     priority: 'alta',
     imageUrl: 'historias/tema-08-brag.jpg',

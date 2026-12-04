@@ -2,3 +2,9 @@ Efectos de sonido de las Historias (abrir.mp3, deslizar.mp3, toque.mp3).
 Proceden de los paquetes de Kenney (kenney.nl), licencia CC0 (dominio publico):
 impact/impactSoft_medium_001, casino/card-slide-3 y ui/click2. Convertidos a MP3 mono
 de 64 kbps para que suenen tambien en iOS y pesen menos de 6 KB cada uno.
+
+Musica del clip del Tema 8 (tema-08-clip-musica.mp4):
+Happy Beats & Business Moves Vol. 1, Sascha Ende, ende.app, CC BY 4.0
+(https://ende.app). Se usan los primeros 30 s de la pista (120 BPM), con volumen 0,6,
+fundido de entrada de 1 s, fundido de salida de 2,8 s y bajada automatica bajo los
+efectos de sonido. Los efectos siguen siendo de Kenney (CC0), arriba indicados.
