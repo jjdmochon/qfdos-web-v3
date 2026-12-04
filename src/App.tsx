@@ -392,8 +392,26 @@ export const App: React.FC = () => {
   const [modelosDocente, setModelosDocente] = useState<Record<string, TemaPrivado>>({});
   const [eleccionTest, setEleccionTest] = useState<QfdosTopic | null>(null);
   const [modeloDocenteAbierto, setModeloDocenteAbierto] = useState<{ topic: QfdosTopic; datos: TemaPrivado } | null>(null);
+  // Tema 8 no tiene test público: el docente nunca debe caer en el test de muestra (el «Modelo E»
+  // legacy) aunque su modelo privado aún no haya llegado de la carga de fondo, que es secuencial.
+  // Si falta, se pide en el momento y se espera; si falla, se avisa y se puede reintentar.
+  const [esperaModelo, setEsperaModelo] = useState<{ topic: QfdosTopic; error: boolean } | null>(null);
+  const esperaModeloId = useRef<string | null>(null);
+  const cancelarEsperaModelo = () => { esperaModeloId.current = null; setEsperaModelo(null); };
+  const abrirModeloDocente = async (t: QfdosTopic) => {
+    esperaModeloId.current = t.id;
+    setEsperaModelo({ topic: t, error: false });
+    const d = await cargarTemaPrivado(t.id);
+    // Cancelado (cierre de sesión o el docente cerró el aviso): la respuesta tardía se descarta
+    if (esperaModeloId.current !== t.id) return;
+    esperaModeloId.current = null;
+    if (!d) { setEsperaModelo({ topic: t, error: true }); return; }
+    setModelosDocente(prev => ({ ...prev, [t.id]: d }));
+    setEsperaModelo(null);
+    setModeloDocenteAbierto({ topic: t, datos: d });
+  };
   useEffect(() => {
-    if (!isProfesor) { setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); return; }
+    if (!isProfesor) { setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); setEsperaModelo(null); esperaModeloId.current = null; return; }
     let vivo = true;
     (async () => {
       for (const id of TEMAS_MODELOS_DOCENTE) {
@@ -402,7 +420,7 @@ export const App: React.FC = () => {
         if (d) setModelosDocente(prev => ({ ...prev, [id]: d }));
       }
     })();
-    return () => { vivo = false; setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); };
+    return () => { vivo = false; esperaModeloId.current = null; setEsperaModelo(null); setModelosDocente({}); setEleccionTest(null); setModeloDocenteAbierto(null); };
   }, [isProfesor]);
   useEffect(() => {
     if (!isProfesor) { setPrivadoT7(null); setAudioPrivadoT7(null); setEstadoAudioT7(null); return; }
@@ -474,6 +492,8 @@ export const App: React.FC = () => {
       if (!testHabilitado(t, false)) setModeloDocenteAbierto({ topic: t, datos: modelosDocente[t.id] });
       else setEleccionTest(t);
     }
+    // Tema sin test público (Tema 8) y modelo privado aún sin cargar: se espera, nunca el test legacy
+    else if (isProfesor && TEMAS_MODELOS_DOCENTE.includes(t.id) && !testHabilitado(t, false)) void abrirModeloDocente(t);
     else setSelectedQuizTopic(t);
   };
 
@@ -798,6 +818,22 @@ export const App: React.FC = () => {
               <button className="btn btn-primary" onClick={() => { const t = eleccionTest; setEleccionTest(null); setSelectedQuizTopic(t); }}>Tests publicados (alumnado)</button>
               <button className="btn btn-teal" onClick={() => { const t = eleccionTest; setEleccionTest(null); setModeloDocenteAbierto({ topic: t, datos: modelosDocente[t.id] }); }}>Modelo de examen (solo docente)</button>
               <button className="btn btn-outline" onClick={() => setEleccionTest(null)}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {esperaModelo && (
+        <div className="modal-overlay" onClick={cancelarEsperaModelo}>
+          <div className="modal-container" style={{ maxWidth: '460px', width: '95%' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-header"><h3 style={{ margin: 0, fontSize: '1.05rem' }}>{esperaModelo.topic.number} · Modelos de examen (solo docente)</h3></div>
+            <div className="modal-body" style={{ display: 'grid', gap: '10px' }} role="status" aria-live="polite">
+              <p style={{ margin: 0 }}>
+                {esperaModelo.error
+                  ? 'No se han podido cargar los modelos privados: la sesión de docente ha caducado o el servidor no ha respondido a tiempo.'
+                  : 'Cargando los modelos privados…'}
+              </p>
+              {esperaModelo.error && <button className="btn btn-teal" onClick={() => void abrirModeloDocente(esperaModelo.topic)}>Reintentar</button>}
+              <button className="btn btn-outline" onClick={cancelarEsperaModelo}>{esperaModelo.error ? 'Cerrar' : 'Cancelar'}</button>
             </div>
           </div>
         </div>

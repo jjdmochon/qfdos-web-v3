@@ -654,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.21 — Perfil docente, Tema 8: el botón «Test (MODELOS)» ya no abre a veces el test de muestra («Modelo E» legacy) en lugar de los 4 modelos privados. Pasaba al pulsarlo antes de que terminara la carga de fondo de los modelos (se pedían uno a uno y el Tema 8 era el último). Ahora el Tema 8 se pide el primero y, si aún falta, se pide en el momento y se espera, con aviso y «Reintentar» si falla. No cambia lo que ve el alumnado (tests solo docente, flashcards ocultas).
  * v3.99.19 — Tema 8 (SRAA) abierto al alumnado: estado «Publicado». El alumnado ya ve la ficha con apuntes, diapositivas, cuaderno NotebookLM y el podcast de audio; el vídeo sigue «Próximamente». Los 4 modelos de test siguen siendo privados (solo docente) y las flashcards quedan ocultas (`flashcardsDisponibles: false`) hasta tener baraja real. No se tocan claves ni Apps Script.
  * v3.99.18 — Tema 8: añadido el MP3 del podcast (public/audio/podcast_ieca.mp3, 9:24 min) y duración exacta en el nombre. Vista docente privada: las tarjetas y cabeceras de modelo usan el título del banco (p. ej. «Modelo D») en lugar de numerarlos por posición («Modelo 4»); afecta a todos los temas con modelos privados.
  * v3.99.17 — Tema 8: podcast de audio oficial servido como MP3 dentro de la web (audio/podcast_ieca.mp3), igual que los Temas 1-7. La sección «Podcast de Audio y Vídeo» de la ficha pasa de «Próximamente» a disponible con el botón «Escuchar Podcast de Audio»; el vídeo (Spotify) sigue «Próximamente». El Tema 8 sigue en «Próximamente» y los tests no cambian.
@@ -670,7 +671,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.19';
+export const COURSE_DATA_VERSION = '3.99.21';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
