@@ -654,6 +654,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.99.18 — Tema 8: añadido el MP3 del podcast (public/audio/podcast_ieca.mp3, 9:24 min) y duración exacta en el nombre. Vista docente privada: las tarjetas y cabeceras de modelo usan el título del banco (p. ej. «Modelo D») en lugar de numerarlos por posición («Modelo 4»); afecta a todos los temas con modelos privados.
  * v3.99.17 — Tema 8: podcast de audio oficial servido como MP3 dentro de la web (audio/podcast_ieca.mp3), igual que los Temas 1-7. La sección «Podcast de Audio y Vídeo» de la ficha pasa de «Próximamente» a disponible con el botón «Escuchar Podcast de Audio»; el vídeo (Spotify) sigue «Próximamente». El Tema 8 sigue en «Próximamente» y los tests no cambian.
  * v3.99.16 — Tema 8 (perfil docente): corregidas las etiquetas del test. La tarjeta del Temario y la ficha muestran «Test (MODELOS)» y «Cuatro modelos de 15 preguntas del banco privado», en lugar de «Test (1)» y «1 preguntas oficiales». Solo texto; no cambian datos ni claves.
  * v3.99.15 — Tema 8 (SRAA) en la web: enlaces oficiales de diapositivas, apuntes y cuaderno NotebookLM, y modelos de examen privados (Modelos 1, 2, 3 y D) solo para perfil docente, servidos cifrados por Apps Script. El Tema 8 permanece en «Próximamente»: el alumnado ve el candado y no ve ni los enlaces ni los tests. No afecta a ninguna clave de otros temas.
@@ -668,7 +669,7 @@ export interface StudentQuestion {
  * v3.99.6 — Cartas: la nota metodológica de la baraja del Tema 7 se muestra bajo el aviso docente (barajas del profesor), con las reglas de calibración de los índices.
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  */
-export const COURSE_DATA_VERSION = '3.99.17';
+export const COURSE_DATA_VERSION = '3.99.18';
 export const COURSE_BUILD_TIMESTAMP = '2026-11-27T14:40:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];
@@ -5779,7 +5780,7 @@ flashcards: [
     geminiNotebookUrl: 'https://notebooklm.google.com/notebook/da716072-ed11-4fe6-88c3-796e1dc24559',
     spotifyPodcastUrl: '',
     audioPodcastUrl: 'audio/podcast_ieca.mp3',
-    audioPodcastName: 'Podcast de Audio 08: Sistema Renina-Angiotensina · IECA y ARA-II (Audio MP3 · 8 min)',
+    audioPodcastName: 'Podcast de Audio 08: Sistema Renina-Angiotensina · IECA y ARA-II (Audio MP3 · 9:24 min)',
     drugs: [
       {
         name: 'Captopril',

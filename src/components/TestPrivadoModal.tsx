@@ -44,7 +44,7 @@ export const TestPrivadoModal: React.FC<{ datos: TemaPrivado; onClose: () => voi
   const modelo = datos.modelos[modelIdx];
   const questions = modelo.preguntas;
   const estilo = ESTILOS_MODELO[modelIdx % ESTILOS_MODELO.length];
-  const etiquetaCorta = `Modelo ${modelIdx + 1}`;
+  const etiquetaCorta = modelo.titulo?.trim() || `Modelo ${modelIdx + 1}`;
   const q = questions[index];
   const answeredCount = questions.reduce((n, _p, i) => (answers[i] !== undefined && answers[i] >= 0 ? n + 1 : n), 0);
 
@@ -166,7 +166,7 @@ export const TestPrivadoModal: React.FC<{ datos: TemaPrivado; onClose: () => voi
                           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                             <div>
                               <span style={{ fontSize: '0.66rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: e.tinta }}>Vista docente privada</span>
-                              <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: e.tinta, margin: '2px 0 0 0' }}>Modelo {i + 1} ({mod.preguntas.length} Preguntas)</h4>
+                              <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: e.tinta, margin: '2px 0 0 0' }}>{mod.titulo?.trim() || `Modelo ${i + 1}`} ({mod.preguntas.length} Preguntas)</h4>
                             </div>
                             <span className="qfdos-badge" style={{ fontSize: '0.68rem', background: 'var(--surface-alt)', color: 'var(--text-muted)', fontWeight: 600 }}>No registrado</span>
                           </div>
@@ -174,7 +174,7 @@ export const TestPrivadoModal: React.FC<{ datos: TemaPrivado; onClose: () => voi
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: 'var(--text-muted)', borderTop: '1px solid var(--border-color)', paddingTop: '6px' }}>
                           <span>Sin intentos registrados</span>
-                          <strong style={{ color: activo ? e.tinta : 'var(--text-muted)' }}>{activo ? '● Seleccionado' : `Elegir Modelo ${i + 1}`}</strong>
+                          <strong style={{ color: activo ? e.tinta : 'var(--text-muted)' }}>{activo ? '● Seleccionado' : `Elegir ${mod.titulo?.trim() || `Modelo ${i + 1}`}`}</strong>
                         </div>
                       </div>
                     );
