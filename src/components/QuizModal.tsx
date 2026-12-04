@@ -28,7 +28,10 @@ import {
   TEMA6_MODELO_3_TEST_QUESTIONS,
   TEMA7_MODELO_1_TEST_QUESTIONS,
   TEMA7_MODELO_2_TEST_QUESTIONS,
-  TEMA7_MODELO_3_TEST_QUESTIONS
+  TEMA7_MODELO_3_TEST_QUESTIONS,
+  TEMA8_MODELO_1_TEST_QUESTIONS,
+  TEMA8_MODELO_2_TEST_QUESTIONS,
+  TEMA8_MODELO_3_TEST_QUESTIONS
 } from '../data/qfdosData';
 import {
   submitAttemptToGoogleSheets,
@@ -45,6 +48,7 @@ import { useAuth } from '../context/AuthContext';
 import { opcionTema6AntesDeResponder } from '../data/tema06OpcionesSinLeyenda';
 import { TEMA6_MODELO_4_TEST_QUESTIONS } from '../data/tema06ModeloD';
 import { TEMA7_MODELO_4_TEST_QUESTIONS } from '../data/tema07ModeloD';
+import { TEMA8_MODELO_4_TEST_QUESTIONS } from '../data/tema08ModeloD';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { ImageLightboxModal, LightboxImagePayload } from './ImageLightboxModal';
 import { pulsable } from '../utils/a11y';
@@ -101,7 +105,8 @@ export type QuizModelType =
   | 't4-modelo-1' | 't4-modelo-2' | 't4-modelo-3'
   | 't5-modelo-1' | 't5-modelo-2' | 't5-modelo-3'
   | 't6-modelo-1' | 't6-modelo-2' | 't6-modelo-3' | 't6-modelo-d'
-  | 't7-modelo-1' | 't7-modelo-2' | 't7-modelo-3' | 't7-modelo-d';
+  | 't7-modelo-1' | 't7-modelo-2' | 't7-modelo-3' | 't7-modelo-d'
+  | 't8-modelo-1' | 't8-modelo-2' | 't8-modelo-3' | 't8-modelo-d';
 
 /** Modelos del Tema 3 que ve el alumnado en el selector (tarjetas generadas desde esta lista). */
 const MODELOS_TEMA3: { id: QuizModelType; n: number | string; titulo: string; etiqueta: string; resumen: string; color: string; fondo: string; tinta: string }[] = [
@@ -208,7 +213,31 @@ const MODELOS_TEMA7: typeof MODELOS_TEMA3 = [
   }
 ];
 
-const MODELOS_TEMAS_TEST = [...MODELOS_TEMA3, ...MODELOS_TEMA4, ...MODELOS_TEMA5, ...MODELOS_TEMA6, ...MODELOS_TEMA7];
+/** Modelos del Tema 8 (Sistema renina-angiotensina). */
+const MODELOS_TEMA8: typeof MODELOS_TEMA3 = [
+  {
+    id: 't8-modelo-1', n: 1, titulo: 'Anhidrasa carbónica, Profármacos, Diseño de los IECA', etiqueta: 'Revisado por el profesor',
+    resumen: "Anhidrasa carbónica, Sistema renina-angiotensina, Peptidasas y estereoquímica, Diseño de los IECA, Profármacos, Síntesis, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: 'var(--navy)', fondo: 'rgba(30, 58, 138, 0.05)', tinta: 'var(--navy-ink)'
+  },
+  {
+    id: 't8-modelo-2', n: 2, titulo: 'Diseño de los IECA, Anhidrasa carbónica, Síntesis', etiqueta: 'Revisado por el profesor',
+    resumen: "Diseño de los IECA, Anhidrasa carbónica, Sistema renina-angiotensina, Peptidasas y estereoquímica, Profármacos, Síntesis, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: 'var(--teal)', fondo: 'rgba(13, 148, 136, 0.05)', tinta: 'var(--teal-ink)'
+  },
+  {
+    id: 't8-modelo-3', n: 3, titulo: 'Diseño de los IECA, Anhidrasa carbónica, Síntesis', etiqueta: 'Revisado por el profesor',
+    resumen: "Diseño de los IECA, Anhidrasa carbónica, Síntesis, Profármacos, Sistema renina-angiotensina, Peptidasas y estereoquímica, Novedades del eje SRAA. 15 preguntas con estructuras.",
+    color: '#8b5cf6', fondo: 'rgba(139, 92, 246, 0.05)', tinta: '#6d28d9'
+  },
+  {
+    id: 't8-modelo-d', n: 'D', titulo: 'Síntesis, Anhidrasa carbónica, Peptidasas y estereoquímica', etiqueta: 'Nuevo · Revisado por el profesor',
+    resumen: 'Modelo adicional del Tema 8: 4 preguntas de síntesis y el resto repartidas entre anhidrasa carbónica, peptidasas, IECA, profármacos, SRAA y novedades, con estructuras en el enunciado y en las opciones.',
+    color: '#d97706', fondo: 'rgba(217, 119, 6, 0.05)', tinta: '#b45309'
+  }
+];
+
+const MODELOS_TEMAS_TEST = [...MODELOS_TEMA3, ...MODELOS_TEMA4, ...MODELOS_TEMA5, ...MODELOS_TEMA6, ...MODELOS_TEMA7, ...MODELOS_TEMA8];
 
 export const QuizModal: React.FC<QuizModalProps> = ({
   topic,
@@ -219,7 +248,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
   // Model Selection State
   const [selectedModel, setSelectedModel] = useState<QuizModelType>(
-    topic.id === 'tema-02' ? 't2-modelo-1' : topic.id === 'tema-03' ? 't3-modelo-1' : topic.id === 'tema-04' ? 't4-modelo-1' : topic.id === 'tema-05' ? 't5-modelo-1' : topic.id === 'tema-06' ? 't6-modelo-1' : topic.id === 'tema-07' ? 't7-modelo-1' : 'modelo-e'
+    topic.id === 'tema-02' ? 't2-modelo-1' : topic.id === 'tema-03' ? 't3-modelo-1' : topic.id === 'tema-04' ? 't4-modelo-1' : topic.id === 'tema-05' ? 't5-modelo-1' : topic.id === 'tema-06' ? 't6-modelo-1' : topic.id === 'tema-07' ? 't7-modelo-1' : topic.id === 'tema-08' ? 't8-modelo-1' : 'modelo-e'
   );
 
   useEffect(() => {
@@ -235,6 +264,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       setSelectedModel('t6-modelo-1');
     } else if (topic.id === 'tema-07') {
       setSelectedModel('t7-modelo-1');
+    } else if (topic.id === 'tema-08') {
+      setSelectedModel('t8-modelo-1');
     } else if (topic.id === 'tema-01') {
       setSelectedModel('modelo-e');
     }
@@ -295,6 +326,12 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       if (selectedModel === 't7-modelo-3') return TEMA7_MODELO_3_TEST_QUESTIONS;
       if (selectedModel === 't7-modelo-d') return TEMA7_MODELO_4_TEST_QUESTIONS;
       return TEMA7_MODELO_1_TEST_QUESTIONS;
+    }
+    if (topic.id === 'tema-08') {
+      if (selectedModel === 't8-modelo-2') return TEMA8_MODELO_2_TEST_QUESTIONS;
+      if (selectedModel === 't8-modelo-3') return TEMA8_MODELO_3_TEST_QUESTIONS;
+      if (selectedModel === 't8-modelo-d') return TEMA8_MODELO_4_TEST_QUESTIONS;
+      return TEMA8_MODELO_1_TEST_QUESTIONS;
     }
     return topic.testQuestions && topic.testQuestions.length > 0 ? topic.testQuestions : MODELO_E_TEST_QUESTIONS;
   }, [topic, selectedModel, isProfesor]);
@@ -699,6 +736,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       case 't7-modelo-2': return 'var(--teal)';
       case 't7-modelo-3': return '#8b5cf6';
       case 't7-modelo-d': return '#d97706';
+      case 't8-modelo-1': return 'var(--navy)';
+      case 't8-modelo-2': return 'var(--teal)';
+      case 't8-modelo-3': return '#8b5cf6';
+      case 't8-modelo-d': return '#d97706';
       case 'modelo-e': return 'var(--navy)';
       case 'modelo-fir': return 'var(--teal)';
       case 'modelo-b': return '#8b5cf6';
@@ -727,6 +768,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       if (!MODELOS_TEMA6.some(m => m.id === selectedModel)) setSelectedModel('t6-modelo-1');
     } else if (topic.id === 'tema-07') {
       if (!MODELOS_TEMA7.some(m => m.id === selectedModel)) setSelectedModel('t7-modelo-1');
+    } else if (topic.id === 'tema-08') {
+      if (!MODELOS_TEMA8.some(m => m.id === selectedModel)) setSelectedModel('t8-modelo-1');
     } else {
       if (selectedModel !== 'modelo-e' && selectedModel !== 'modelo-fir' && selectedModel !== 'modelo-a') {
         setSelectedModel('modelo-e');
@@ -1213,7 +1256,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                   whiteSpace: 'nowrap',
                   flexShrink: 0
                 }}>
-                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : /^t[2-7]-/.test(selectedModel) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
+                  {selectedModel === 'modelo-e' ? 'Modelo E Oficial 26/27' : selectedModel === 'modelo-fir' ? 'Modelo FIR Oficial (10P)' : selectedModel === 'modelo-b' ? 'Modelo B Oficial' : selectedModel === 'modelo-c' ? 'Modelo C Oficial' : selectedModel === 'retrosintesis' ? 'Modelo Retrosíntesis' : /^t[2-8]-/.test(selectedModel) ? getModelLabel(selectedModel, 'short') : 'Modelo A Oficial'}
                 </span>
               </div>
               <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '2px 0 0 0', lineHeight: 1.3 }}>
@@ -1862,9 +1905,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                       </div>
                     )}
 
-                    {(topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') && (
+                    {(topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
-                        {(topic.id === 'tema-07' ? MODELOS_TEMA7 : topic.id === 'tema-06' ? MODELOS_TEMA6 : topic.id === 'tema-05' ? MODELOS_TEMA5 : topic.id === 'tema-04' ? MODELOS_TEMA4 : MODELOS_TEMA3).map(mod => {
+                        {(topic.id === 'tema-08' ? MODELOS_TEMA8 : topic.id === 'tema-07' ? MODELOS_TEMA7 : topic.id === 'tema-06' ? MODELOS_TEMA6 : topic.id === 'tema-05' ? MODELOS_TEMA5 : topic.id === 'tema-04' ? MODELOS_TEMA4 : MODELOS_TEMA3).map(mod => {
                           const st = getModelStats(mod.id);
                           const activo = selectedModel === mod.id;
                           return (

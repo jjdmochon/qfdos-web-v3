@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.27-tema8-tests',
+    version: 'v3.99.27',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · ya podéis hacer los tests',
+    texto: 'Abrimos los cuatro modelos de test del Tema 8 (Modelos 1, 2, 3 y D): 15 preguntas cada uno, con las estructuras en el enunciado y en las opciones. Los encontraréis en la ficha del tema, con el mismo selector de modelos que en los temas anteriores.'
+  },
+  {
     id: 'act-3.99.24-tema8-cartas-flashcards',
     version: 'v3.99.24',
     fecha: '4 Diciembre 2026',

@@ -11,6 +11,7 @@ import {
   generateFirExamSlice,
   getAllFirQuestions
 } from '../data/firQuestionsData';
+import { getCatalogoApuntes } from '../data/catalogoApuntes';
 
 const GEMINI_API_KEY_STORAGE_KEY = 'qfdos_gemini_api_key_v3';
 

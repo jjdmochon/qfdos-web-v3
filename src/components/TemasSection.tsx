@@ -349,7 +349,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       📘 Libro 3D · AR ✓
                     </span>
                   )}
-                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') && test && (
+                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && test && (
                     <span 
                       style={{ 
                         fontSize: '0.66rem', 
@@ -361,7 +361,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800 
                       }}
                     >
-                      🧪 Test (3 Modelos · 45P) ✓
+                      🧪 Test ({topic.id === 'tema-08' ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
                     </span>
                   )}
                 </div>
