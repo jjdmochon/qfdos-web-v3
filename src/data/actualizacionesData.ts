@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.99.29-tema8-historia',
+    version: 'v3.99.29',
+    fecha: '4 Diciembre 2026',
+    titulo: 'Tema 8 · Historia completa',
+    texto: 'La Historia del Tema 8 ya tiene el cartel, el clip animado de 24 segundos, el podcast de audio y el resumen en vídeo del tema, como los temas anteriores.'
+  },
+  {
     id: 'act-3.99.28-tema8-afi',
     version: 'v3.99.28',
     fecha: '4 Diciembre 2026',
