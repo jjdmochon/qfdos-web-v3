@@ -27,6 +27,13 @@ const correoTests = {
 
 export const ACTUALIZACIONES: ActualizacionPlataforma[] = [
   {
+    id: 'act-3.101.0-resumen-final-video',
+    version: 'v3.101.0',
+    fecha: '15 Diciembre 2026',
+    titulo: 'Resumen final del cuatrimestre en vídeo',
+    texto: 'Ya tenéis en las Historias y en Material General el vídeo resumen del cuatrimestre (1:55): vuestros tests, flashcards, podcast y actividad de la web en números.'
+  },
+  {
     id: 'act-3.100.3-tema8-libro3d-enlace',
     version: 'v3.100.3',
     fecha: '4 Diciembre 2026',

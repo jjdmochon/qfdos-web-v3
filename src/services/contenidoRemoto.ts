@@ -181,7 +181,9 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
     videoPodcastUrl: (t.videoPodcastUrl && t.videoPodcastUrl.startsWith('http')) ? t.videoPodcastUrl : (base.videoPodcastUrl || ''),
     audioPodcastUrl: t.audioPodcastUrl || base.audioPodcastUrl || '',
     audioPodcastName: t.audioPodcastName || base.audioPodcastName || '',
-    attachments: (t.attachments && t.attachments.length > 0) ? t.attachments : (base.attachments || []),
+    attachments: t.id === 'tema-varios'
+      ? [...(t.attachments || []), ...(base.attachments || []).filter(b => !(t.attachments || []).some(x => x.id === b.id))]
+      : (t.attachments && t.attachments.length > 0) ? t.attachments : (base.attachments || []),
     testQuestions: TEMAS_SIN_TEST.has(t.id)
       ? []
       : TEMAS_TEST_DEL_CODIGO.has(t.id)
