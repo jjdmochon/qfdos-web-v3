@@ -172,6 +172,8 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
   return {
     ...base,
     ...t,
+    // Mostrar solo los dos PDF del Tema 9 si la hoja conserva su ficha inicial vacía.
+    status: t.id === 'tema-09' && t.status === 'Próximamente' && !t.notesPdfUrl && !t.slidesPdfUrl ? base.status : t.status,
     notesPdfUrl: (t.notesPdfUrl && t.notesPdfUrl.startsWith('http')) ? t.notesPdfUrl : (base.notesPdfUrl || ''),
     notesPdfName: t.notesPdfName || base.notesPdfName,
     slidesPdfUrl: (t.slidesPdfUrl && t.slidesPdfUrl.startsWith('http')) ? t.slidesPdfUrl : (base.slidesPdfUrl || ''),
