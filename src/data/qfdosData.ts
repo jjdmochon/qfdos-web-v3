@@ -5891,7 +5891,8 @@ flashcards: [
     notesPdfUrl: 'https://drive.google.com/file/d/1wLUoJ0QbFE889UzC3sjUYJKY-Ojmlj1c/view',
     notesPdfName: 'Tema 9 QFDOS - Apuntes de lectura.pdf',
     geminiNotebookUrl: '',
-    spotifyPodcastUrl: '',
+    spotifyPodcastUrl: 'https://open.spotify.com/episode/5u2qXJzgm1gUI1hcBQOH8b?si=QpcyOm3KToCqSToB1VYNXg',
+    videoPodcastUrl: 'https://open.spotify.com/episode/5u2qXJzgm1gUI1hcBQOH8b?si=QpcyOm3KToCqSToB1VYNXg',
     drugs: [
       {
         name: 'Celecoxib',
