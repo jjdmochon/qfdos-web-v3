@@ -431,6 +431,16 @@
 .hist-icon:focus-visible, .hist-cta:focus-visible, .hist-nav:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .hist-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 28px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; }
 .hist-body a, .hist-body button { pointer-events: auto; }
+/* El reel de cierre ya lleva texto: reservar zonas separadas para vídeo y controles. */
+.hist-stage-resumen .hist-bg { inset: 82px 0 calc(68px + env(safe-area-inset-bottom)); width: auto; height: auto; background: #0b1224; }
+.hist-stage-resumen .hist-media { object-fit: contain; }
+.hist-stage-resumen .hist-scrim { display: none; }
+.hist-stage-resumen .hist-body { padding: 0 16px calc(14px + env(safe-area-inset-bottom)); }
+.hist-stage-resumen .hist-body > :is(.hist-chip, .hist-titulo, .hist-texto) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
 .hist-titulo { margin: 0; font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 800; line-height: 1.2; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
 .hist-credito { font-size: 0.68rem; color: rgba(255, 255, 255, 0.6); }
 .hist-texto { margin: 0; font-size: 0.95rem; line-height: 1.55; color: rgba(255, 255, 255, 0.92); display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }

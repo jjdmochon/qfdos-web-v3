@@ -651,6 +651,7 @@ export interface StudentQuestion {
  * v3.99.2 — Test: se quitan de las pantallas del alumnado las etiquetas «Calibrado JEV», «System-1» y «Claude Code» (cabecera, tarjetas y resúmenes de los modelos).
  * v3.99.3 — Test: las etiquetas internas (JEV, System-1, Claude Code) vuelven a verse en la vista docente; el alumnado sigue sin verlas.
  * v3.99.4 — Baraja de cartas de fármacos del Tema 7 (35 cartas, solo vista docente).
+ * v3.101.1 — Solo la Historia «Resumen final»: vídeo sin recorte ni rótulos superpuestos; mismo MP4 y mismo enlace de Material General.
  * v3.101.0 — Resumen final del cuatrimestre (vídeo 1:55): aviso `ann-resumen-final-2627` con vídeo propio en las Historias (videoUrl con cartel, sin temaId) y adjunto `att-var-resumen-final-2627` en Material General; `contenidoRemoto.ts` completa ese adjunto aunque la hoja publicada traiga Material General. Fichero servido desde `historias/resumen-final-qfdos-2627.mp4`.
  * v3.100.3 — Libro 3D del Tema 8 abierto al alumnado como el de T1-T7: el enlace «Libro 3D» y la insignia salen en el Temario y en la ficha del tema sin condición de docente (`TemasSection.tsx`, `TopicDetailModal.tsx`). No se toca el libro ni `Codigo.gs`.
  * v3.100.2 — Libro 3D del Tema 8 en claro, como los de T1-T7: `public/libros/angiotensina-3d.html` pasa de la puerta cifrada de acceso docente a la versión completa sin cifrar (7 lecciones, 28 preguntas, estructuras 2D/3D), sin marca de «Acceso docente», y entra en el precaché como los demás libros (`vite.config.ts`). No se toca `Codigo.gs` ni otros libros.
@@ -681,7 +682,7 @@ export interface StudentQuestion {
  * v3.99.5 — Índices del radar del Tema 7 recalibrados con fuentes citables (IUPHAR/ChEMBL/fichas); sin fuente se mantiene la estimación docente.
  * v3.100.0 — Tema 08: Libro Interactivo 3D (Inhibidores enzimáticos farmacodinámicos I) de acceso exclusivo docente, cifrado con AES-256-GCM y clave LIBRO_CLAVE_ANGIOTENSINA validada contra la sesión docente en Apps Script; enlace visible solo para profesorado y fuera del precaché.
  */
-export const COURSE_DATA_VERSION = '3.101.0';
+export const COURSE_DATA_VERSION = '3.101.1';
 export const COURSE_BUILD_TIMESTAMP = '2026-12-04T19:30:00.000Z';
 
 export const ENLACES_A_OFRECER = ['link-deltaplus-organic-chemistry'];

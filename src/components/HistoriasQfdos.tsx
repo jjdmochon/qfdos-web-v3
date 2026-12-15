@@ -554,6 +554,7 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
   const tieneMedio = !!(historia.video || historia.audio) && !mediaFailed;
   const hayAudio = !!historia.audio && !historia.video;
   const fondoClase = fondoDe(historia);
+  const reelResumen = historia.id === 'aviso-ann-resumen-final-2627' && !!historia.video && !mediaFailed;
 
   // Efectos de interfaz (los de brag): golpe suave al abrir y carta que se desliza al cambiar de
   // historia, salvo que la nueva traiga su propio sonido
@@ -582,7 +583,7 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
       className="modal-overlay hist-overlay"
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="hist-stage" aria-label="Historias QFDOS" aria-roledescription="carrusel">
+      <div className={`hist-stage${reelResumen ? ' hist-stage-resumen' : ''}`} aria-label="Historias QFDOS" aria-roledescription="carrusel">
         {/* Fondo: vídeo, imagen o degradado */}
         <div className={`hist-bg ${fondoClase}`} aria-hidden="true">
           {historia.ajuste === 'contener' && historia.imagen && (
