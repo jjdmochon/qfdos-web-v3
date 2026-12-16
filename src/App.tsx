@@ -387,6 +387,9 @@ export const App: React.FC = () => {
   const [estadoAudioT7, setEstadoAudioT7] = useState<{ fase: 'cargando' | 'listo' | 'error'; hechos: number; total: number; mensaje?: string } | null>(null);
   const [intentoAudioT7, setIntentoAudioT7] = useState(0);
   const urlAudioT7 = useRef<string | null>(null);
+  // Tema 9: SOLO audio privado. Sin tests ni flashcards privados para este tema.
+  const [audioPrivadoT9, setAudioPrivadoT9] = useState<string | null>(null);
+  const urlAudioT9 = useRef<string | null>(null);
   const [testPrivadoAbierto, setTestPrivadoAbierto] = useState(false);
   // Modelos de examen privados de los Temas 1-6 (solo docente, solo en memoria; nunca en `topics`)
   const [modelosDocente, setModelosDocente] = useState<Record<string, TemaPrivado>>({});
@@ -452,7 +455,33 @@ export const App: React.FC = () => {
       setAudioPrivadoT7(null);
     };
   }, [hayPrivadoT7, intentoAudioT7]);
+  // Tema 9: la propia respuesta de audioInfo, que el servidor solo da al titular,
+  // actua de confirmacion de acceso. Si no es el titular, no hay audio configurado
+  // o falla la red, no se pinta nada (fallo silencioso: no se avisa a quien no es titular).
+  useEffect(() => {
+    if (!isProfesor) { setAudioPrivadoT9(null); return; }
+    let vivo = true;
+    cargarAudioPrivado(undefined, 'tema-09').then(r => {
+      if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
+      if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); }
+      // Si no es el titular, no hay audio configurado o falla la red: no se pinta nada.
+    });
+    return () => {
+      vivo = false;
+      if (urlAudioT9.current) { URL.revokeObjectURL(urlAudioT9.current); urlAudioT9.current = null; }
+      setAudioPrivadoT9(null);
+    };
+  }, [isProfesor]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
+    if (t.id === 'tema-09') {
+      // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
+      if (!audioPrivadoT9) return t;
+      return {
+        ...t,
+        audioPodcastUrl: audioPrivadoT9,
+        audioPodcastName: 'Tema 9: Podcast (vista privada)'
+      };
+    }
     if (!privadoT7 || t.id !== 'tema-07') return t;
     return {
       ...t,
@@ -465,10 +494,19 @@ export const App: React.FC = () => {
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
       audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
     };
-  }, [privadoT7, audioPrivadoT7, estadoAudioT7]);
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9]);
   const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {
+    if (t.id === 'tema-09') {
+      if (!audioPrivadoT9) return t;
+      const orig9 = topics.find(x => x.id === 'tema-09');
+      return {
+        ...t,
+        audioPodcastUrl: t.audioPodcastUrl?.startsWith('blob:') ? orig9?.audioPodcastUrl : t.audioPodcastUrl,
+        audioPodcastName: t.audioPodcastName === 'Tema 9: Podcast (vista privada)' ? orig9?.audioPodcastName : t.audioPodcastName
+      };
+    }
     if (t.id !== 'tema-07' || !privadoT7) return t;
     const orig = topics.find(x => x.id === 'tema-07');
     return {

@@ -15,7 +15,8 @@
  *      (y 'temaPrivado' en la lista `acciones` si quieres verla en el GET de estado).
  *   3. Propiedades del script (Configuración del proyecto → Propiedades):
  *        TEMA7_PRIVADO_JSON_ID  id del fichero JSON del Tema 7 en Drive
- *        TEMA7_PRIVADO_MP3_ID   id del MP3 del podcast en Drive
+ *        TEMA7_PRIVADO_MP3_ID   id del MP3 del podcast del Tema 7 en Drive
+ *        TEMA9_PRIVADO_MP3_ID   id del MP3 del podcast del Tema 9 en Drive
  *   4. Gestionar implementaciones → ✏️ → Nueva versión (nunca «Nueva implementación»).
  *
  * Falla cerrado: con la sesión inválida responde lo de siempre (`sesionInvalida_`);
@@ -29,9 +30,9 @@
  * DriveApp ni pide ámbitos nuevos.
  *
  * Operaciones (POST, cuerpo JSON { op, sesion, ... }):
- *   datos                 → { ok, datos: <contenido del JSON del Tema 7> }
- *   audioInfo             → { ok, tamano, trozos }
- *   audioTrozo { n }      → { ok, n, base64 }   (trozos de 1 MiB)
+ *   datos                 → { ok, datos: <contenido del JSON del tema 1-8> }
+ *   audioInfo             → { ok, tamano, trozos }   (tema-07 por defecto; acepta temaId tema-07|tema-09)
+ *   audioTrozo { n }      → { ok, n, base64 }   (trozos de 1 MiB; mismo temaId que audioInfo)
  */
 
 var temaPrivTrozo_ = 1048576;
@@ -84,7 +85,13 @@ function temaPrivado(p) {
     }
 
     if (op === 'audioInfo' || op === 'audioTrozo') {
-      var idMp3 = propiedad_('TEMA7_PRIVADO_MP3_ID');
+      // Audio privado por tema: Tema 7 (historico) y Tema 9. Si la peticion no
+      // trae `temaId` se sirve el Tema 7, que es lo que hace el frontend vivo:
+      // comportamiento existente intacto. Cualquier otro tema falla cerrado.
+      var temaAudio = String(p.temaId || 'tema-07');
+      var mA = /^tema-0([79])$/.exec(temaAudio);
+      if (!mA) return temaPrivDenegado_();
+      var idMp3 = propiedad_('TEMA' + mA[1] + '_PRIVADO_MP3_ID');
       if (!idMp3) return temaPrivDenegado_();
       var rm = temaPrivLeer_(idMp3);
       if (!rm) return temaPrivDenegado_();

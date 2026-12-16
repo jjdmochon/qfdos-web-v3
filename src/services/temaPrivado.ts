@@ -146,8 +146,11 @@ export type ResultadoAudio = { url: string } | { error: string };
  * Descarga el audio por trozos. Informa del avance (`alProgreso(hechos, total)`) y, si
  * algo falla, devuelve un mensaje claro del paso que falló en lugar de un null mudo.
  */
-export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: number) => void): Promise<ResultadoAudio> {
-  const info = await llamar({ op: 'audioInfo' }, 20000);
+export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: number) => void, temaId?: string): Promise<ResultadoAudio> {
+  // Sin `temaId` el servidor entiende Tema 7 (comportamiento original). El
+  // servidor vuelve a comprobar la titularidad en cada peticion y falla cerrado.
+  const extra = temaId ? { temaId } : {};
+  const info = await llamar({ op: 'audioInfo', ...extra }, 20000);
   if (!info) return { error: 'El servidor no ha devuelto los datos del audio (audioInfo): no ha respondido a tiempo, la sesión ha caducado o el audio no está disponible.' };
   const trozos = Number(info.trozos);
   const tamano = Number(info.tamano);
@@ -156,7 +159,7 @@ export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: nu
   const partes: Uint8Array[] = [];
   let total = 0;
   for (let n = 0; n < trozos; n++) {
-    const c = await llamar({ op: 'audioTrozo', n }, 60000);
+    const c = await llamar({ op: 'audioTrozo', n, ...extra }, 60000);
     if (!c) return { error: `Ha fallado la descarga del trozo ${n + 1} de ${trozos}: el servidor no ha respondido a tiempo o ha devuelto un error.` };
     if (!esTexto(c.base64) || !BASE64.test(c.base64)) return { error: `El trozo ${n + 1} de ${trozos} llegó con un formato no válido.` };
     const bin = atob(c.base64);
