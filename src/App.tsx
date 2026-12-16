@@ -389,6 +389,8 @@ export const App: React.FC = () => {
   const urlAudioT7 = useRef<string | null>(null);
   // Tema 9: SOLO audio privado. Sin tests ni flashcards privados para este tema.
   const [audioPrivadoT9, setAudioPrivadoT9] = useState<string | null>(null);
+  const [estadoAudioT9, setEstadoAudioT9] = useState<{ fase: 'cargando' | 'listo' | 'error'; hechos: number; total: number; mensaje?: string } | null>(null);
+  const [intentoAudioT9, setIntentoAudioT9] = useState(0);
   const urlAudioT9 = useRef<string | null>(null);
   const [testPrivadoAbierto, setTestPrivadoAbierto] = useState(false);
   // Modelos de examen privados de los Temas 1-6 (solo docente, solo en memoria; nunca en `topics`)
@@ -459,23 +461,27 @@ export const App: React.FC = () => {
   // actua de confirmacion de acceso. Si no es el titular, no hay audio configurado
   // o falla la red, no se pinta nada (fallo silencioso: no se avisa a quien no es titular).
   useEffect(() => {
-    if (!isProfesor) { setAudioPrivadoT9(null); return; }
+    if (!isProfesor) { setAudioPrivadoT9(null); setEstadoAudioT9(null); return; }
     let vivo = true;
-    cargarAudioPrivado(undefined, 'tema-09').then(r => {
+    setEstadoAudioT9({ fase: 'cargando', hechos: 0, total: 0 });
+    cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, 'tema-09').then(r => {
       if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
-      if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); }
-      // Si no es el titular, no hay audio configurado o falla la red: no se pinta nada.
+      if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); setEstadoAudioT9({ fase: 'listo', hechos: 1, total: 1 }); }
+      else setEstadoAudioT9({ fase: 'error', hechos: 0, total: 0, mensaje: r.error });
     });
     return () => {
       vivo = false;
       if (urlAudioT9.current) { URL.revokeObjectURL(urlAudioT9.current); urlAudioT9.current = null; }
       setAudioPrivadoT9(null);
     };
-  }, [isProfesor]);
+  }, [isProfesor, intentoAudioT9]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
     if (t.id === 'tema-09') {
       // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
-      if (!audioPrivadoT9) return t;
+      const audioPrivado = estadoAudioT9 && estadoAudioT9.fase !== 'listo'
+        ? { fase: estadoAudioT9.fase, hechos: estadoAudioT9.hechos, total: estadoAudioT9.total, mensaje: estadoAudioT9.mensaje }
+        : undefined;
+      if (!audioPrivadoT9) return audioPrivado ? { ...t, audioPrivado } : t;
       return {
         ...t,
         audioPodcastUrl: audioPrivadoT9,
@@ -494,15 +500,15 @@ export const App: React.FC = () => {
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
       audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
     };
-  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9]);
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9]);
   const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {
     if (t.id === 'tema-09') {
-      if (!audioPrivadoT9) return t;
       const orig9 = topics.find(x => x.id === 'tema-09');
       return {
         ...t,
+        audioPrivado: undefined,
         audioPodcastUrl: t.audioPodcastUrl?.startsWith('blob:') ? orig9?.audioPodcastUrl : t.audioPodcastUrl,
         audioPodcastName: t.audioPodcastName === 'Tema 9: Podcast (vista privada)' ? orig9?.audioPodcastName : t.audioPodcastName
       };
@@ -843,7 +849,7 @@ export const App: React.FC = () => {
           onOpenQuiz={t => { if (!testHabilitado(t, isProfesor)) return; setSelectedTopicDetail(null); abrirTest(t); }}
           onOpenFlashcards={t => { if (!flashcardsHabilitadas(t, isProfesor)) return; setSelectedTopicDetail(null); setSelectedFlashcardsTopic(t); }}
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
-          onReintentarAudioPrivado={() => setIntentoAudioT7(n => n + 1)}
+          onReintentarAudioPrivado={() => (selectedTopicDetail?.id === 'tema-09' ? setIntentoAudioT9(n => n + 1) : setIntentoAudioT7(n => n + 1))}
           onOpenAdmet={handleOpenAdmet}
         />
       )}
