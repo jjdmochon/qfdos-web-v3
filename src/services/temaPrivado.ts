@@ -104,34 +104,57 @@ async function pedirAudioT9(cuerpo: Record<string, unknown>, correo: string, sig
 export async function cargarAudioTema9(alProgreso: (hechos: number, total: number) => void, signal: AbortSignal): Promise<ResultadoAudio> {
   const correo = getSesion()?.email;
   if (!correo || signal.aborted) return { error: 'Inicia sesión para escuchar el audio.' };
-  const pedir = async (cuerpo: Record<string, unknown>): Promise<ResultadoPeticionT9> => {
-    const intento = await pedirAudioT9(cuerpo, correo, signal);
-    if (!('transitorio' in intento) || !intento.transitorio || signal.aborted) return intento;
+  const pedir = async (cuerpo: Record<string, unknown>, abortar = signal): Promise<ResultadoPeticionT9> => {
+    const intento = await pedirAudioT9(cuerpo, correo, abortar);
+    if (!('transitorio' in intento) || !intento.transitorio || abortar.aborted) return intento;
     // Un único reintento por operación, sin reiniciar la descarga completa.
     await new Promise<void>(resolve => {
-      const fin = () => { clearTimeout(timer); signal.removeEventListener('abort', fin); resolve(); };
+      const fin = () => { clearTimeout(timer); abortar.removeEventListener('abort', fin); resolve(); };
       const timer = setTimeout(fin, 1800);
-      if (signal.aborted) fin(); else signal.addEventListener('abort', fin, { once: true });
+      if (abortar.aborted) fin(); else abortar.addEventListener('abort', fin, { once: true });
     });
-    return signal.aborted ? intento : pedirAudioT9(cuerpo, correo, signal);
+    return abortar.aborted ? intento : pedirAudioT9(cuerpo, correo, abortar);
   };
   const info = await pedir({ op: 'audioInfo' });
   if ('mensaje' in info) return { error: info.mensaje };
   const tamano = Number(info.datos.tamano), trozos = Number(info.datos.trozos), bloque = 1048576;
   if (info.datos.modo !== 'rango' || !Number.isSafeInteger(tamano) || tamano < 1 || tamano > 64 * bloque || trozos !== Math.ceil(tamano / bloque)) return { error: 'El servidor devolvió datos de audio no válidos.' };
-  const partes: Uint8Array[] = [];
-  alProgreso(0, trozos);
-  for (let n = 0; n < trozos; n++) {
-    const parte = await pedir({ op: 'audioTrozo', n });
-    if ('mensaje' in parte) return { error: `${parte.mensaje} (${n + 1} de ${trozos}).` };
-    const c = parte.datos;
-    const esperado = Math.min(bloque, tamano - n * bloque);
-    if (c.n !== n || c.tamano !== tamano || typeof c.base64 !== 'string' || !BASE64.test(c.base64) || c.base64.length !== 4 * Math.ceil(esperado / 3)) return { error: 'El servidor devolvió un trozo de audio no válido.' };
-    const bin = atob(c.base64);
-    if (bin.length !== esperado) return { error: 'El servidor devolvió un trozo de audio incompleto.' };
-    partes.push(Uint8Array.from(bin, x => x.charCodeAt(0)));
-    alProgreso(n + 1, trozos);
+  // Dos trozos como máximo en paralelo. Conservamos el orden de los bytes y
+  // cancelamos ambos si falla cualquiera, también al cerrar o cambiar de sesión.
+  const paralelo = new AbortController();
+  const cancelar = () => paralelo.abort();
+  signal.addEventListener('abort', cancelar, { once: true });
+  if (signal.aborted) cancelar();
+  const partes: Uint8Array[] = new Array(trozos);
+  let siguiente = 0, hechos = 0, error: string | undefined;
+  const falla = (mensaje: string) => { if (!error) error = mensaje; cancelar(); };
+  const descargar = async () => {
+    while (!paralelo.signal.aborted && siguiente < trozos) {
+      const n = siguiente++;
+      const parte = await pedir({ op: 'audioTrozo', n }, paralelo.signal);
+      if (paralelo.signal.aborted) return;
+      if ('mensaje' in parte) { falla(`${parte.mensaje} (${n + 1} de ${trozos}).`); return; }
+      const c = parte.datos;
+      const esperado = Math.min(bloque, tamano - n * bloque);
+      if (c.n !== n || c.tamano !== tamano || typeof c.base64 !== 'string' || !BASE64.test(c.base64) || c.base64.length !== 4 * Math.ceil(esperado / 3)) {
+        falla('El servidor devolvió un trozo de audio no válido.'); return;
+      }
+      const bin = atob(c.base64);
+      if (bin.length !== esperado) { falla('El servidor devolvió un trozo de audio incompleto.'); return; }
+      partes[n] = Uint8Array.from(bin, x => x.charCodeAt(0));
+      alProgreso(++hechos, trozos);
+    }
+  };
+  try {
+    alProgreso(0, trozos);
+    await Promise.all(Array.from({ length: Math.min(2, trozos) }, descargar));
+  } catch {
+    falla('No se ha podido descargar el audio completo.');
+  } finally {
+    signal.removeEventListener('abort', cancelar);
   }
+  if (error) return { error };
+  if (hechos !== trozos) return { error: 'La descarga se canceló.' };
   if (signal.aborted || getSesion()?.email !== correo) return { error: 'La descarga se canceló.' };
   return { url: URL.createObjectURL(new Blob(partes as BlobPart[], { type: 'audio/mpeg' })) };
 }

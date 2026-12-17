@@ -557,8 +557,9 @@ export const App: React.FC = () => {
       ...t,
       testQuestions: preguntasComoTest(privadoT7),
       testDisponible: true,
-      flashcards: privadoT7.flashcards,
-      flashcardsDisponibles: true,
+      // Los modelos privados pueden no traer fichas; no ocultar la baraja publicada.
+      flashcards: privadoT7.flashcards.length ? privadoT7.flashcards : t.flashcards,
+      flashcardsDisponibles: privadoT7.flashcards.length ? true : t.flashcardsDisponibles,
       vistaPrivada: true,
       audioPrivado: estadoAudioT7 && estadoAudioT7.fase !== 'listo' ? { fase: estadoAudioT7.fase, hechos: estadoAudioT7.hechos, total: estadoAudioT7.total, mensaje: estadoAudioT7.mensaje } : undefined,
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,

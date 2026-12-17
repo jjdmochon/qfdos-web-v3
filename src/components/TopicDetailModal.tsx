@@ -87,6 +87,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
   const [driveSaveSuccess, setDriveSaveSuccess] = useState(false);
+  const [pendienteAudioTema9, setPendienteAudioTema9] = useState(false);
 
   useEffect(() => {
     if (initialTab) {
@@ -291,6 +292,18 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (!pendienteAudioTema9) return;
+    if (!onCargarAudioTema9 || topic.id !== 'tema-09') {
+      setPendienteAudioTema9(false);
+      return;
+    }
+    if (topic.audioPodcastUrl) {
+      setPendienteAudioTema9(false);
+      handlePlayPodcast('audio');
+    }
+  }, [pendienteAudioTema9, topic.id, topic.audioPodcastUrl, onCargarAudioTema9]);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -571,7 +584,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                   const hasNotebook = !!(topic.geminiNotebookUrl && topic.geminiNotebookUrl.startsWith('http'));
                   const hasAudio = !!(topic.audioPodcastUrl && topic.audioPodcastUrl.trim().length > 0);
                   const hasSpotify = !!(topic.spotifyPodcastUrl && topic.spotifyPodcastUrl.startsWith('http'));
-                  const hasPodcast = hasAudio || hasSpotify;
+                  const hasAudioWeb = hasAudio || (topic.id === 'tema-09' && !!onCargarAudioTema9);
+                  const hasPodcast = hasAudioWeb || hasSpotify;
 
                   if (soloEnlacesYCartas && !hasNotes && !hasSlides && !hasNotebook && !hasPodcast) {
                     return (
@@ -766,7 +780,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 </strong>
                               </div>
                               <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                                {hasAudio && (
+                                {hasAudioWeb && (
                                   <span className="qfdos-badge" style={{ background: '#2563eb', color: '#fff', fontSize: '0.66rem', fontWeight: 700, padding: '2px 8px' }}>
                                     🎙️ MP3 Web
                                   </span>
@@ -779,19 +793,21 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               </div>
                             </div>
                             <p style={{ fontSize: '0.78rem', color: hasPodcast ? 'var(--text-main)' : 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.45 }}>
-                              {hasAudio && hasSpotify ? 'Podcast de audio para escuchar en la web y vídeo podcast del episodio en Spotify.' : hasAudio ? 'Podcast de audio oficial con análisis de farmacóforos y mecanismos.' : 'Episodio de audio/vídeo oficial con explicaciones del profesor.'}
+                              {hasAudioWeb && hasSpotify ? 'Podcast de audio para escuchar en la web y vídeo podcast del episodio en Spotify.' : hasAudioWeb ? 'Podcast de audio oficial con análisis de farmacóforos y mecanismos.' : 'Episodio de audio/vídeo oficial con explicaciones del profesor.'}
                             </p>
                           </div>
-                          {onCargarAudioTema9 && !topic.audioPrivado && !topic.audioPodcastUrl && (
-                            <button type="button" className="btn btn-sm btn-outline" onClick={onCargarAudioTema9} style={{ width: '100%', justifyContent: 'center', fontWeight: 700, marginBottom: '6px' }}>
-                              <Headphones size={13} /> Cargar podcast completo
-                            </button>
-                          )}
                           {hasPodcast ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              {hasAudio ? (
-                                <button 
-                                  onClick={() => handlePlayPodcast('audio')}
+                              {hasAudio || (hasAudioWeb && !topic.audioPrivado) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (hasAudio) handlePlayPodcast('audio');
+                                    else if (onCargarAudioTema9 && !pendienteAudioTema9) {
+                                      setPendienteAudioTema9(true);
+                                      onCargarAudioTema9();
+                                    }
+                                  }}
                                   className="btn btn-sm" 
                                   style={{
                                     width: '100%',
