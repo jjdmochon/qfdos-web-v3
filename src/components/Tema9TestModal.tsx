@@ -1,27 +1,98 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle} from 'lucide-react';
-import {cuadernilloTema9,entregarTema9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
+import {useEffect,useRef,useState} from 'react';
+import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle,GraduationCap,BarChart3,UserCheck,Play} from 'lucide-react';
+import {cuadernilloTema9,imagenesModeloT9,entregarTema9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
+import {leerCalificaciones} from '../services/googleSheetsService';
+import type {QuizRegistrationRecord} from '../data/qfdosData';
 
 const format=(x:number,n:number)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
-export function Tema9TestModal({revision,evaluado,nombre,onClose}:{revision:string;evaluado:boolean;nombre:string;onClose:()=>void}) {
+const INFO:Record<ModeloT9,{texto:string;color:string;fondo:string}>={
+  '1':{texto:'Ciclooxigenasa, ácido araquidónico, AINEs y estereoquímica del ibuprofeno.',color:'var(--navy-ink)',fondo:'rgba(30,58,138,.06)'},
+  '2':{texto:'Actividad peroxidasa, derivados arilpropiónicos, celecoxib y oxicams.',color:'var(--teal-ink)',fondo:'rgba(13,148,136,.06)'},
+  '3':{texto:'Reacción de la COX, síntesis de los profenos y estructura del piroxicam.',color:'var(--accent-purple)',fondo:'rgba(109,40,217,.05)'},
+  D:{texto:'Selectividad COX, inversión del ibuprofeno, profármacos y síntesis del piroxicam.',color:'var(--accent-amber)',fondo:'rgba(180,83,9,.06)'}
+};
+const panel={border:'1px solid var(--border-color)',borderRadius:'var(--radius-lg)',padding:'1rem',marginBottom:'1rem'};
+export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revision:string;evaluado:boolean;nombre:string;correo:string;onClose:()=>void}) {
   const [book,setBook]=useState<CuadernilloT9|null>(null), [pos,setPos]=useState(0),[ans,setAns]=useState<Record<string,number>>({}),[state,setState]=useState<'idle'|'load'|'submit'|'retry'>('idle'),[err,setErr]=useState(''),[nota,setNota]=useState<NotaT9|null>(null);
-  const [confirm,setConfirm]=useState(false); const loadRef=useRef<AbortController | null>(null); const attempt=useRef('');
-  useEffect(()=>()=>loadRef.current?.abort(),[]);
-  const open=async(m:ModeloT9)=>{const c=new AbortController();loadRef.current?.abort();loadRef.current=c;setErr('');setState('load');const b=await cuadernilloTema9(m,revision,c.signal);if(c.signal.aborted) return;setState('idle');if(!b){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a elegirlo.');return;}setBook(b);setPos(0);setAns({});setNota(null);attempt.current='';};
-  const submit=async()=>{if(!book||state==='submit')return;const c=new AbortController();loadRef.current?.abort();loadRef.current=c;attempt.current ||= crypto.randomUUID();setConfirm(false);setState('submit');setErr('');const v=await entregarTema9(book,ans,attempt.current,nombre,c.signal);if(c.signal.aborted)return;if(!v){setState('retry');setErr(evaluado?'No se ha podido confirmar el registro. Vuelve a enviar el mismo intento para no duplicarlo.':'No se ha podido corregir la práctica. Vuelve a intentarlo.');return;}setNota(v);setState('idle');};
-  const q=book?.preguntas[pos];const missing=15-Object.keys(ans).length;
-  const figures=(xs:FiguraT9[])=>xs.map(f=>{const b=book?.imagenes[f.asset];return b&&<img key={f.asset} src={`data:${b.mime};base64,${b.base64}`} alt={f.alt} style={{height:'auto',maxHeight:'200px',maxWidth:'100%',objectFit:'contain',display:'block',margin:'6px auto'}}/>;});
-  return <div className="modal-overlay"><div className="modal-container" role="dialog" aria-modal="true" aria-label="Test de Autoevaluación Tema 9" style={{maxWidth:800,width:'100%'}}>
-    <div className="modal-header"><div><h2 style={{fontSize:'1.2rem',margin:0}}>Test de Autoevaluación · Tema 9</h2><span className="qfdos-badge badge-navy">{book?`Modelo ${book.modelo}`:'Elige un modelo'}</span></div><button className="btn btn-sm btn-outline" type="button" onClick={onClose} aria-label="Cerrar test"><X size={18}/></button></div>
-    <div className="modal-body" style={{overflowY:'auto'}}>
-      {err&&<p role="alert" style={{color:'var(--bad-ink)'}}>{err}</p>}
-      {nota?<section className="qfdos-card card-teal" style={{padding:18}} role="status"><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}: {format(nota.score,1)}/10</h3>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p><button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button></section>:
-        !q?<section><p>15 preguntas por modelo. Acierto +1, error −0,25, en blanco 0. {evaluado?'La corrección y el registro se hacen en el servidor.':'Práctica sin registro en la nota del curso.'}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{MODELOS_T9.map(m=><button key={m} className="btn btn-primary" disabled={state==='load'} onClick={()=>void open(m)}>Modelo {m}</button>)}</div>{state==='load'&&<p role="status"><LoaderCircle size={16}/> Cargando el modelo…</p>}</section>:
-        <section><nav aria-label="Preguntas del modelo" style={{display:'flex',gap:5,flexWrap:'wrap'}}>{book!.preguntas.map((x,i)=><button key={x.id} type="button" className={`btn btn-sm ${i===pos?'btn-primary':ans[x.id]===undefined?'btn-outline':'btn-teal'}`} aria-current={i===pos?'step':undefined} onClick={()=>setPos(i)}>{x.numero}</button>)}</nav><p style={{fontWeight:700}}>{q.numero}/15 · {q.enunciado}</p>{figures(q.figuras)}<fieldset style={{border:0,padding:0,margin:0}} disabled={state==='submit'||state==='retry'}><legend className="sr-only">Elige una respuesta o déjala en blanco</legend>{q.opciones.map((o,i)=><label key={i} className="qfdos-card" style={{display:'block',padding:'0.7rem',marginBottom:6,cursor:'pointer'}}><input type="radio" name={q.id} checked={ans[q.id]===i} onChange={()=>setAns(v=>({...v,[q.id]:i}))}/> <strong>{'abcd'[i]})</strong> {o.texto}{figures(o.figuras)}</label>)}<button className="btn btn-sm btn-outline" type="button" onClick={()=>setAns(x=>{const k={...x};delete k[q.id];return k;})}>Dejar en blanco</button></fieldset>
+  const [confirm,setConfirm]=useState(false), [modelo,setModelo]=useState<ModeloT9>('1'),[tab,setTab]=useState<'quiz'|'notas'>('quiz'),[nombreOficial,setNombreOficial]=useState(nombre);
+  const [registros,setRegistros]=useState<QuizRegistrationRecord[]|null>(null),[estadoRegistro,setEstadoRegistro]=useState<'idle'|'load'|'error'>('idle'),[intentoRegistro,setIntentoRegistro]=useState(0);
+  const [pendientes,setPendientes]=useState<string[]>([]),[estadoFig,setEstadoFig]=useState<'idle'|'load'|'error'>('idle');
+  const loadRef=useRef<AbortController|null>(null),figRef=useRef<AbortController|null>(null),attempt=useRef('');
+  useEffect(()=>()=>{loadRef.current?.abort();figRef.current?.abort();},[]);
+  useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape'&&state!=='submit')onClose();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[onClose,state]);
+  useEffect(()=>{
+    if(!evaluado || tab!=='notas')return;
+    const c=new AbortController();setEstadoRegistro('load');setRegistros(null);
+    void leerCalificaciones(correo,12000,c.signal).then(r=>{if(!c.signal.aborted){if(r.motivo||!r.registros)setEstadoRegistro('error');else{setRegistros(r.registros.filter(x=>x.topicId==='tema-09'));setEstadoRegistro('idle');}}}).catch(()=>{if(!c.signal.aborted)setEstadoRegistro('error');});
+    return()=>c.abort();
+  },[evaluado,correo,tab,intentoRegistro]);
+  const cargarFiguras=async(m:ModeloT9,nombres:string[])=>{
+    figRef.current?.abort(); const c=new AbortController();figRef.current=c;
+    setEstadoFig('load');const data=await imagenesModeloT9(m,revision,nombres,c.signal);if(c.signal.aborted)return;
+    if(!data){setEstadoFig('error');return;}
+    setBook(b=>b?.modelo===m?{...b,imagenes:data}:b);setPendientes([]);setEstadoFig('idle');
+  };
+  const open=async()=>{
+    if(evaluado&&!nombreOficial.trim()){setErr('Escribe tu nombre para identificar el intento oficial.');return;}
+    const c=new AbortController();loadRef.current?.abort();figRef.current?.abort();loadRef.current=c;
+    setErr('');setState('load');setEstadoFig('idle');setPendientes([]);setConfirm(false);
+    const r=await cuadernilloTema9(modelo,revision,c.signal);if(c.signal.aborted)return;
+    setState('idle');if(!r){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a intentarlo.');return;}
+    setBook(r.cuadernillo);setPos(0);setAns({});setNota(null);attempt.current='';setPendientes(r.esperadas);
+    if(r.esperadas.length)void cargarFiguras(modelo,r.esperadas);
+  };
+  const submit=async()=>{
+    if(!book||state==='submit'||pendientes.length)return;
+    const c=new AbortController();loadRef.current?.abort();loadRef.current=c;attempt.current ||= crypto.randomUUID();setConfirm(false);setState('submit');setErr('');
+    const v=await entregarTema9(book,ans,attempt.current,evaluado?nombreOficial.trim():'',c.signal);if(c.signal.aborted)return;
+    if(!v){setState('retry');setErr(evaluado?'No se ha podido confirmar el registro. Reenvía el mismo intento para no duplicarlo.':'No se ha podido corregir la práctica. Vuelve a intentarlo.');return;}
+    if(v.registrada)setRegistros(null);setNota(v);setState('idle');
+  };
+  const q=book?.preguntas[pos], missing=15-Object.keys(ans).length;
+  const faltaFigura=!!q&&[...q.figuras,...q.opciones.flatMap(o=>o.figuras)].some(f=>!book?.imagenes[f.asset]);
+  const figuras=(xs:FiguraT9[])=>xs.map(f=>{const b=book?.imagenes[f.asset];return b ? <img key={f.asset} src={`data:${b.mime};base64,${b.base64}`} alt={f.alt} style={{height:'auto',maxHeight:200,maxWidth:'100%',objectFit:'contain',display:'block',margin:'6px auto'}}/> : <small key={f.asset} role="status" style={{display:'block',padding:'3px 0'}}>Estructura pendiente de carga.</small>;});
+  const modeloActual=book?.modelo||modelo;
+  const rel=tab==='quiz';
+  const tabStyle=(on:boolean)=>({padding:'7px 8px',minWidth:0,justifyContent:'center',textAlign:'center' as const,background:on?'var(--surface)':'transparent',color:on?'var(--navy-ink)':'var(--text-muted)',fontWeight:on?800:600,fontSize:'.82rem',border:'1px solid transparent',borderTop:`3px solid ${on?'var(--navy)':'transparent'}`,borderRadius:'8px 8px 0 0',display:'inline-flex',gap:5,alignItems:'center',cursor:'pointer',flex:evaluado?'1 1 120px':'0 1 auto'});
+  const cerrar=()=>{if(state!=='submit')onClose();};
+  return <div className="modal-overlay"><div className="modal-container" role="dialog" aria-modal="true" aria-label="Test de Autoevaluación Tema 9" style={{maxWidth:820,width:'100%'}}>
+    <div className="modal-header" style={{borderBottom:'1px solid var(--border-color)',paddingBottom:12,flexShrink:0}}>
+      <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}>
+        <span style={{display:'grid',placeItems:'center',width:32,height:32,borderRadius:8,background:'var(--primary-bg)',color:'var(--navy-ink)',flexShrink:0}}><GraduationCap size={20}/></span>
+        <div><h2 style={{fontSize:'1.05rem',fontWeight:800,color:'var(--text-title)',margin:0}}>Autoevaluación: Tema 09 · AINEs &amp; Coxibs</h2><span className="qfdos-badge badge-navy">Modelo {modeloActual}</span><p style={{fontSize:'.73rem',margin:'2px 0 0',color:'var(--text-muted)'}}>15 preguntas · {evaluado?'Evaluación Continua QFDOS (Portal Alumnado)':'Práctica QFDOS, sin registro en la nota del curso'}</p></div>
+      </div><button className="btn btn-sm btn-outline" type="button" onClick={cerrar} aria-label="Cerrar test"><X size={18}/></button>
+    </div>
+    <div role="tablist" aria-label="Autoevaluación del Tema 9" style={{display:'flex',flexShrink:0,flexWrap:'wrap',gap:5,padding:'6px 12px 0',borderBottom:'1.5px solid var(--border-color)',background:'var(--surface-raised)'}}>
+      <button type="button" role="tab" aria-selected={rel} style={tabStyle(rel)} onClick={()=>setTab('quiz')}><HelpCircle size={15}/>{evaluado?'Cuestionario Oficial (15P)':'Cuestionario de práctica (15P)'}</button>
+      {evaluado&&<button type="button" role="tab" aria-selected={!rel} style={tabStyle(!rel)} onClick={()=>setTab('notas')}><BarChart3 size={15}/> Mis Calificaciones {registros?.length ? `(${registros.length})`:''}</button>}
+    </div>
+    <div className="modal-body" role="tabpanel" style={{maxHeight:'73vh',overflowY:'auto',padding:'1.15rem'}}>
+      {rel&&err&&<p role="alert" style={{color:'var(--bad-ink)'}}>{err}</p>}
+      {!rel ? <section>
+        <h3>Mis calificaciones · Tema 09</h3>
+        {estadoRegistro==='load'?<p role="status">Consultando la hoja oficial…</p>:estadoRegistro==='error'?<p role="status">No se ha podido consultar el historial oficial. <button className="btn btn-sm btn-outline" onClick={()=>setIntentoRegistro(n=>n+1)}>Reintentar</button></p>:registros?.length?<ul style={{display:'grid',gap:8,paddingLeft:16}}>{registros.map(x=><li key={x.id}><strong>{x.modelName}</strong> · {format(x.score,1)}/10{x.timestamp&&Number.isFinite(Date.parse(x.timestamp))?` · ${new Date(x.timestamp).toLocaleDateString('es-ES')}`:''}</li>)}</ul>:<p>No hay intentos registrados en este tema.</p>}
+      </section>:nota?<section className="qfdos-card card-teal" style={{padding:18}} role="status"><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}: {format(nota.score,1)}/10</h3>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p><button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>{nota.registrada&&evaluado&&<button className="btn btn-sm btn-outline" onClick={()=>setTab('notas')} style={{marginLeft:6}}>Ver Mis Calificaciones</button>}</section>:
+        !q?<section>
+          <div style={{...panel,background:'linear-gradient(135deg, rgba(30,58,138,.06), rgba(13,148,136,.06))'}}><h3 style={{fontSize:'.98rem',display:'flex',gap:8,alignItems:'center',color:'var(--navy-ink)',margin:'0 0 7px'}}><UserCheck size={19}/>{evaluado?'Identificación Oficial del Alumno · Evaluación Continua':'Modo práctica · Estudio del Tema 9'}</h3><p style={{margin:0,fontSize:'.82rem',color:'var(--text-muted)'}}>{evaluado?'El servidor corrige el test y guarda la nota y las respuestas en la hoja oficial del curso.':'Puedes usar los cuatro modelos y ver tu puntuación al terminar. No se guarda en la hoja del curso ni crea historial oficial.'}</p></div>
+          {evaluado&&<div style={{...panel,display:'grid',gap:10,gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))'}}>
+            <label style={{fontSize:'.8rem',fontWeight:700}}>Nombre completo del evaluado <input className="form-input" autoComplete="name" value={nombreOficial} maxLength={120} onChange={e=>setNombreOficial(e.target.value)} /></label>
+            <label style={{fontSize:'.8rem',fontWeight:700}}>Correo de la sesión <input className="form-input" type="email" value={correo} readOnly/></label>
+            <div style={{fontSize:'.8rem',fontWeight:700,gridColumn:'1/-1'}}>Docente supervisor <p style={{background:'var(--surface-alt)',borderRadius:7,padding:8,margin:'4px 0 0'}}>Dr. Juan José Díaz-Mochón (Grupo E)</p></div>
+          </div>}
+          <h3 style={{fontSize:'.84rem',color:'var(--navy-ink)',margin:'0 0 8px'}}>Modelo de {evaluado?'evaluación':'práctica'}:</h3>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:8}} aria-label="Modelos de 15 preguntas">
+            {MODELOS_T9.map(m=><button key={m} type="button" aria-pressed={m===modelo} onClick={()=>setModelo(m)} disabled={state==='load'} style={{...panel,display:'flex',flexDirection:'column',gap:6,alignItems:'stretch',margin:0,textAlign:'left',background:m===modelo?INFO[m].fondo:'var(--surface)',border:m===modelo?'2px solid var(--navy)':'1px solid var(--border-color)',cursor:'pointer'}}><span style={{fontSize:'.64rem',letterSpacing:'.035em',fontWeight:800,color:INFO[m].color}}>{m==='D'?'MODELO ADICIONAL':'REVISADO CON LOS APUNTES'}</span><strong style={{fontSize:'.88rem',color:INFO[m].color}}>Modelo {m} (15 Preguntas)</strong><span style={{fontSize:'.78rem',color:'var(--text-muted)',lineHeight:1.4,flex:1}}>{INFO[m].texto}</span><span style={{fontSize:'.72rem',fontWeight:700,borderTop:'1px solid var(--border-color)',paddingTop:6,textAlign:'right',color:'var(--navy-ink)'}}>{m===modelo?'● Seleccionado':`Elegir Modelo ${m}`}</span></button>)}
+          </div>
+          <p style={{fontSize:'.78rem',color:'var(--text-muted)',marginBottom:6}}>Acierto +1 · error −0,25 · en blanco 0.</p>
+          {state==='load'&&<p role="status"><LoaderCircle size={16}/> Preparando las preguntas…</p>}
+        </section>:
+        <section><nav aria-label="Preguntas del modelo" style={{display:'flex',gap:5,flexWrap:'wrap'}}>{book!.preguntas.map((x,i)=><button key={x.id} type="button" className={`btn btn-sm ${i===pos?'btn-primary':ans[x.id]===undefined?'btn-outline':'btn-teal'}`} aria-current={i===pos?'step':undefined} onClick={()=>setPos(i)}>{x.numero}</button>)}</nav><p style={{fontWeight:700}}>{q.numero}/15 · {q.enunciado}</p>{figuras(q.figuras)}
+        {estadoFig!=='idle'&&<p role="status" style={{fontSize:'.8rem'}}>{estadoFig==='load'?'Las estructuras se están cargando en segundo plano. Puedes responder las preguntas de texto.':<>No se pudieron cargar las estructuras. <button className="btn btn-sm btn-outline" onClick={()=>void cargarFiguras(book!.modelo,pendientes)}>Reintentar imágenes</button></>}</p>}
+        <fieldset style={{border:0,padding:0,margin:0}} disabled={state==='submit'||state==='retry'||faltaFigura}><legend className="sr-only">Elige una respuesta o déjala en blanco</legend>{q.opciones.map((o,i)=><label key={i} className="qfdos-card" style={{display:'block',padding:'0.7rem',marginBottom:6,cursor:'pointer'}}><input type="radio" name={q.id} checked={ans[q.id]===i} onChange={()=>setAns(v=>({...v,[q.id]:i}))}/> <strong>{'abcd'[i]})</strong> {o.texto}{figuras(o.figuras)}</label>)}<button className="btn btn-sm btn-outline" type="button" onClick={()=>setAns(x=>{const k={...x};delete k[q.id];return k;})}>Dejar en blanco</button></fieldset>
         {confirm&&<div className="qfdos-card card-amber" style={{padding:12,marginTop:10}}><p>Quedan {missing} en blanco. {evaluado?'¿Registrar el intento?':'¿Corregir la práctica?'}</p><button className="btn btn-primary" type="button" onClick={()=>void submit()}>{evaluado?'Registrar intento':'Corregir práctica'}</button> <button className="btn btn-outline" type="button" onClick={()=>setConfirm(false)}>Seguir revisando</button></div>}</section>}
     </div>
     <div className="modal-footer" style={{display:'flex',gap:8,justifyContent:'space-between',flexWrap:'wrap'}}>
-      {q&&!nota?<><div style={{display:'flex',gap:5}}><button className="btn btn-sm btn-outline" disabled={pos===0} onClick={()=>setPos(x=>x-1)} aria-label="Pregunta anterior"><ArrowLeft size={16}/></button><button className="btn btn-sm btn-outline" disabled={pos===14} onClick={()=>setPos(x=>x+1)} aria-label="Pregunta siguiente"><ArrowRight size={16}/></button></div><button className="btn btn-sm btn-primary" disabled={state==='submit'} type="button" onClick={()=>state==='retry'?void submit():setConfirm(true)}><Send size={14}/> {state==='submit'?'Registrando…':state==='retry'?'Reenviar intento':'Entregar y corregir'}</button></>:<button type="button" className="btn btn-sm btn-outline" onClick={onClose}><HelpCircle size={14}/> Cerrar test</button>}
+      {rel&&q&&!nota?<><div style={{display:'flex',gap:5}}><button className="btn btn-sm btn-outline" disabled={pos===0} onClick={()=>setPos(x=>x-1)} aria-label="Pregunta anterior"><ArrowLeft size={16}/></button><button className="btn btn-sm btn-outline" disabled={pos===14} onClick={()=>setPos(x=>x+1)} aria-label="Pregunta siguiente"><ArrowRight size={16}/></button></div><button className="btn btn-sm btn-primary" disabled={state==='submit'||pendientes.length>0} type="button" onClick={()=>state==='retry'?void submit():setConfirm(true)}><Send size={14}/> {state==='submit'?'Corrigiendo…':state==='retry'?'Reenviar intento':'Entregar y corregir'}</button></>:<><button type="button" className="btn btn-sm btn-outline" onClick={cerrar}><HelpCircle size={14}/> Cerrar test</button>{rel&&!nota&&<button type="button" className="btn btn-sm btn-primary" disabled={state==='load'} onClick={()=>void open()}><Play size={15}/> Comenzar Modelo {modeloActual}</button>}</>}
     </div>
   </div></div>;
 }

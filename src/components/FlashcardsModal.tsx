@@ -37,13 +37,15 @@ interface FlashcardsModalProps {
   /** Vista docente privada: sin guardado local, sin sincronización con la cuenta y sin envío de opiniones */
   privado?: boolean;
   repasoEstudio?: boolean;
+  estadoEstructuras?: 'cargando' | 'error';
+  onReintentarEstructuras?: () => void;
 }
 
 export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   topic,
   onClose,
   privado = false,
-  repasoEstudio = false
+  repasoEstudio = false, estadoEstructuras, onReintentarEstructuras
 }) => {
   const { user } = useAuth();
 
@@ -277,6 +279,10 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
             <button onClick={onClose} className="btn btn-sm btn-outline"><X size={18} /></button>
           </div>
         </div>
+
+        {estadoEstructuras && <div role="status" style={{padding:'6px 1.25rem',fontSize:'0.78rem',background:'var(--surface-alt)'}}>
+          {estadoEstructuras==='cargando' ? 'Cargando las estructuras químicas; ya puedes empezar el repaso.' : <>No se han cargado las estructuras químicas. <button className="btn btn-sm btn-outline" onClick={onReintentarEstructuras}>Reintentar imágenes</button></>}
+        </div>}
 
         {/* Student identification & continuous evaluation info */}
         <div style={{

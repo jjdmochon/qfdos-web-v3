@@ -24,21 +24,36 @@ async function llamada(url:string,datos:object,signal?:AbortSignal):Promise<Reco
 export async function estadoTema9Test(signal?:AbortSignal):Promise<{rev:string;evaluado:boolean} | null> {
   if (!CMS) return null;
   const [banco,nota]=await Promise.all([llamada(`${CMS}?accion=tema9Banco`,{op:'estado'},signal),llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEstado'},signal)]);
-  return typeof banco?.revision==='string' && banco.revision===nota?.revision ? {rev:banco.revision,evaluado:nota?.evaluado!==false} : null;
+  return typeof banco?.revision==='string' && banco.revision===nota?.revision ? {rev:banco.revision,evaluado:nota?.evaluado===true} : null;
 }
 const FIG=/^[A-Za-z0-9_]+\.png$/;
-function figuras(x:unknown,im:Record<string,{mime:'image/png';base64:string}>):x is FiguraT9[] {
-  return Array.isArray(x)&&x.every(y=>typeof y?.alt==='string'&&typeof y.asset==='string'&&FIG.test(y.asset)&&Object.prototype.hasOwnProperty.call(im,y.asset));
-}
-export async function cuadernilloTema9(modelo:ModeloT9,rev:string,signal?:AbortSignal):Promise<CuadernilloT9 | null> {
-  if (!CMS) return null;
-  const d=await llamada(`${CMS}?accion=tema9Banco`,{op:'modelo',modelo,revision:rev},signal);
+const imagenesValidas=(x:unknown, esperadas:string[]): x is CuadernilloT9['imagenes'] => !!x && typeof x==='object' && Object.keys(x).length===esperadas.length && esperadas.every(n=>{
+  const v=(x as CuadernilloT9['imagenes'])[n];return v?.mime==='image/png' && typeof v.base64==='string' && /^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(v.base64);
+});
+function validarCuadernillo(d:Record<string,unknown>|null, modelo:ModeloT9, rev:string) {
   if (!d || d.revision!==rev || d.modelo!==modelo) return null;
-  const im=d.imagenes as CuadernilloT9['imagenes'];
   const q=d.preguntas as PreguntaT9[];
-  if (!im || Object.entries(im).some(([k,v])=>!FIG.test(k)||v?.mime!=='image/png'||typeof v.base64!=='string'||!/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(v.base64))) return null;
-  if (!Array.isArray(q)||q.length!==15||q.some((x,i)=>x.numero!==1+i||x.id!==`t9-${modelo.toLowerCase()}-${String(i+1).padStart(2,'0')}`||typeof x.enunciado!=='string'||!figuras(x.figuras,im)||!Array.isArray(x.opciones)||x.opciones.length!==4||x.opciones.some(o=>typeof o.texto!=='string'||!figuras(o.figuras,im)))) return null;
-  return {rev,modelo,preguntas:q,imagenes:im};
+  const refs=new Set<string>();
+  const figuras=(x:unknown)=>Array.isArray(x)&&x.every(y=>typeof y?.alt==='string'&&typeof y.asset==='string'&&FIG.test(y.asset)&&(refs.add(y.asset),true));
+  if (!Array.isArray(q)||q.length!==15||q.some((x,i)=>!x||x.numero!==1+i||x.id!==`t9-${modelo.toLowerCase()}-${String(i+1).padStart(2,'0')}`||typeof x.enunciado!=='string'||!figuras(x.figuras)||!Array.isArray(x.opciones)||x.opciones.length!==4||x.opciones.some(o=>!o||typeof o.texto!=='string'||!figuras(o.figuras)))) return null;
+  const esperadas=[...refs];
+  if(esperadas.length>10) return null;
+  if(imagenesValidas(d.imagenes,esperadas)) return {cuadernillo:{rev,modelo,preguntas:q,imagenes:d.imagenes},esperadas:[]};
+  const f=d.figuras;
+  if (!Array.isArray(f)||f.length!==esperadas.length||new Set(f).size!==f.length||!esperadas.every(x=>f.includes(x))) return null;
+  return {cuadernillo:{rev,modelo,preguntas:q,imagenes:{}},esperadas};
+}
+export async function cuadernilloTema9(modelo:ModeloT9,rev:string,signal?:AbortSignal) {
+  if (!CMS) return null;
+  const u=`${CMS}?accion=tema9Banco`;
+  const d=await llamada(u,{op:'modeloTexto',modelo,revision:rev},signal);
+  // Compatible con el backend anterior durante un despliegue o reversión.
+  return validarCuadernillo(d??await llamada(u,{op:'modelo',modelo,revision:rev},signal),modelo,rev);
+}
+export async function imagenesModeloT9(modelo:ModeloT9,rev:string,esperadas:string[],signal?:AbortSignal) {
+  if (!CMS) return null;
+  const d=await llamada(`${CMS}?accion=tema9Banco`,{op:'imagenesModelo',modelo,revision:rev},signal);
+  return d?.revision===rev && d?.modelo===modelo && imagenesValidas(d.imagenes,esperadas) ? d.imagenes : null;
 }
 export async function entregarTema9(c:CuadernilloT9,selecciones:Record<string,number>,idIntento:string,name:string,signal?:AbortSignal):Promise<NotaT9 | null> {
   const d=await llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEntrega',revision:c.rev,modelo:c.modelo,idIntento,studentName:name,respuestas:c.preguntas.map(x=>({id:x.id,opcion:selecciones[x.id]??-1}))},signal);

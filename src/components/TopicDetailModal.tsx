@@ -60,6 +60,7 @@ interface TopicDetailModalProps {
   onEditTopicInCms?: (topicId: string) => void;
   /** Vista privada del Tema 7: vuelve a descargar el podcast si falló */
   onReintentarAudioPrivado?: () => void;
+  libroTema9Disponible?: boolean;
   onCargarAudioTema9?: () => void;
   onAbrirTestTema9?: () => void;
   testTema9Evaluado?: boolean;
@@ -77,6 +78,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onUpdateTopic,
   onEditTopicInCms,
   onReintentarAudioPrivado,
+  libroTema9Disponible,
   onCargarAudioTema9,
   onAbrirTestTema9,
   testTema9Evaluado,
@@ -917,6 +919,14 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               Próximamente disponible
                             </span>
                           )}
+                        </div>
+                      )}
+
+                      {topic.id === 'tema-09' && libroTema9Disponible && (
+                        <div className="qfdos-card card-teal resource-card is-active">
+                          <div><h4 style={{display:'flex',alignItems:'center',gap:8,fontSize:'0.85rem',fontWeight:800,marginBottom:8}}><BookOpen size={16}/> Libro interactivo 3D</h4>
+                          <p style={{fontSize:'0.78rem',color:'var(--text-main)',marginBottom:12,lineHeight:1.45}}>Capítulo de AINEs y coxibs con estructuras moleculares en 3D.</p></div>
+                          <a href={recurso('libros/aines-3d.html')} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-teal" style={{width:'100%',justifyContent:'center',fontWeight:700}}><ExternalLink size={13}/> Abrir libro 3D</a>
                         </div>
                       )}
 

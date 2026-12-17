@@ -7,6 +7,7 @@ import rawTema05 from '../../data/farmacosTema05.json';
 import rawTema06 from '../../data/farmacosTema06.json';
 import rawTema07 from '../../data/farmacosTema07.json';
 import rawTema08 from '../../data/farmacosTema08.json';
+import rawTema09 from '../../data/farmacosTema09.json';
 import { limpiarPendienteProfundo } from '../../utils/textoPendiente';
 import { MoleculeDrug } from '../../data/qfdosData';
 import './cartas.css';
@@ -58,7 +59,7 @@ export interface FarmacoCarta {
   regulatorio?: string;
 }
 
-export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 /** Barajas que solo ve el profesor (el alumnado no las ve aunque el tema esté publicado). Para abrirlas, quitar el tema de esta lista. */
 export const BARAJAS_SOLO_DOCENTE: TemaCartas[] = [];
@@ -103,6 +104,7 @@ export const BARAJAS: Record<TemaCartas, BarajaTema & { familia: string }> = {
   7: { ...(rawTema07 as unknown as BarajaTema), familia: 'Histaminérgicos' },
   // Tema 8: el JSON puede marcar con «[pendiente]» lo que no consta en las fuentes; se filtra aquí. Los índices sin valor dicen «sin datos».
   8: { ...(limpiarPendienteProfundo(rawTema08) as unknown as BarajaTema), etiquetaSinDato: 'sin datos', indicesVisibles: ['AFI'], familia: 'Inhibidores' },
+  9: { ...(rawTema09 as unknown as BarajaTema), familia: 'AINEs y prostanoides' },
 };
 
 export interface CartasDeckViewProps {
@@ -295,7 +297,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <Info size={16} color="var(--secondary, #0d9488)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>Aviso docente:</strong> {hayIndices ? 'Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.' : 'Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas proceden de los apuntes del tema y de las bases de datos citadas en cada carta.'}
+            <strong>Aviso docente:</strong> {tema === 9 ? 'Cartas de estudio. El AFI expresa afinidad comparativa, no una pauta clínica.' : hayIndices ? 'Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.' : 'Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas proceden de los apuntes del tema y de las bases de datos citadas en cada carta.'}
             {baraja.nota ? (
               <span style={{ display: 'block', marginTop: 6 }}>{baraja.nota}</span>
             ) : null}
@@ -469,7 +471,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     <div className="qf-cabecera">
                       <div>
                         {f.relevancia != null && <div className="qf-rel">{f.relevancia}</div>}
-                        <div className="qf-rol">{conGriegas(f.rol)}</div>
+                        {f.rol && <div className="qf-rol">{conGriegas(f.rol)}</div>}
                       </div>
                       <div className="qf-cabecera-der">
                         <span className="qf-badge">{f.badge}</span>

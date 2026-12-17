@@ -28,6 +28,7 @@ import {
 
 interface TemasSectionProps {
   topics: QfdosTopic[];
+  libroT9Disponible?: boolean;
   testT9Disponible?: boolean;
   flashcardsT9Disponibles?: boolean;
   onSelectTopic: (topic: QfdosTopic, tab?: 'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas') => void;
@@ -40,6 +41,7 @@ interface TemasSectionProps {
 
 export const TemasSection: React.FC<TemasSectionProps> = ({
   topics,
+  libroT9Disponible,
   testT9Disponible,
   flashcardsT9Disponibles,
   onSelectTopic,
@@ -180,8 +182,9 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           const esProximamente = topic.status === 'Próximamente';
           const bloqueado = esProximamente && !isProfesor;
           // En revisión el alumnado entra al tema, pero sin test ni flashcards
-          const test = testHabilitado(topic, isProfesor);
-          const flashcards = flashcardsHabilitadas(topic, isProfesor);
+          const libro3D = /^tema-0[1-8]$/.test(topic.id) || (topic.id==='tema-09' && libroT9Disponible);
+          const test = topic.id === 'tema-09' ? !!testT9Disponible : testHabilitado(topic, isProfesor);
+          const flashcards = topic.id === 'tema-09' ? !!flashcardsT9Disponibles : flashcardsHabilitadas(topic, isProfesor);
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
@@ -338,7 +341,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       )}
                     </>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && (
+                  {libro3D && (
                     <span
                       style={{
                         fontSize: '0.66rem',
@@ -353,7 +356,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       📘 Libro 3D · AR ✓
                     </span>
                   )}
-                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && test && (
+                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09') && test && (
                     <span 
                       style={{ 
                         fontSize: '0.66rem', 
@@ -365,7 +368,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800 
                       }}
                     >
-                      🧪 Test ({topic.id === 'tema-08' ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
+                      🧪 Test ({['tema-08', 'tema-09'].includes(topic.id) ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
                     </span>
                   )}
                 </div>
@@ -488,10 +491,11 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       <GitBranch size={13} /> Retrosíntesis
                     </button>
                   )}
-                  {(topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && !bloqueado && (
+                  {libro3D && !bloqueado && (
                     <a
                       href={recurso(
-                        topic.id === 'tema-01'
+                        topic.id === 'tema-09' ? 'libros/aines-3d.html'
+                        : topic.id === 'tema-01'
                           ? 'libros/acetilcolina-3d.html'
                           : topic.id === 'tema-02'
                             ? 'libros/noradrenalina-3d.html'
@@ -537,13 +541,6 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                     </a>
                   )}
                 </div>
-
-                {topic.id === 'tema-09' && !bloqueado && (testT9Disponible || flashcardsT9Disponibles) && (
-                  <div aria-label="Material de estudio del Tema 9" style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-                    {testT9Disponible && <button type="button" className="btn btn-sm btn-outline" onClick={() => onSelectTopic(topic, 'sar')}>Test · 4 modelos</button>}
-                    {flashcardsT9Disponibles && <button type="button" className="btn btn-sm btn-outline" onClick={() => onSelectTopic(topic, 'sar')}>Flashcards · 22 fichas</button>}
-                  </div>
-                )}
 
                 {topic.id !== 'tema-00' && topic.id !== 'tema-09' && !isGeneral && !bloqueado && !test && !flashcards &&
                   (topic.testDisponible === false || topic.flashcardsDisponibles === false || topic.status === 'En Revisión') && (
@@ -596,7 +593,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Realizar autoevaluación tipo test"
                       >
-                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
+                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
                       </button>
                     )}
 
@@ -618,7 +615,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Repasar flashcards de memoria activa"
                       >
-                        <Award size={13} /> Flashcards ({topic.flashcards?.length ?? 0})
+                        <Award size={13} /> Flashcards ({topic.id === 'tema-09' ? 22 : topic.flashcards?.length ?? 0})
                       </button>
                     )}
                   </div>

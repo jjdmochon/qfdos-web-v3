@@ -1,0 +1,562 @@
+{
+  "tema": 9,
+  "titulo": "Inhibidores enzimáticos farmacodinámicos II",
+  "asignatura": "Química Farmacéutica II",
+  "curso": "2026/2027",
+  "grupo": "E",
+  "indices": {
+    "AFI": "Afinidad experimental. Ki del complejo reversible inicial EI con COX-2 humana; 10 × pKi − 10, tope 99."
+  },
+  "indicesVisibles": [
+    "AFI"
+  ],
+  "etiquetaSinDato": "sin datos",
+  "nota": "AFI orientativo de 0 a 99: 10 × pKi − 10, redondeado con tope 99. No se convierte IC₅₀ en Kᵢ. Cuando falta un valor comparable, se indica «sin datos».",
+  "grupos": {
+    "salicilatos": "Salicilatos",
+    "anilidas": "Anilidas",
+    "arilacéticos": "Arilacéticos",
+    "profenos": "Profenos",
+    "fenacos": "Fenacos",
+    "heteroarilacéticos": "Heteroarilacéticos",
+    "fenamatos": "Fenamatos",
+    "oxicams": "Oxicams",
+    "coxibs": "Coxibs",
+    "endogenos": "Endógenos",
+    "prostanoides": "Prostanoides"
+  },
+  "estados": {
+    "uso": {
+      "etiqueta": "En uso",
+      "color": "#2dd4bf"
+    },
+    "retirado": {
+      "etiqueta": "Retirado",
+      "color": "#fb7185"
+    },
+    "fuera": {
+      "etiqueta": "Sin registro localizado en CIMA",
+      "color": "#60a5fa"
+    },
+    "restringido": {
+      "etiqueta": "Uso restringido",
+      "color": "#facc15"
+    },
+    "nunca": {
+      "etiqueta": "No comercializado",
+      "color": "#c4b5fd"
+    },
+    "endogeno": {
+      "etiqueta": "Mediador endógeno",
+      "color": "#86efac"
+    }
+  },
+  "farmacos": [
+    {
+      "id": "ácido-acetilsalicílico",
+      "qfdos_id": "QFDOS-429",
+      "nombre": "Ácido acetilsalicílico",
+      "grupo": "salicilatos",
+      "clase": "AINE · inhibidor covalente",
+      "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Acetila Ser530 (COX-1) o Ser516 (COX-2) de forma irreversible.",
+      "indicacion": "Dolor, fiebre, inflamación y antiagregación.",
+      "examen": "Acetilación irreversible; plaqueta 7–10 días.",
+      "formula": "C9H8O4",
+      "masa": 180.16,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-429.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Salicilatos",
+      "diseno": ""
+    },
+    {
+      "id": "paracetamol",
+      "qfdos_id": "QFDOS-430",
+      "nombre": "Paracetamol",
+      "grupo": "anilidas",
+      "clase": "Analgésico antipirético",
+      "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibe la peroxidasa central.",
+      "indicacion": "Dolor y fiebre.",
+      "examen": "Sin efecto antiinflamatorio periférico; NAPQI.",
+      "formula": "C8H9NO2",
+      "masa": 151.16,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-430.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Anilidas",
+      "diseno": ""
+    },
+    {
+      "id": "ibufenaco",
+      "qfdos_id": "QFDOS-431",
+      "nombre": "Ibufenaco",
+      "grupo": "arilacéticos",
+      "clase": "Ácido arilacético",
+      "smiles": "CC(C)Cc1ccc(CC(=O)O)cc1",
+      "estado": "retirado",
+      "regulatorio": "Retirado en 1968 por hepatotoxicidad.",
+      "accion": "Inhibidor de COX.",
+      "indicacion": "Ninguna.",
+      "examen": "Precursor del ibuprofeno (α-metilación).",
+      "formula": "C12H16O2",
+      "masa": 192.26,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-431.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Arilacéticos",
+      "diseno": ""
+    },
+    {
+      "id": "ibuprofeno",
+      "qfdos_id": "QFDOS-432",
+      "nombre": "Ibuprofeno",
+      "grupo": "profenos",
+      "clase": "Ácido 2-arilpropiónico (racémico)",
+      "smiles": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibidor competitivo reversible de COX; eutómero (S).",
+      "indicacion": "Dolor, fiebre, inflamación.",
+      "examen": "Inversión (R)→(S) vía CoA; centro quiral.",
+      "formula": "C13H18O2",
+      "masa": 206.28,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-432.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Profenos",
+      "diseno": ""
+    },
+    {
+      "id": "dexibuprofeno",
+      "qfdos_id": "QFDOS-555",
+      "nombre": "Dexibuprofeno",
+      "grupo": "profenos",
+      "clase": "Eutómero (S)",
+      "smiles": "C[C@@H](C1=CC=C(C=C1)CC(C)C)C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Enantiómero (S) del ibuprofeno.",
+      "indicacion": "Dolor e inflamación.",
+      "examen": "Cambio quiral.",
+      "formula": "C13H18O2",
+      "masa": 206.28,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-555.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Profenos",
+      "diseno": ""
+    },
+    {
+      "id": "naproxeno",
+      "qfdos_id": "QFDOS-433",
+      "nombre": "Naproxeno",
+      "grupo": "profenos",
+      "clase": "Ácido 2-arilpropiónico enantiopuro (S)",
+      "smiles": "C[C@@H](C1=CC2=C(C=C1)C=C(C=C2)OC)C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado como (S) en España (CIMA).",
+      "accion": "Inhibidor competitivo reversible de COX.",
+      "indicacion": "Dolor e inflamación.",
+      "examen": "Resolución con cinconidina.",
+      "formula": "C14H14O3",
+      "masa": 230.26,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-433.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Profenos",
+      "diseno": ""
+    },
+    {
+      "id": "dexketoprofeno",
+      "qfdos_id": "QFDOS-556",
+      "nombre": "Dexketoprofeno",
+      "grupo": "profenos",
+      "clase": "Eutómero (S) del ketoprofeno",
+      "smiles": "C[C@@H](C1=CC(=CC=C1)C(=O)C2=CC=CC=C2)C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Enantiómero (S) del ketoprofeno.",
+      "indicacion": "Dolor agudo.",
+      "examen": "Cambio quiral.",
+      "formula": "C16H14O3",
+      "masa": 254.28,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-556.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Profenos",
+      "diseno": ""
+    },
+    {
+      "id": "flurbiprofeno",
+      "qfdos_id": "QFDOS-434",
+      "nombre": "Flurbiprofeno",
+      "grupo": "profenos",
+      "clase": "Ácido 2-arilpropiónico (racémico)",
+      "smiles": "CC(C1=CC(=C(C=C1)C2=CC=CC=C2)F)C(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibidor de COX.",
+      "indicacion": "Dolor e inflamación.",
+      "examen": "Ejercicio 9.4: malonato → metilmalonato → racémico.",
+      "formula": "C15H13FO2",
+      "masa": 244.26,
+      "indices": {
+        "AFI": 52
+      },
+      "estructura": "estructuras/tema-09/QFDOS-434.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Profenos",
+      "diseno": ""
+    },
+    {
+      "id": "diclofenaco",
+      "qfdos_id": "QFDOS-435",
+      "nombre": "Diclofenaco",
+      "grupo": "fenacos",
+      "clase": "Ácido fenilacético anilínico orto-diclorado",
+      "smiles": "C1=CC=C(C(=C1)CC(=O)O)NC2=C(C=CC=C2Cl)Cl",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibidor competitivo reversible de COX; anillos ortogonales.",
+      "indicacion": "Dolor e inflamación.",
+      "examen": "Cloros en orto = torsión.",
+      "formula": "C14H11Cl2NO2",
+      "masa": 296.15,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-435.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Fenacos",
+      "diseno": ""
+    },
+    {
+      "id": "aceclofenaco",
+      "qfdos_id": "QFDOS-550",
+      "nombre": "Aceclofenaco",
+      "grupo": "fenacos",
+      "clase": "Éster glicólico del diclofenaco",
+      "smiles": "C1=CC=C(C(=C1)CC(=O)OCC(=O)O)NC2=C(C=CC=C2Cl)Cl",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Profármaco: libera diclofenaco.",
+      "indicacion": "Dolor e inflamación.",
+      "examen": "Profármaco éster.",
+      "formula": "C16H13Cl2NO4",
+      "masa": 354.19,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-550.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Fenacos",
+      "diseno": ""
+    },
+    {
+      "id": "indometacina",
+      "qfdos_id": "QFDOS-436",
+      "nombre": "Indometacina",
+      "grupo": "heteroarilacéticos",
+      "clase": "Indol-3-acético",
+      "smiles": "CC1=C(C2=C(N1C(=O)C3=CC=C(C=C3)Cl)C=CC(=C2)OC)CC(=O)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibidor potente de COX.",
+      "indicacion": "Inflamación.",
+      "examen": "Fischer, éster t-Bu, N-acilación, DCC.",
+      "formula": "C19H16ClNO4",
+      "masa": 357.79,
+      "indices": {
+        "AFI": 40
+      },
+      "estructura": "estructuras/tema-09/QFDOS-436.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Heteroarilacéticos",
+      "diseno": ""
+    },
+    {
+      "id": "ácido-mefenámico",
+      "qfdos_id": "QFDOS-437",
+      "nombre": "Ácido mefenámico",
+      "grupo": "fenamatos",
+      "clase": "Ácido N-arilantranílico",
+      "smiles": "CC1=C(C(=CC=C1)NC2=CC=CC=C2C(=O)O)C",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Inhibidor de COX.",
+      "indicacion": "Dolor.",
+      "examen": "Bioisóstero del salicílico.",
+      "formula": "C15H15NO2",
+      "masa": 241.29,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-437.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Fenamatos",
+      "diseno": ""
+    },
+    {
+      "id": "ácido-meclofenámico",
+      "qfdos_id": "QFDOS-558",
+      "nombre": "Ácido meclofenámico",
+      "grupo": "fenamatos",
+      "clase": "Ácido N-arilantranílico orto-diclorado",
+      "smiles": "CC1=C(C(=C(C=C1)Cl)NC2=CC=CC=C2C(=O)O)Cl",
+      "estado": "fuera",
+      "regulatorio": "No se localizaron medicamentos comercializados en CIMA. Existe ficha estadounidense para meclofenamato sódico.",
+      "accion": "Inhibidor de COX.",
+      "indicacion": "Ficha de EE. UU.: analgesia y uso antiinflamatorio; no implica comercialización en España.",
+      "examen": "No coplanar por los orto.",
+      "formula": "C14H11Cl2NO2",
+      "masa": 296.15,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-558.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Fenamatos",
+      "diseno": ""
+    },
+    {
+      "id": "piroxicam",
+      "qfdos_id": "QFDOS-438",
+      "nombre": "Piroxicam",
+      "grupo": "oxicams",
+      "clase": "Oxicam",
+      "smiles": "CN1C(=C(C2=CC=CC=C2S1(=O)=O)O)C(=O)NC3=CC=CC=N3",
+      "estado": "restringido",
+      "regulatorio": "CIMA: comercializado por vía cutánea (Salvacam gel). La AEMPS restringió el uso sistémico en 2007; no se localizó una presentación sistémica comercializada.",
+      "accion": "Enol ácido; enlace de H intramolecular; t½ ≈ 50 h.",
+      "indicacion": "Alivio sintomático local; véase la ficha de la presentación cutánea.",
+      "examen": "Síntesis desde sacarina.",
+      "formula": "C15H13N3O4S",
+      "masa": 331.35,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-438.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Oxicams",
+      "diseno": ""
+    },
+    {
+      "id": "meloxicam",
+      "qfdos_id": "QFDOS-563",
+      "nombre": "Meloxicam",
+      "grupo": "oxicams",
+      "clase": "Oxicam 5-metiltiazolílico",
+      "smiles": "CC1=CN=C(S1)NC(=O)C2=C(C3=CC=CC=C3S(=O)(=O)N2C)O",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Preferente por COX-2.",
+      "indicacion": "Inflamación osteoarticular.",
+      "examen": "Tiazol y selectividad.",
+      "formula": "C14H13N3O4S2",
+      "masa": 351.41,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-563.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Oxicams",
+      "diseno": ""
+    },
+    {
+      "id": "celecoxib",
+      "qfdos_id": "QFDOS-439",
+      "nombre": "Celecoxib",
+      "grupo": "coxibs",
+      "clase": "Coxib diarilpirazol con sulfonamida",
+      "smiles": "CC1=CC=C(C=C1)C2=CC(=NN2C3=CC=C(C=C3)S(=O)(=O)N)C(F)(F)F",
+      "estado": "uso",
+      "regulatorio": "Comercializado en España (CIMA).",
+      "accion": "Sulfonamida en el bolsillo lateral de Val523.",
+      "indicacion": "Inflamación y dolor.",
+      "examen": "1,3-dicetona + arilhidrazina.",
+      "formula": "C17H14F3N3O2S",
+      "masa": 381.38,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-439.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Coxibs",
+      "diseno": ""
+    },
+    {
+      "id": "rofecoxib",
+      "qfdos_id": "QFDOS-440",
+      "nombre": "Rofecoxib",
+      "grupo": "coxibs",
+      "clase": "Coxib diarilfuranona con metilsulfona",
+      "smiles": "CS(=O)(=O)C1=CC=C(C=C1)C2=C(C(=O)OC2)C3=CC=CC=C3",
+      "estado": "retirado",
+      "regulatorio": "Retirado en 2004 (ensayo APPROVe).",
+      "accion": "Selectivo de COX-2.",
+      "indicacion": "Ninguna.",
+      "examen": "MMPP y DBU en la síntesis.",
+      "formula": "C17H14O4S",
+      "masa": 314.36,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-440.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Coxibs",
+      "diseno": ""
+    },
+    {
+      "id": "análogo-4-clorofenílico-b-(sc-58236)",
+      "qfdos_id": "QFDOS-564",
+      "nombre": "SC-58236 (análogo clorado B)",
+      "grupo": "coxibs",
+      "clase": "Cabeza de serie diarilpirazólica",
+      "smiles": "NS(=O)(=O)c1ccc(-n2nc(C(F)(F)F)cc2-c2ccc(Cl)cc2)cc1",
+      "estado": "nunca",
+      "regulatorio": "Análogo experimental; no se presenta como medicamento comercializado.",
+      "accion": "Análogo clorado con preferencia por COX-2; no se comparan valores cuantitativos sin la fuente específica del ensayo.",
+      "indicacion": "Ninguna.",
+      "examen": "Metabolismo y semivida.",
+      "formula": "C16H11ClF3N3O2S",
+      "masa": 401.8,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-564.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Coxibs",
+      "diseno": ""
+    },
+    {
+      "id": "ácido-araquidónico",
+      "qfdos_id": "QFDOS-428",
+      "nombre": "Ácido araquidónico",
+      "grupo": "endogenos",
+      "clase": "Ácido graso ω-6 20:4",
+      "smiles": "CCCCC/C=C\\C/C=C\\C/C=C\\C/C=C\\CCCC(=O)O",
+      "estado": "endogeno",
+      "regulatorio": "Endógeno.",
+      "accion": "Sustrato de COX y LOX.",
+      "indicacion": "—",
+      "examen": "5Z,8Z,11Z,14Z.",
+      "formula": "C20H32O2",
+      "masa": 304.47,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-428.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Endógenos",
+      "diseno": ""
+    },
+    {
+      "id": "prostaglandina-e₂-(dinoprostona)",
+      "qfdos_id": "QFDOS-531",
+      "nombre": "Prostaglandina E₂",
+      "grupo": "prostanoides",
+      "clase": "Prostanoide",
+      "smiles": "CCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\\CCCC(=O)O)O)O",
+      "estado": "endogeno",
+      "regulatorio": "Dinoprostona comercializada (CIMA).",
+      "accion": "Receptores EP.",
+      "indicacion": "Dinoprostona (uso obstétrico).",
+      "examen": "Derivada de PGH₂.",
+      "formula": "C20H32O5",
+      "masa": 352.47,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-531.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Prostanoides",
+      "diseno": ""
+    },
+    {
+      "id": "prostaciclina-(epoprostenol)",
+      "qfdos_id": "QFDOS-532",
+      "nombre": "Prostaciclina (PGI₂)",
+      "grupo": "prostanoides",
+      "clase": "Prostanoide endotelial",
+      "smiles": "CCCCC[C@@H](/C=C/[C@H]1[C@@H](C[C@H]2[C@@H]1C/C(=C/CCCC(=O)O)/O2)O)O",
+      "estado": "endogeno",
+      "regulatorio": "Epoprostenol comercializado (CIMA).",
+      "accion": "Vasodilatadora y antiagregante.",
+      "indicacion": "Epoprostenol (HAP).",
+      "examen": "PGI₂ endotelial: vasodilatadora y antiagregante; contrasta con el TXA₂ plaquetario.",
+      "formula": "C20H32O5",
+      "masa": 352.47,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-532.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Prostanoides",
+      "diseno": ""
+    },
+    {
+      "id": "tromboxano-a₂-(txa₂)",
+      "qfdos_id": "QFDOS-533",
+      "nombre": "Tromboxano A₂",
+      "grupo": "prostanoides",
+      "clase": "Prostanoide plaquetario",
+      "smiles": "CCCCC[C@@H](/C=C/[C@@H]1[C@H]([C@@H]2C[C@@H](O2)O1)C/C=C\\CCCC(=O)O)O",
+      "estado": "endogeno",
+      "regulatorio": "Endógeno.",
+      "accion": "Vasoconstrictor y proagregante.",
+      "indicacion": "—",
+      "examen": "t½ ≈ 30 s.",
+      "formula": "C20H32O5",
+      "masa": 352.47,
+      "indices": {
+        "AFI": null
+      },
+      "estructura": "estructuras/tema-09/QFDOS-533.svg",
+      "relevancia": null,
+      "rol": "",
+      "badge": "Prostanoides",
+      "diseno": ""
+    }
+  ]
+}

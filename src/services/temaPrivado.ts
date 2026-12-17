@@ -48,7 +48,7 @@ export interface TemaPrivado {
 async function llamar(cuerpo: Record<string, unknown>, ms: number, signal?: AbortSignal): Promise<Record<string, unknown> | null> {
   // Sesión de profesor salvo las tres operaciones de audio y acceso de Tema 9.
   const identidad = getSesion();
-  const audioTema9 = cuerpo.temaId === 'tema-09' && ['accesoMateriales', 'audioInfo', 'audioTrozo', 'flashcards', 'flashcardsEstado'].includes(String(cuerpo.op));
+  const audioTema9 = cuerpo.temaId === 'tema-09' && ['accesoMateriales', 'audioInfo', 'audioTrozo', 'flashcards', 'flashcardsEstado', 'flashcardsTexto', 'flashcardsImagenes'].includes(String(cuerpo.op));
   if (!WEBAPP_URL || !identidad || (!audioTema9 && identidad.rol !== 'profesor')) return null;
   try {
     await renovarSiHaceFalta();
@@ -152,32 +152,47 @@ export async function flashcardsEstudioT9Disponibles(signal?: AbortSignal): Prom
   return !signal?.aborted && getSesion()?.email===email && c?.revision==='revision-decision2-20261217';
 }
 
-/** Flashcards T9: lector de estudio independiente y solo en memoria. */
-export async function cargarFlashcardsDocenteT9(signal?: AbortSignal): Promise<Flashcard[] | null> {
-  const anterior = getSesion();
-  if (!anterior) return null;
-  const revision = 'revision-decision2-20261217';
-  const c = await llamar({ op: 'flashcards', temaId: 'tema-09', revision }, 60000, signal);
-  if (!c || signal?.aborted || getSesion()?.email !== anterior.email || c.revision !== revision || !Array.isArray(c.flashcards) || c.flashcards.length !== 22 || !c.imagenes || typeof c.imagenes !== 'object') return null;
-  const imagenes = c.imagenes as Record<string, { mime?: unknown; base64?: unknown }>;
-  const fotos = new Set<string>();
-  try {
-    const cards = (c.flashcards as Flashcard[]).map((f, i) => {
-      if (f.id !== `fc-09-${String(i + 1).padStart(2, '0')}` || f.topicId !== 'tema-09' || typeof f.front !== 'string' || typeof f.back !== 'string' || !Array.isArray(f.structures)) throw new Error('formato');
-      const structures = f.structures.map(x => {
-        const n = String(x.imagePath || '');
-        if (!/^estructuras\/tema-09\/[A-Za-z0-9_-]+\.png$/.test(n) || !Object.prototype.hasOwnProperty.call(imagenes, n)) throw new Error('estructura');
-        const im = imagenes[n];
-        if (im.mime !== 'image/png' || !esTexto(im.base64) || !BASE64.test(im.base64) || !im.base64.startsWith('iVBORw0KGgo')) throw new Error('PNG');
-        fotos.add(n);
-        return { ...x, imagePath: `data:image/png;base64,${im.base64}` };
-      });
-      return { ...f, structures };
-    });
-    return fotos.size === 21 ? cards : null;
-  } catch { return null; }
+const REV_FC_T9='revision-decision2-20261217';
+const ESTRUCTURA_FC_T9=/^estructuras\/tema-09\/[A-Za-z0-9_-]+\.png$/;
+function validarFlashcardsTema9(c:Record<string,unknown>|null):Flashcard[] | null {
+  if(c?.revision!==REV_FC_T9 || !Array.isArray(c.flashcards) || c.flashcards.length!==22) return null;
+  const names=new Set<string>();
+  const cards=c.flashcards as Flashcard[];
+  for (const [i,f] of cards.entries()) {
+    if(!f || f.id!==`fc-09-${String(i+1).padStart(2,'0')}` || f.topicId!=='tema-09' || typeof f.front!=='string' || typeof f.back!=='string' || !Array.isArray(f.structures)) return null;
+    for(const x of f.structures) {
+      if(!x || !ESTRUCTURA_FC_T9.test(x.imagePath||'')) return null;
+      names.add(x.imagePath!);
+    }
+  }
+  return names.size===21 ? cards : null;
 }
-
+function anexarImagenesTema9(cards:Flashcard[], raw:unknown):Flashcard[] | null {
+  if(!raw || typeof raw!=='object' || Object.keys(raw).length!==21) return null;
+  const imagenes=raw as Record<string,{mime?:unknown;base64?:unknown}>;
+  for(const f of cards) for(const x of f.structures||[]) {
+    const n=x.imagePath!;
+    if(!Object.prototype.hasOwnProperty.call(imagenes,n)) return null;
+    const im=imagenes[n];
+    if (im?.mime!=='image/png' || !esTexto(im.base64) || !BASE64.test(im.base64) || !im.base64.startsWith('iVBORw0KGgo')) return null;
+  }
+  return cards.map(f=>({...f,structures:f.structures?.map(x=>({...x,imagePath:`data:image/png;base64,${imagenes[x.imagePath!].base64}`}))}));
+}
+export async function cargarTextoFlashcardsT9(signal:AbortSignal) {
+  const p={temaId:'tema-09',revision:REV_FC_T9};
+  let c=await llamar({...p,op:'flashcardsTexto'},18000,signal);
+  if(signal.aborted) return null;
+  if(c) {const texto=validarFlashcardsTema9(c);return texto?{texto,completas:null}:null;}
+  // Compatibilidad con la versión anterior, manteniendo los mismos controles.
+  c=await llamar({...p,op:'flashcards'},37000,signal);
+  const texto=validarFlashcardsTema9(c);
+  const completas=texto && anexarImagenesTema9(texto,c?.imagenes);
+  return texto&&completas ? {texto,completas} : null;
+}
+export async function cargarImagenesFlashcardsT9(texto:Flashcard[],signal:AbortSignal) {
+  const c=await llamar({temaId:'tema-09',revision:REV_FC_T9,op:'flashcardsImagenes'},33000,signal);
+  return c?.revision===REV_FC_T9 ? anexarImagenesTema9(texto,c.imagenes) : null;
+}
 /** Temas con modelos de examen privados (solo docente). El Tema 7 conserva además tests propios, flashcards y podcast. */
 export const TEMAS_MODELOS_DOCENTE = ['tema-01', 'tema-02', 'tema-03', 'tema-04', 'tema-05', 'tema-06'];
 

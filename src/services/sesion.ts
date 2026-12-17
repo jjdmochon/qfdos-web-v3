@@ -88,7 +88,8 @@ export async function iniciarSesionServidor(idToken: string): Promise<ResultadoI
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ idToken }),
       redirect: 'follow',
-      signal: senalConLimite(10000)
+      // El intercambio con Google y Apps Script puede superar los 10 s en frío.
+      signal: senalConLimite(23000)
     });
     const cuerpo = await resp.json().catch(() => null);
     const sesion = cuerpo ? aSesion(cuerpo) : null;
