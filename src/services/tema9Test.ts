@@ -55,11 +55,17 @@ export async function imagenesModeloT9(modelo:ModeloT9,rev:string,esperadas:stri
   const d=await llamada(`${CMS}?accion=tema9Banco`,{op:'imagenesModelo',modelo,revision:rev},signal);
   return d?.revision===rev && d?.modelo===modelo && imagenesValidas(d.imagenes,esperadas) ? d.imagenes : null;
 }
-export async function entregarTema9(c:CuadernilloT9,selecciones:Record<string,number>,idIntento:string,name:string,signal?:AbortSignal):Promise<NotaT9 | null> {
-  const d=await llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEntrega',revision:c.rev,modelo:c.modelo,idIntento,studentName:name,respuestas:c.preguntas.map(x=>({id:x.id,opcion:selecciones[x.id]??-1}))},signal);
+/** Only the result of the option picked is returned. Key material never reaches the client. */
+export async function corregirRespuestaEstudioT9(modelo:ModeloT9,rev:string,preguntaId:string,opcion:number,signal?:AbortSignal):Promise<boolean|null> {
+  const d=await llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEstudioRespuesta',revision:rev,modelo,preguntaId,opcion},signal);
+  return typeof d?.correcta==='boolean' ? d.correcta : null;
+}
+export async function entregarTema9(c:CuadernilloT9,selecciones:Record<string,number>,idIntento:string,name:string,estudio:boolean,signal?:AbortSignal):Promise<NotaT9 | null> {
+  const d=await llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:estudio?'tema9TestEstudioResultado':'tema9TestEntrega',revision:c.rev,modelo:c.modelo,idIntento,studentName:name,respuestas:c.preguntas.map(x=>({id:x.id,opcion:selecciones[x.id]??-1}))},signal);
   if (!d) return null;
   const n=d as unknown as NotaT9;
   const registrada=d.registrada!==false;
+  if(estudio&&registrada) return null;
   const filaValida=registrada ? typeof n.fila==='number'&&Number.isInteger(n.fila)&&n.fila>=2 : n.fila===undefined;
   return n.totalQuestions===15 && filaValida && Number.isFinite(n.score)&&n.score>=0&&n.score<=10 && [n.correctCount,n.mistakes,n.blanks].every(x=>Number.isInteger(x)&&x>=0&&x<=15) && n.correctCount+n.mistakes+n.blanks===15 && n.puntos===n.correctCount-n.mistakes*.25 ? {...n,registrada} : null;
 }
