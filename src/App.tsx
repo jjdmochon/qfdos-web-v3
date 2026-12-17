@@ -271,8 +271,9 @@ export const App: React.FC = () => {
   // Se ejecuta antes que cualquier lectura de caché de abajo
   const [topics, setTopics] = useState<QfdosTopic[]>(() => {
     purgeStaleCourseCache();
-    const raw = contenidoEnCache()?.topics ?? loadCached('qfdos_v3_topics', INITIAL_TOPICS);
-    const normalized = normalizarTemas(raw);
+    const remotoEnCache = contenidoEnCache();
+    const raw = remotoEnCache?.topics ?? loadCached('qfdos_v3_topics', INITIAL_TOPICS);
+    const normalized = normalizarTemas(raw, remotoEnCache?.publicadoEn ?? '');
     // Auto-heal Tema 1 para garantizar que siempre tenga las 15 preguntas y las 10 flashcards canónicas
     const t1 = normalized.find(t => t.id === 'tema-01');
     const base1 = INITIAL_TOPICS.find(t => t.id === 'tema-01') || INITIAL_TOPICS[1];
@@ -580,7 +581,7 @@ export const App: React.FC = () => {
       if (cancelado || !remoto) return;
       if (Array.isArray(remoto.topics) && remoto.topics.length) {
         setTopics(prev => {
-          const normalizedRemoto = normalizarTemas(remoto.topics);
+          const normalizedRemoto = normalizarTemas(remoto.topics, remoto.publicadoEn);
           // Si el usuario es docente, preservamos sus campos locales para que la hoja no pise sus ediciones locales
           if (isProfesor) {
             return normalizedRemoto.map(rt => {

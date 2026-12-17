@@ -103,11 +103,21 @@ function conTextoDelCodigo(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
   };
 }
 
-export function normalizarTemas(topics: QfdosTopic[]): QfdosTopic[] {
+// La revisión de la hoja comprobada antes de abrir el Tema 9. Una publicación posterior
+// del CMS prevalece; el arranque local sin fecha usa la apertura del código.
+const TEMA9_ULTIMA_REVISION = Date.parse('2026-12-16T22:52:33.229Z');
+
+export function normalizarTemas(topics: QfdosTopic[], publicadoEn?: string): QfdosTopic[] {
   if (!Array.isArray(topics) || !topics.length) return INITIAL_TOPICS;
   const mapped = topics.map(t => {
     const base = INITIAL_TOPICS.find(item => item.id === t.id);
-    return base ? conTextoDelCodigo(conAudioDelCodigo(normalizarTema(t, base), base), base) : t;
+    if (!base) return t;
+    const previoALaApertura = publicadoEn === '' ||
+      (publicadoEn !== undefined && Date.parse(publicadoEn) <= TEMA9_ULTIMA_REVISION);
+    const revisado = t.id === 'tema-09' && t.status === 'En Revisión' && previoALaApertura && base.status === 'Publicado'
+      ? { ...t, status: base.status }
+      : t;
+    return conTextoDelCodigo(conAudioDelCodigo(normalizarTema(revisado, base), base), base);
   });
 
   // Asegurar que temas introducidos en INITIAL_TOPICS (ej: tema-varios) no queden fuera si la caché es anterior
@@ -225,7 +235,7 @@ export async function descargarContenido(): Promise<ContenidoPublicado | null> {
       return null;
     }
 
-    const topicsNormalizados = normalizarTemas(cuerpo.contenido.topics);
+    const topicsNormalizados = normalizarTemas(cuerpo.contenido.topics, publicadoEn);
     const publicado: ContenidoPublicado = { 
       ...cuerpo.contenido, 
       topics: topicsNormalizados,
@@ -251,7 +261,7 @@ export function contenidoEnCache(): ContenidoPublicado | null {
       limpiarCacheRemota();
       return null;
     }
-    data.topics = normalizarTemas(data.topics);
+    data.topics = normalizarTemas(data.topics, data.publicadoEn ?? '');
     return data;
   } catch { 
     return null; 
