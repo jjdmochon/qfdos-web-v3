@@ -389,9 +389,11 @@ export const App: React.FC = () => {
   const urlAudioT7 = useRef<string | null>(null);
   // Tema 9: SOLO audio privado. Sin tests ni flashcards privados para este tema.
   const [audioPrivadoT9, setAudioPrivadoT9] = useState<string | null>(null);
+  const urlAudioT9 = useRef<string | null>(null);
+  // Estado del podcast privado del Tema 9 (solo en memoria, igual que en T7). Solo se muestra
+  // tras un audioInfo correcto del servidor: sin esa confirmación de titularidad, silencio total.
   const [estadoAudioT9, setEstadoAudioT9] = useState<{ fase: 'cargando' | 'listo' | 'error'; hechos: number; total: number; mensaje?: string } | null>(null);
   const [intentoAudioT9, setIntentoAudioT9] = useState(0);
-  const urlAudioT9 = useRef<string | null>(null);
   const [testPrivadoAbierto, setTestPrivadoAbierto] = useState(false);
   // Modelos de examen privados de los Temas 1-6 (solo docente, solo en memoria; nunca en `topics`)
   const [modelosDocente, setModelosDocente] = useState<Record<string, TemaPrivado>>({});
@@ -463,29 +465,29 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!isProfesor) { setAudioPrivadoT9(null); setEstadoAudioT9(null); return; }
     let vivo = true;
-    setEstadoAudioT9({ fase: 'cargando', hechos: 0, total: 0 });
+    // alProgreso solo se llama tras un audioInfo válido del servidor: ahí empieza el indicador.
+    // Si audioInfo falla (no titular, sin audio o red), no se pinta nada, como hasta ahora.
     cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, 'tema-09').then(r => {
       if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
       if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); setEstadoAudioT9({ fase: 'listo', hechos: 1, total: 1 }); }
-      else setEstadoAudioT9({ fase: 'error', hechos: 0, total: 0, mensaje: r.error });
+      else setEstadoAudioT9(prev => (prev && prev.fase === 'cargando' ? { fase: 'error', hechos: 0, total: 0, mensaje: r.error } : prev));
     });
     return () => {
       vivo = false;
       if (urlAudioT9.current) { URL.revokeObjectURL(urlAudioT9.current); urlAudioT9.current = null; }
       setAudioPrivadoT9(null);
+      setEstadoAudioT9(null);
     };
   }, [isProfesor, intentoAudioT9]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
     if (t.id === 'tema-09') {
       // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
-      const audioPrivado = estadoAudioT9 && estadoAudioT9.fase !== 'listo'
-        ? { fase: estadoAudioT9.fase, hechos: estadoAudioT9.hechos, total: estadoAudioT9.total, mensaje: estadoAudioT9.mensaje }
-        : undefined;
-      if (!audioPrivadoT9) return audioPrivado ? { ...t, audioPrivado } : t;
+      if (!audioPrivadoT9 && (!estadoAudioT9 || estadoAudioT9.fase === 'listo')) return t;
       return {
         ...t,
-        audioPodcastUrl: audioPrivadoT9,
-        audioPodcastName: 'Tema 9: Podcast (vista privada)'
+        audioPrivado: estadoAudioT9 && estadoAudioT9.fase !== 'listo' ? { fase: estadoAudioT9.fase, hechos: estadoAudioT9.hechos, total: estadoAudioT9.total, mensaje: estadoAudioT9.mensaje } : undefined,
+        audioPodcastUrl: audioPrivadoT9 ?? t.audioPodcastUrl,
+        audioPodcastName: audioPrivadoT9 ? 'Tema 9: Podcast (vista privada)' : t.audioPodcastName
       };
     }
     if (!privadoT7 || t.id !== 'tema-07') return t;
@@ -505,6 +507,7 @@ export const App: React.FC = () => {
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {
     if (t.id === 'tema-09') {
+      if (!audioPrivadoT9 && !t.audioPrivado) return t;
       const orig9 = topics.find(x => x.id === 'tema-09');
       return {
         ...t,

@@ -773,7 +773,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                           </div>
                           {hasPodcast ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              {hasAudio && (
+                              {hasAudio ? (
                                 <button 
                                   onClick={() => handlePlayPodcast('audio')}
                                   className="btn btn-sm" 
@@ -790,7 +790,45 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 >
                                   <Headphones size={13} /> Escuchar Podcast de Audio
                                 </button>
-                              )}
+                              ) : topic.audioPrivado ? (
+                                <>
+                                  {topic.audioPrivado.fase === 'cargando' ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        disabled
+                                        aria-busy="true"
+                                        className="btn btn-sm"
+                                        style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700, background: 'var(--surface-alt)', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}
+                                      >
+                                        <Headphones size={13} /> Cargando audio…{topic.audioPrivado.total > 0 ? ` (${topic.audioPrivado.hechos} de ${topic.audioPrivado.total})` : ''}
+                                      </button>
+                                      <div
+                                        role="progressbar"
+                                        aria-label="Descarga del podcast privado"
+                                        aria-valuemin={0}
+                                        aria-valuemax={topic.audioPrivado.total || 1}
+                                        aria-valuenow={topic.audioPrivado.hechos}
+                                        style={{ height: 6, borderRadius: 3, background: 'var(--surface-alt)', overflow: 'hidden' }}
+                                      >
+                                        <div style={{ height: '100%', width: topic.audioPrivado.total > 0 ? `${(100 * topic.audioPrivado.hechos) / topic.audioPrivado.total}%` : '8%', background: '#10b981', transition: 'width 0.3s ease' }} />
+                                      </div>
+                                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>El podcast privado se descarga por partes; puede tardar un poco.</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div role="alert" style={{ fontSize: '0.74rem', color: 'var(--bad-ink)', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--radius-md)', padding: '6px 8px', lineHeight: 1.4 }}>
+                                        ⚠ {topic.audioPrivado.mensaje || 'No se ha podido cargar el audio.'}
+                                      </div>
+                                      {onReintentarAudioPrivado && (
+                                        <button type="button" onClick={onReintentarAudioPrivado} className="btn btn-sm btn-outline" style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}>
+                                          Reintentar
+                                        </button>
+                                      )}
+                                    </>
+                                  )}
+                                </>
+                              ) : null}
                               {hasSpotify && (
                                 <div style={{ display: 'flex', gap: '6px' }}>
                                   <button 
