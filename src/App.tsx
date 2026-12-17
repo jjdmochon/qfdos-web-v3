@@ -39,7 +39,7 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
 import { TestPrivadoModal } from './components/TestPrivadoModal';
-import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
+import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -480,7 +480,7 @@ export const App: React.FC = () => {
     let vivo = true;
     const control = new AbortController();
     setEstadoAudioT9({ fase: 'cargando', hechos: 0, total: 0 });
-    cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, 'tema-09', control.signal).then(r => {
+    cargarAudioTema9((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, control.signal).then(r => {
       if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
       if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); setEstadoAudioT9({ fase: 'listo', hechos: 1, total: 1 }); }
       else setEstadoAudioT9({ fase: 'error', hechos: 0, total: 0, mensaje: r.error });

@@ -292,14 +292,14 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header: el título cede ancho y el botón de cerrar nunca sale de pantalla */}
-        <div className="modal-header" style={{ padding: '1.25rem 1.75rem', gap: '12px', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+        <div className="modal-header topic-detail-header" style={{ padding: '1.25rem 1.75rem', gap: '12px', alignItems: 'flex-start' }}>
+          <div className="topic-detail-heading" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
             {topic.id !== 'tema-00' && topic.number && (
               <span className={`qfdos-badge ${topic.category === 'examen' ? 'badge-amber' : topic.category === 'trabajo' ? 'badge-emerald' : 'badge-navy'}`} style={{ fontSize: '0.85rem', padding: '4px 10px' }}>
                 {topic.number}
               </span>
             )}
-            <div style={{ minWidth: 0 }}>
+            <div className="topic-detail-title-copy" style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-title)', lineHeight: 1.2, margin: 0, overflowWrap: 'anywhere' }}>
                   {topic.title}
@@ -328,18 +328,19 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
               </span>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          <div className="topic-detail-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
             {isProfesor && onEditTopicInCms && (
               <button
                 onClick={() => {
                   onEditTopicInCms(topic.id);
                   onClose();
                 }}
-                className="btn btn-sm btn-secondary"
+                className="btn btn-sm btn-secondary topic-detail-edit"
                 style={{ fontSize: '0.76rem', padding: '5px 12px', gap: '5px', fontWeight: 700 }}
                 title="Editar este tema completo en el Panel CMS"
+                aria-label="Editar Tema en CMS"
               >
-                <Edit3 size={14} /> Editar Tema en CMS
+                <Edit3 size={14} /> <span className="topic-detail-edit-wide">Editar Tema en CMS</span><span className="topic-detail-edit-compact" aria-hidden="true">Editar</span>
               </button>
             )}
             <button onClick={onClose} className="btn btn-sm btn-outline" style={{ padding: '6px', flexShrink: 0 }} aria-label="Cerrar" title="Cerrar (Esc)">

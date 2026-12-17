@@ -4276,3 +4276,22 @@ body:has(.mobile-tabbar) .aviso-cookies { bottom: calc(76px + env(safe-area-inse
 .mapa-curso-nodo.pendiente polygon { fill: transparent; stroke: var(--text-muted); stroke-opacity: 0.55; }
 .mapa-curso-nodo.pendiente text { fill: var(--text-muted); }
 .mapa-curso-pie { font-size: 0.74rem; font-weight: 700; color: var(--text-title); margin-top: 2px; text-align: center; }
+
+/* La ficha en móvil da una fila completa al título y al subtítulo. */
+.topic-detail-edit-compact { display: none; }
+@media (max-width: 620px) {
+  .modal-header.topic-detail-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 0.7rem 0.9rem 0.8rem !important;
+  }
+  .topic-detail-heading { display: contents !important; }
+  .topic-detail-heading > .qfdos-badge { grid-column: 1; grid-row: 1; justify-self: start; }
+  .topic-detail-actions { grid-column: 2; grid-row: 1; justify-self: end; }
+  .topic-detail-title-copy { grid-column: 1 / -1; grid-row: 2; line-height: 1.45; }
+  .topic-detail-title-copy h2 { overflow-wrap: break-word !important; }
+  .topic-detail-edit-wide { display: none; }
+  .topic-detail-edit-compact { display: inline; }
+}

@@ -72,6 +72,69 @@ async function llamar(cuerpo: Record<string, unknown>, ms: number, signal?: Abor
   }
 }
 
+type ResultadoPeticionT9 = { datos: Record<string, unknown> } | { transitorio: boolean; mensaje: string };
+
+async function pedirAudioT9(cuerpo: Record<string, unknown>, correo: string, signal: AbortSignal): Promise<ResultadoPeticionT9> {
+  const denegada = { transitorio: false, mensaje: 'El audio no está disponible con esta sesión.' };
+  const transitoria = { transitorio: true, mensaje: 'Se interrumpió la descarga del audio.' };
+  if (!WEBAPP_URL || signal.aborted || getSesion()?.email !== correo) return denegada;
+  try {
+    await renovarSiHaceFalta();
+    const sesion = tokenSesion();
+    if (signal.aborted || !sesion || getSesion()?.email !== correo) return denegada;
+    const resp = await fetch(`${WEBAPP_URL}?accion=temaPrivado`, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...cuerpo, temaId: 'tema-09', rango: true, sesion }),
+      redirect: 'follow', cache: 'no-store', credentials: 'omit', signal: senalConLimite(24000, signal)
+    });
+    if (resp.status === 408 || resp.status === 429 || [500, 502, 503, 504].includes(resp.status)) return transitoria;
+    if (!resp.ok) return denegada;
+    const c = await resp.json().catch(() => null);
+    if (!c || typeof c !== 'object') return transitoria;
+    if (c.ok === true) return { datos: c };
+    if (c.codigo === 'audio_temporal') return transitoria;
+    return denegada;
+  } catch {
+    return signal.aborted ? denegada : transitoria;
+  }
+}
+
+/** Función asignada solo al Tema 9. Conserva los trozos correctos durante el reintento. */
+export async function cargarAudioTema9(alProgreso: (hechos: number, total: number) => void, signal: AbortSignal): Promise<ResultadoAudio> {
+  const correo = getSesion()?.email;
+  if (!correo || signal.aborted) return { error: 'Inicia sesión para escuchar el audio.' };
+  const pedir = async (cuerpo: Record<string, unknown>): Promise<ResultadoPeticionT9> => {
+    const intento = await pedirAudioT9(cuerpo, correo, signal);
+    if (!('transitorio' in intento) || !intento.transitorio || signal.aborted) return intento;
+    // Un único reintento por operación, sin reiniciar la descarga completa.
+    await new Promise<void>(resolve => {
+      const fin = () => { clearTimeout(timer); signal.removeEventListener('abort', fin); resolve(); };
+      const timer = setTimeout(fin, 1800);
+      if (signal.aborted) fin(); else signal.addEventListener('abort', fin, { once: true });
+    });
+    return signal.aborted ? intento : pedirAudioT9(cuerpo, correo, signal);
+  };
+  const info = await pedir({ op: 'audioInfo' });
+  if ('mensaje' in info) return { error: info.mensaje };
+  const tamano = Number(info.datos.tamano), trozos = Number(info.datos.trozos), bloque = 1048576;
+  if (info.datos.modo !== 'rango' || !Number.isSafeInteger(tamano) || tamano < 1 || tamano > 64 * bloque || trozos !== Math.ceil(tamano / bloque)) return { error: 'El servidor devolvió datos de audio no válidos.' };
+  const partes: Uint8Array[] = [];
+  alProgreso(0, trozos);
+  for (let n = 0; n < trozos; n++) {
+    const parte = await pedir({ op: 'audioTrozo', n });
+    if ('mensaje' in parte) return { error: `${parte.mensaje} (${n + 1} de ${trozos}).` };
+    const c = parte.datos;
+    const esperado = Math.min(bloque, tamano - n * bloque);
+    if (c.n !== n || c.tamano !== tamano || typeof c.base64 !== 'string' || !BASE64.test(c.base64) || c.base64.length !== 4 * Math.ceil(esperado / 3)) return { error: 'El servidor devolvió un trozo de audio no válido.' };
+    const bin = atob(c.base64);
+    if (bin.length !== esperado) return { error: 'El servidor devolvió un trozo de audio incompleto.' };
+    partes.push(Uint8Array.from(bin, x => x.charCodeAt(0)));
+    alProgreso(n + 1, trozos);
+  }
+  if (signal.aborted || getSesion()?.email !== correo) return { error: 'La descarga se canceló.' };
+  return { url: URL.createObjectURL(new Blob(partes as BlobPart[], { type: 'audio/mpeg' })) };
+}
+
 const esTexto = (v: unknown): v is string => typeof v === 'string';
 
 function dataUrl(imagenes: Record<string, { mime?: unknown; base64?: unknown }>, nombre: unknown): string | null {
