@@ -413,6 +413,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
             const isFlipped = !!flippedCards[f.id];
             const sinImagen = !f.estructura;
             const isReshiki = !sinImagen && /^estructuras\/(tema-06|tema-08|cartas-tema-07)\//.test(f.estructura);
+            const fondoSinInvertir = isReshiki || (!sinImagen && /^estructuras\/tema-09\//.test(f.estructura));
             const imgSrc = sinImagen
               ? ''
               : isReshiki
@@ -492,7 +493,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     </div>
 
                     {/* Contenedor Molecular con render ReShiki o SVG */}
-                    <div className={`qf-estructura ${isReshiki ? 'qf-estructura--reshiki' : ''}`}>
+                    <div className={`qf-estructura ${fondoSinInvertir ? 'qf-estructura--reshiki' : ''}`}>
                       {sinImagen ? (
                         <span className="qf-sin-estructura">Estructura no dibujada en el tema</span>
                       ) : (
