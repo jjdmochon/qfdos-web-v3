@@ -39,7 +39,7 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
 import { TestPrivadoModal } from './components/TestPrivadoModal';
-import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
+import { accesoMaterialesTema9, cargarFlashcardsDocenteT9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -334,6 +334,19 @@ export const App: React.FC = () => {
   const [selectedTopicDetail, setSelectedTopicDetail] = useState<QfdosTopic | null>(null);
   const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string}|null>(null);
   const [testT9Abierto, setTestT9Abierto] = useState(false);
+  const correoFlashcardsDocenteT9 = selectedTopicDetail?.id === 'tema-09' && isProfesor ? user?.email : undefined;
+  const [flashcardsDocenteT9, setFlashcardsDocenteT9] = useState<{email: string; cards: NonNullable<QfdosTopic['flashcards']>} | null>(null);
+  const [flashcardsDocenteT9Abiertas, setFlashcardsDocenteT9Abiertas] = useState(false);
+  useEffect(() => {
+    setFlashcardsDocenteT9(null);
+    setFlashcardsDocenteT9Abiertas(false);
+    if (!correoFlashcardsDocenteT9) return;
+    const control = new AbortController();
+    void cargarFlashcardsDocenteT9(control.signal).then(cards => {
+      if (!control.signal.aborted && cards) setFlashcardsDocenteT9({email: correoFlashcardsDocenteT9, cards});
+    });
+    return () => control.abort();
+  }, [correoFlashcardsDocenteT9]);
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' && !isProfesor ? user?.email : undefined;
   useEffect(() => {
     setTestT9Abierto(false);
@@ -859,7 +872,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modals */}
-      {selectedTopicDetail && !testT9Abierto && (
+      {selectedTopicDetail && !testT9Abierto && !flashcardsDocenteT9Abiertas && (
         <TopicDetailModal
           topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
@@ -881,6 +894,7 @@ export const App: React.FC = () => {
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
           onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
           onAbrirTestTema9={emailTestT9 && revisionTestT9?.email === emailTestT9 ? () => setTestT9Abierto(true) : undefined}
+          onAbrirFlashcardsDocenteTema9={correoFlashcardsDocenteT9 && flashcardsDocenteT9?.email === correoFlashcardsDocenteT9 ? () => setFlashcardsDocenteT9Abiertas(true) : undefined}
           onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
@@ -924,6 +938,9 @@ export const App: React.FC = () => {
       )}
       {testPrivadoAbierto && privadoT7 && (
         <TestPrivadoModal datos={privadoT7} onClose={() => setTestPrivadoAbierto(false)} />
+      )}
+      {flashcardsDocenteT9Abiertas && selectedTopicDetail?.id === 'tema-09' && flashcardsDocenteT9 && flashcardsDocenteT9.email === correoFlashcardsDocenteT9 && (
+        <FlashcardsModal topic={{ ...selectedTopicDetail, flashcards: flashcardsDocenteT9.cards }} privado onClose={() => setFlashcardsDocenteT9Abiertas(false)} />
       )}
       {selectedFlashcardsTopic && (
         <FlashcardsModal topic={conPrivado(selectedFlashcardsTopic)} privado={!!privadoT7 && selectedFlashcardsTopic.id === 'tema-07'} onClose={() => setSelectedFlashcardsTopic(null)} />

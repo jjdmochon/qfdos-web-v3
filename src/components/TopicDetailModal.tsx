@@ -62,6 +62,7 @@ interface TopicDetailModalProps {
   onReintentarAudioPrivado?: () => void;
   onCargarAudioTema9?: () => void;
   onAbrirTestTema9?: () => void;
+  onAbrirFlashcardsDocenteTema9?: () => void;
 }
 
 export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
@@ -76,7 +77,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onEditTopicInCms,
   onReintentarAudioPrivado,
   onCargarAudioTema9,
-  onAbrirTestTema9
+  onAbrirTestTema9,
+  onAbrirFlashcardsDocenteTema9
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
@@ -923,6 +925,16 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                             <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:12, lineHeight:1.45 }}>Cuatro modelos de 15 preguntas. El servidor corrige y registra tu nota en la hoja del curso.</p>
                           </div>
                           <button type="button" onClick={onAbrirTestTema9} className="btn btn-sm btn-primary" style={{ width:'100%', justifyContent:'center', fontWeight:700 }}>Realizar el Examen (15 Preguntas)</button>
+                        </section>
+                      )}
+
+                      {topic.id === 'tema-09' && onAbrirFlashcardsDocenteTema9 && (
+                        <section className="qfdos-card card-teal resource-card is-active">
+                          <div>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', color: 'var(--text-title)' }}><Layers size={17} /> 6. Flashcards</strong>
+                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.45 }}>22 fichas de repaso. Vista privada del docente, sin registrar el progreso.</p>
+                          </div>
+                          <button type="button" className="btn btn-sm btn-teal" onClick={onAbrirFlashcardsDocenteTema9} style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}>Practicar Flashcards</button>
                         </section>
                       )}
 

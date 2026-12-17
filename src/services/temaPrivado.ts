@@ -144,6 +144,32 @@ function dataUrl(imagenes: Record<string, { mime?: unknown; base64?: unknown }>,
   return `data:image/png;base64,${i.base64}`;
 }
 
+/** Flashcards T9: lector separado de los tests; solo en memoria, solo titular. */
+export async function cargarFlashcardsDocenteT9(signal?: AbortSignal): Promise<Flashcard[] | null> {
+  const anterior = getSesion();
+  if (!anterior || anterior.rol !== 'profesor' || anterior.institucional !== true) return null;
+  const revision = 'revision-decision2-20261217';
+  const c = await llamar({ op: 'flashcards', temaId: 'tema-09', revision }, 60000, signal);
+  if (!c || signal?.aborted || getSesion()?.email !== anterior.email || c.revision !== revision || !Array.isArray(c.flashcards) || c.flashcards.length !== 22 || !c.imagenes || typeof c.imagenes !== 'object') return null;
+  const imagenes = c.imagenes as Record<string, { mime?: unknown; base64?: unknown }>;
+  const fotos = new Set<string>();
+  try {
+    const cards = (c.flashcards as Flashcard[]).map((f, i) => {
+      if (f.id !== `fc-09-${String(i + 1).padStart(2, '0')}` || f.topicId !== 'tema-09' || typeof f.front !== 'string' || typeof f.back !== 'string' || !Array.isArray(f.structures)) throw new Error('formato');
+      const structures = f.structures.map(x => {
+        const n = String(x.imagePath || '');
+        if (!/^estructuras\/tema-09\/[A-Za-z0-9_-]+\.png$/.test(n) || !Object.prototype.hasOwnProperty.call(imagenes, n)) throw new Error('estructura');
+        const im = imagenes[n];
+        if (im.mime !== 'image/png' || !esTexto(im.base64) || !BASE64.test(im.base64) || !im.base64.startsWith('iVBORw0KGgo')) throw new Error('PNG');
+        fotos.add(n);
+        return { ...x, imagePath: `data:image/png;base64,${im.base64}` };
+      });
+      return { ...f, structures };
+    });
+    return fotos.size === 21 ? cards : null;
+  } catch { return null; }
+}
+
 /** Temas con modelos de examen privados (solo docente). El Tema 7 conserva además tests propios, flashcards y podcast. */
 export const TEMAS_MODELOS_DOCENTE = ['tema-01', 'tema-02', 'tema-03', 'tema-04', 'tema-05', 'tema-06'];
 
