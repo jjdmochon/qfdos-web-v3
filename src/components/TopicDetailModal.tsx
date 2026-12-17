@@ -61,6 +61,7 @@ interface TopicDetailModalProps {
   /** Vista privada del Tema 7: vuelve a descargar el podcast si falló */
   onReintentarAudioPrivado?: () => void;
   onCargarAudioTema9?: () => void;
+  onAbrirTestTema9?: () => void;
 }
 
 export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
@@ -74,7 +75,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onUpdateTopic,
   onEditTopicInCms,
   onReintentarAudioPrivado,
-  onCargarAudioTema9
+  onCargarAudioTema9,
+  onAbrirTestTema9
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
@@ -912,6 +914,16 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                             </span>
                           )}
                         </div>
+                      )}
+
+                      {topic.id === 'tema-09' && onAbrirTestTema9 && (
+                        <section className="qfdos-card card-amber resource-card is-active">
+                          <div>
+                            <strong style={{ display:'flex', alignItems:'center', gap:8, fontSize:'0.88rem', color:'var(--text-title)' }}><HelpCircle size={17}/> 5. Test de Autoevaluación</strong>
+                            <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:12, lineHeight:1.45 }}>Cuatro modelos de 15 preguntas. El servidor corrige y registra tu nota en la hoja del curso.</p>
+                          </div>
+                          <button type="button" onClick={onAbrirTestTema9} className="btn btn-sm btn-primary" style={{ width:'100%', justifyContent:'center', fontWeight:700 }}>Realizar el Examen (15 Preguntas)</button>
+                        </section>
                       )}
 
                       {/* 5. Examen Oficial del Tema (Modelo A en modo examen + Google Sheets) */}

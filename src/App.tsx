@@ -49,6 +49,8 @@ import { FirSimulatorModal } from './components/FirSimulatorModal';
 import { AdminCmsModal } from './components/AdminCmsModal';
 import { Model3DViewerModal } from './components/Model3DViewerModal';
 import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
+import { Tema9TestModal } from './components/Tema9TestModal';
+import { estadoTema9Test } from './services/tema9Test';
 import type { TemaCartas } from './components/cartas';
 import { LimiteDeError } from './components/LimiteDeError';
 import { AvisoGrabacionTests } from './components/AvisoGrabacionTests';
@@ -330,6 +332,17 @@ export const App: React.FC = () => {
 
   // Modal states
   const [selectedTopicDetail, setSelectedTopicDetail] = useState<QfdosTopic | null>(null);
+  const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string}|null>(null);
+  const [testT9Abierto, setTestT9Abierto] = useState(false);
+  const emailTestT9 = selectedTopicDetail?.id === 'tema-09' && !isProfesor ? user?.email : undefined;
+  useEffect(() => {
+    setTestT9Abierto(false);
+    setRevisionTestT9(null);
+    if (!emailTestT9) return;
+    const c = new AbortController();
+    void estadoTema9Test(c.signal).then(rev => { if (!c.signal.aborted && rev) setRevisionTestT9({email:emailTestT9,rev}); });
+    return () => c.abort();
+  }, [emailTestT9]);
   const [topicInitialTab, setTopicInitialTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas' | undefined>();
   const [selectedQuizTopic, setSelectedQuizTopic] = useState<QfdosTopic | null>(null);
   const [selectedFlashcardsTopic, setSelectedFlashcardsTopic] = useState<QfdosTopic | null>(null);
@@ -846,7 +859,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modals */}
-      {selectedTopicDetail && (
+      {selectedTopicDetail && !testT9Abierto && (
         <TopicDetailModal
           topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
@@ -867,9 +880,13 @@ export const App: React.FC = () => {
           onOpenFlashcards={t => { if (!flashcardsHabilitadas(t, isProfesor)) return; setSelectedTopicDetail(null); setSelectedFlashcardsTopic(t); }}
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
           onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
+          onAbrirTestTema9={emailTestT9 && revisionTestT9?.email === emailTestT9 ? () => setTestT9Abierto(true) : undefined}
           onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
+      )}
+      {testT9Abierto && revisionTestT9 && revisionTestT9.email === emailTestT9 && (
+        <Tema9TestModal revision={revisionTestT9.rev} nombre={user?.name || ''} onClose={() => setTestT9Abierto(false)} />
       )}
       {selectedQuizTopic && (
         <QuizModal topic={selectedQuizTopic} onClose={() => setSelectedQuizTopic(null)} />
