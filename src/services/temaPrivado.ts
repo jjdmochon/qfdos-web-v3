@@ -12,6 +12,7 @@
 import { getSesion, tokenSesion, renovarSiHaceFalta, esSesionInvalida } from './sesion';
 import { senalConLimite } from './googleSheetsService';
 import type { Flashcard, TestQuestion } from '../data/qfdosData';
+import {pngCDNT9,textoCDNT9} from './tema9CDN';
 
 const WEBAPP_URL = (import.meta.env.VITE_PRACTICAS_WEBAPP_URL ?? '').trim();
 const NOMBRE_IMAGEN = /^[A-Za-z0-9_.-]{1,120}\.png$/i;
@@ -144,14 +145,6 @@ function dataUrl(imagenes: Record<string, { mime?: unknown; base64?: unknown }>,
   return `data:image/png;base64,${i.base64}`;
 }
 
-/** Consulta disponibilidad sin descargar las tarjetas o imágenes. */
-export async function flashcardsEstudioT9Disponibles(signal?: AbortSignal): Promise<boolean> {
-  const email = getSesion()?.email;
-  if (!email) return false;
-  const c = await llamar({op:'flashcardsEstado',temaId:'tema-09'}, 12000, signal);
-  return !signal?.aborted && getSesion()?.email===email && c?.revision==='revision-decision2-20261217';
-}
-
 const REV_FC_T9='revision-decision2-20261217';
 const ESTRUCTURA_FC_T9=/^estructuras\/tema-09\/[A-Za-z0-9_-]+\.png$/;
 function validarFlashcardsTema9(c:Record<string,unknown>|null):Flashcard[] | null {
@@ -179,19 +172,21 @@ function anexarImagenesTema9(cards:Flashcard[], raw:unknown):Flashcard[] | null 
   return cards.map(f=>({...f,structures:f.structures?.map(x=>({...x,imagePath:`data:image/png;base64,${imagenes[x.imagePath!].base64}`}))}));
 }
 export async function cargarTextoFlashcardsT9(signal:AbortSignal) {
-  const p={temaId:'tema-09',revision:REV_FC_T9};
-  let c=await llamar({...p,op:'flashcardsTexto'},18000,signal);
-  if(signal.aborted) return null;
-  if(c) {const texto=validarFlashcardsTema9(c);return texto?{texto,completas:null}:null;}
-  // Compatibilidad con la versión anterior, manteniendo los mismos controles.
-  c=await llamar({...p,op:'flashcards'},37000,signal);
-  const texto=validarFlashcardsTema9(c);
-  const completas=texto && anexarImagenesTema9(texto,c?.imagenes);
-  return texto&&completas ? {texto,completas} : null;
+  const texto=validarFlashcardsTema9(await textoCDNT9('fichas','texto',signal));
+  return texto?{texto,completas:null}:null;
 }
-export async function cargarImagenesFlashcardsT9(texto:Flashcard[],signal:AbortSignal) {
-  const c=await llamar({temaId:'tema-09',revision:REV_FC_T9,op:'flashcardsImagenes'},33000,signal);
-  return c?.revision===REV_FC_T9 ? anexarImagenesTema9(texto,c.imagenes) : null;
+export async function cargarImagenesFlashcardsT9(texto:Flashcard[],signal:AbortSignal,alCargar?:(n:string,url:string)=>void) {
+  const refs=[...new Set(texto.flatMap(f=>(f.structures||[]).map(s=>s.imagePath!)))];
+  const out: Record<string,unknown>={};
+  // Las primeras tarjetas tienen prioridad; no competir con 21 archivos a la vez.
+  for(let i=0;i<refs.length;i+=5){
+    if(signal.aborted)return null;
+    await Promise.all(refs.slice(i,i+5).map(async n=>{
+      const image=await pngCDNT9('fichas',n.slice(n.lastIndexOf('/')+1),signal);
+      if(image&&!signal.aborted){out[n]=image;alCargar?.(n,`data:image/png;base64,${image.base64}`);}
+    }));
+  }
+  return anexarImagenesTema9(texto,out);
 }
 /** Temas con modelos de examen privados (solo docente). El Tema 7 conserva además tests propios, flashcards y podcast. */
 export const TEMAS_MODELOS_DOCENTE = ['tema-01', 'tema-02', 'tema-03', 'tema-04', 'tema-05', 'tema-06'];

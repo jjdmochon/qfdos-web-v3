@@ -6,6 +6,7 @@ import {FlashcardsModal} from './FlashcardsModal';
 
 export function Tema9FlashcardsModal({topic,estudio,onClose}:{topic:QfdosTopic;estudio:boolean;onClose:()=>void}) {
   const [texto,setTexto]=useState<Flashcard[]|null>(null), [completas,setCompletas]=useState<Flashcard[]|null>(null);
+  const [imagenes,setImagenes]=useState<Record<string,string>>({});
   const [error,setError]=useState(false), [intento,setIntento]=useState(0);
   useEffect(()=>{
     const c=new AbortController();setError(false);
@@ -16,7 +17,7 @@ export function Tema9FlashcardsModal({topic,estudio,onClose}:{topic:QfdosTopic;e
         if(!primera) {setError(true);return;}
         if(primera.completas) {setCompletas(primera.completas);setTexto(primera.texto);return;}
         setTexto(primera.texto);
-        const final=await cargarImagenesFlashcardsT9(primera.texto,c.signal);
+        const final=await cargarImagenesFlashcardsT9(primera.texto,c.signal,(n,url)=>setImagenes(v=>({...v,[n]:url})));
         if(!c.signal.aborted) {if(final)setCompletas(final);else setError(true);}
       } catch {if(!c.signal.aborted)setError(true);}
     })();
@@ -25,7 +26,7 @@ export function Tema9FlashcardsModal({topic,estudio,onClose}:{topic:QfdosTopic;e
   },[intento]);
   const retry=()=>setIntento(x=>x+1);
   if(texto) {
-    const cards=completas??texto.map(f=>({...f,structures:f.structures?.map(s=>({...s,imagePath:undefined}))}));
+    const cards=completas??texto.map(f=>({...f,structures:f.structures?.map(s=>({...s,imagePath:s.imagePath?imagenes[s.imagePath]:undefined}))}));
     return <FlashcardsModal topic={{...topic,flashcards:cards}} privado repasoEstudio={estudio} onClose={onClose}
       estadoEstructuras={completas ? undefined : error?'error':'cargando'} onReintentarEstructuras={retry}/>;
   }

@@ -39,7 +39,7 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
 import { TestPrivadoModal } from './components/TestPrivadoModal';
-import { accesoMaterialesTema9, flashcardsEstudioT9Disponibles, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
+import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -51,6 +51,7 @@ import { Model3DViewerModal } from './components/Model3DViewerModal';
 import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
 import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
+import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
 import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
 import { verificarAccesoEvaluacion } from './services/accesoEvaluacion';
 import type { TemaCartas } from './components/cartas';
@@ -350,12 +351,22 @@ export const App: React.FC = () => {
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
   const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
   useEffect(() => {
-    setAvisoFlashcardsT9(null);
-    setTemaFlashcardsT9(null);
-    if (!emailTestT9) return;
-    const c=new AbortController();
-    void flashcardsEstudioT9Disponibles(c.signal).then(lista=>{if(!c.signal.aborted)setAvisoFlashcardsT9({email:emailTestT9,lista});});
-    return ()=>c.abort();
+    limpiarCDNT9();setAvisoFlashcardsT9(null);setTemaFlashcardsT9(null);
+    if(!emailTestT9)return;
+    const c=new AbortController();let timer:number|undefined;
+    let seMuestra=false;
+    const precalentar=async()=>{
+      const acceso=await autorizarCDNT9(c.signal);
+      if(c.signal.aborted)return;
+      if(acceso?.fichas)void textoCDNT9('fichas','texto',c.signal);
+      // No volver a mostrar material si el servidor acaba de renovar y denegar el acceso.
+      if(!acceso?.fichas&&seMuestra)setTemaFlashcardsT9(null);
+      seMuestra=acceso?.fichas===true;
+      setAvisoFlashcardsT9({email:emailTestT9,lista:seMuestra});
+      if(acceso)timer=window.setTimeout(()=>void precalentar(),10*60*1000+250);
+    };
+    void precalentar();
+    return ()=>{c.abort();window.clearTimeout(timer);limpiarCDNT9();};
   },[emailTestT9]);
   useEffect(() => {
     setTestT9Abierto(false);
