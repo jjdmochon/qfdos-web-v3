@@ -96,6 +96,7 @@ interface QuizModalProps {
   topic: QfdosTopic;
   onClose: () => void;
   onAttemptCompleted?: (attempt: QuizAttempt) => void;
+  permitirRegistro?: boolean;
 }
 
 export type QuizModelType = 
@@ -242,7 +243,8 @@ const MODELOS_TEMAS_TEST = [...MODELOS_TEMA3, ...MODELOS_TEMA4, ...MODELOS_TEMA5
 export const QuizModal: React.FC<QuizModalProps> = ({
   topic,
   onClose,
-  onAttemptCompleted
+  onAttemptCompleted,
+  permitirRegistro = true
 }) => {
   const { user, isProfesor } = useAuth();
 
@@ -401,7 +403,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
   const reenviarAHoja = () => {
     const intento = ultimoIntentoRef.current;
-    if (!intento) return;
+    if (!intento || !permitirRegistro) return;
     setSheetSubmitStatus('sending');
     submitAttemptToGoogleSheets(intento)
       .then(alTerminarEnvio)
@@ -991,6 +993,12 @@ export const QuizModal: React.FC<QuizModalProps> = ({
         timestamp: formattedTimestamp,
         answersDetail: answersDetail
       };
+
+      if (!permitirRegistro) {
+        setAvisoCorreccion('Práctica sin registro en la hoja del curso.');
+        setIsCompleted(true);
+        return;
+      }
 
       // Save to localStorage under both keys
       try {

@@ -48,7 +48,7 @@ export interface TemaPrivado {
 async function llamar(cuerpo: Record<string, unknown>, ms: number, signal?: AbortSignal): Promise<Record<string, unknown> | null> {
   // Sesión de profesor salvo las tres operaciones de audio y acceso de Tema 9.
   const identidad = getSesion();
-  const audioTema9 = cuerpo.temaId === 'tema-09' && ['accesoMateriales', 'audioInfo', 'audioTrozo'].includes(String(cuerpo.op));
+  const audioTema9 = cuerpo.temaId === 'tema-09' && ['accesoMateriales', 'audioInfo', 'audioTrozo', 'flashcards', 'flashcardsEstado'].includes(String(cuerpo.op));
   if (!WEBAPP_URL || !identidad || (!audioTema9 && identidad.rol !== 'profesor')) return null;
   try {
     await renovarSiHaceFalta();
@@ -144,10 +144,18 @@ function dataUrl(imagenes: Record<string, { mime?: unknown; base64?: unknown }>,
   return `data:image/png;base64,${i.base64}`;
 }
 
-/** Flashcards T9: lector separado de los tests; solo en memoria, solo titular. */
+/** Consulta disponibilidad sin descargar las tarjetas o imágenes. */
+export async function flashcardsEstudioT9Disponibles(signal?: AbortSignal): Promise<boolean> {
+  const email = getSesion()?.email;
+  if (!email) return false;
+  const c = await llamar({op:'flashcardsEstado',temaId:'tema-09'}, 12000, signal);
+  return !signal?.aborted && getSesion()?.email===email && c?.revision==='revision-decision2-20261217';
+}
+
+/** Flashcards T9: lector de estudio independiente y solo en memoria. */
 export async function cargarFlashcardsDocenteT9(signal?: AbortSignal): Promise<Flashcard[] | null> {
   const anterior = getSesion();
-  if (!anterior || anterior.rol !== 'profesor' || anterior.institucional !== true) return null;
+  if (!anterior) return null;
   const revision = 'revision-decision2-20261217';
   const c = await llamar({ op: 'flashcards', temaId: 'tema-09', revision }, 60000, signal);
   if (!c || signal?.aborted || getSesion()?.email !== anterior.email || c.revision !== revision || !Array.isArray(c.flashcards) || c.flashcards.length !== 22 || !c.imagenes || typeof c.imagenes !== 'object') return null;

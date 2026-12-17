@@ -28,6 +28,8 @@ import {
 
 interface TemasSectionProps {
   topics: QfdosTopic[];
+  testT9Disponible?: boolean;
+  flashcardsT9Disponibles?: boolean;
   onSelectTopic: (topic: QfdosTopic, tab?: 'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas') => void;
   onOpenQuiz: (topic: QfdosTopic) => void;
   onOpenFlashcards: (topic: QfdosTopic) => void;
@@ -38,6 +40,8 @@ interface TemasSectionProps {
 
 export const TemasSection: React.FC<TemasSectionProps> = ({
   topics,
+  testT9Disponible,
+  flashcardsT9Disponibles,
   onSelectTopic,
   onOpenQuiz,
   onOpenFlashcards,
@@ -534,7 +538,14 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                   )}
                 </div>
 
-                {topic.id !== 'tema-00' && !isGeneral && !bloqueado && !test && !flashcards &&
+                {topic.id === 'tema-09' && !bloqueado && (testT9Disponible || flashcardsT9Disponibles) && (
+                  <div aria-label="Material de estudio del Tema 9" style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                    {testT9Disponible && <button type="button" className="btn btn-sm btn-outline" onClick={() => onSelectTopic(topic, 'sar')}>Test · 4 modelos</button>}
+                    {flashcardsT9Disponibles && <button type="button" className="btn btn-sm btn-outline" onClick={() => onSelectTopic(topic, 'sar')}>Flashcards · 22 fichas</button>}
+                  </div>
+                )}
+
+                {topic.id !== 'tema-00' && topic.id !== 'tema-09' && !isGeneral && !bloqueado && !test && !flashcards &&
                   (topic.testDisponible === false || topic.flashcardsDisponibles === false || topic.status === 'En Revisión') && (
                   <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>
                     Test y flashcards: disponibles próximamente.

@@ -36,12 +36,14 @@ interface FlashcardsModalProps {
   onClose: () => void;
   /** Vista docente privada: sin guardado local, sin sincronización con la cuenta y sin envío de opiniones */
   privado?: boolean;
+  repasoEstudio?: boolean;
 }
 
 export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   topic,
   onClose,
-  privado = false
+  privado = false,
+  repasoEstudio = false
 }) => {
   const { user } = useAuth();
 
@@ -292,7 +294,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
             <User size={13} color="var(--teal)" />
             <span>
               {privado
-                ? <><strong>Repaso privado del docente</strong> · sin registro ni envío: tus valoraciones no se guardan y se pierden al cerrar</>
+                ? <><strong>{repasoEstudio ? 'Repaso de estudio' : 'Repaso privado del docente'}</strong> · sin registro ni envío: tus valoraciones no se guardan y se pierden al cerrar</>
                 : <><strong>Repaso personal</strong> · no cuenta para la nota; al terminar puedes enviar al profesor tu opinión sobre la dificultad</>}
             </span>
           </div>
@@ -369,7 +371,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
                 </h4>
                 <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: '0 0 12px 0' }}>
                   {privado
-                    ? 'Las flashcards son para estudiar: no se califican y en esta vista privada no se guarda ni se envía nada.'
+                    ? (repasoEstudio ? 'Las flashcards no se califican. Este repaso no se guarda ni se envía.' : 'Las flashcards son para estudiar: no se califican y en esta vista privada no se guarda ni se envía nada.')
                     : 'Las flashcards son para estudiar: no se califican. Si quieres, envía al profesor qué tarjetas te han resultado difíciles.'}
                 </p>
 

@@ -39,7 +39,7 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
 import { TestPrivadoModal } from './components/TestPrivadoModal';
-import { accesoMaterialesTema9, cargarFlashcardsDocenteT9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
+import { accesoMaterialesTema9, cargarFlashcardsDocenteT9, flashcardsEstudioT9Disponibles, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -51,6 +51,7 @@ import { Model3DViewerModal } from './components/Model3DViewerModal';
 import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
 import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
+import { verificarAccesoEvaluacion } from './services/accesoEvaluacion';
 import type { TemaCartas } from './components/cartas';
 import { LimiteDeError } from './components/LimiteDeError';
 import { AvisoGrabacionTests } from './components/AvisoGrabacionTests';
@@ -247,6 +248,16 @@ const horaCompilacion = (() => {
 
 export const App: React.FC = () => {
   const { user, isAuthenticated, isProfesor } = useAuth();
+  const correoEvaluacion=user?.email;
+  const [accesoOficial,setAccesoOficial]=useState<{correo:string; permitido:boolean}|null>(null);
+  useEffect(()=>{
+    setAccesoOficial(null);
+    if(!correoEvaluacion || isProfesor) return;
+    const c=new AbortController();
+    void verificarAccesoEvaluacion(c.signal).then(permitido=>{if(!c.signal.aborted&&permitido!==null)setAccesoOficial({correo:correoEvaluacion,permitido});});
+    return ()=>c.abort();
+  },[correoEvaluacion,isProfesor]);
+  const puedeEvaluarse=isProfesor || (!!correoEvaluacion && accesoOficial?.correo===correoEvaluacion && accesoOficial.permitido);
 
   const initialRoute = useMemo(() => parseUrlHash(), []);
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
@@ -332,9 +343,9 @@ export const App: React.FC = () => {
 
   // Modal states
   const [selectedTopicDetail, setSelectedTopicDetail] = useState<QfdosTopic | null>(null);
-  const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string}|null>(null);
+  const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string;evaluado:boolean}|null>(null);
   const [testT9Abierto, setTestT9Abierto] = useState(false);
-  const correoFlashcardsDocenteT9 = selectedTopicDetail?.id === 'tema-09' && isProfesor ? user?.email : undefined;
+  const correoFlashcardsDocenteT9 = selectedTopicDetail?.id === 'tema-09' ? user?.email : undefined;
   const [flashcardsDocenteT9, setFlashcardsDocenteT9] = useState<{email: string; cards: NonNullable<QfdosTopic['flashcards']>} | null>(null);
   const [flashcardsDocenteT9Abiertas, setFlashcardsDocenteT9Abiertas] = useState(false);
   useEffect(() => {
@@ -347,13 +358,21 @@ export const App: React.FC = () => {
     });
     return () => control.abort();
   }, [correoFlashcardsDocenteT9]);
-  const emailTestT9 = selectedTopicDetail?.id === 'tema-09' && !isProfesor ? user?.email : undefined;
+  const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
+  const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
+  useEffect(() => {
+    setAvisoFlashcardsT9(null);
+    if (!emailTestT9) return;
+    const c=new AbortController();
+    void flashcardsEstudioT9Disponibles(c.signal).then(lista=>{if(!c.signal.aborted)setAvisoFlashcardsT9({email:emailTestT9,lista});});
+    return ()=>c.abort();
+  },[emailTestT9]);
   useEffect(() => {
     setTestT9Abierto(false);
     setRevisionTestT9(null);
     if (!emailTestT9) return;
     const c = new AbortController();
-    void estadoTema9Test(c.signal).then(rev => { if (!c.signal.aborted && rev) setRevisionTestT9({email:emailTestT9,rev}); });
+    void estadoTema9Test(c.signal).then(rev => { if (!c.signal.aborted && rev) setRevisionTestT9({email:emailTestT9,...rev}); });
     return () => c.abort();
   }, [emailTestT9]);
   const [topicInitialTab, setTopicInitialTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas' | undefined>();
@@ -835,6 +854,8 @@ export const App: React.FC = () => {
         {activeTab === 'temas' && (
           <TemasSection
             topics={topicsVista}
+            testT9Disponible={!!emailTestT9 && revisionTestT9?.email===emailTestT9}
+            flashcardsT9Disponibles={!!emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista}
             onSelectTopic={(topic, tab) => { 
               setTopicInitialTab(tab);
               setSelectedTopicDetail(topic); 
@@ -863,9 +884,8 @@ export const App: React.FC = () => {
           />
         )}
         {activeTab === 'evaluacion' && (
-          <EvaluationSection 
-            onOpenFirSimulator={() => setIsFirModalOpen(true)} 
-          />
+          puedeEvaluarse ? <EvaluationSection onOpenFirSimulator={() => setIsFirModalOpen(true)} /> :
+          <div className="qfdos-card" role="status">{accesoOficial?.permitido===false ? 'La evaluación del curso es solo para alumnado matriculado. Los materiales y los tests de práctica siguen disponibles.' : 'Comprobando el acceso a la evaluación. Si no carga, vuelve a iniciar sesión.'}</div>
         )}
         </div>
         </LimiteDeError>
@@ -894,16 +914,17 @@ export const App: React.FC = () => {
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
           onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
           onAbrirTestTema9={emailTestT9 && revisionTestT9?.email === emailTestT9 ? () => setTestT9Abierto(true) : undefined}
+          testTema9Evaluado={revisionTestT9?.evaluado}
           onAbrirFlashcardsDocenteTema9={correoFlashcardsDocenteT9 && flashcardsDocenteT9?.email === correoFlashcardsDocenteT9 ? () => setFlashcardsDocenteT9Abiertas(true) : undefined}
           onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
       )}
       {testT9Abierto && revisionTestT9 && revisionTestT9.email === emailTestT9 && (
-        <Tema9TestModal revision={revisionTestT9.rev} nombre={user?.name || ''} onClose={() => setTestT9Abierto(false)} />
+        <Tema9TestModal revision={revisionTestT9.rev} evaluado={revisionTestT9.evaluado} nombre={user?.name || ''} onClose={() => setTestT9Abierto(false)} />
       )}
       {selectedQuizTopic && (
-        <QuizModal topic={selectedQuizTopic} onClose={() => setSelectedQuizTopic(null)} />
+        <QuizModal topic={selectedQuizTopic} permitirRegistro={puedeEvaluarse} onClose={() => setSelectedQuizTopic(null)} />
       )}
       {eleccionTest && modelosDocente[eleccionTest.id] && (
         <div className="modal-overlay" onClick={() => setEleccionTest(null)}>
@@ -940,7 +961,7 @@ export const App: React.FC = () => {
         <TestPrivadoModal datos={privadoT7} onClose={() => setTestPrivadoAbierto(false)} />
       )}
       {flashcardsDocenteT9Abiertas && selectedTopicDetail?.id === 'tema-09' && flashcardsDocenteT9 && flashcardsDocenteT9.email === correoFlashcardsDocenteT9 && (
-        <FlashcardsModal topic={{ ...selectedTopicDetail, flashcards: flashcardsDocenteT9.cards }} privado onClose={() => setFlashcardsDocenteT9Abiertas(false)} />
+        <FlashcardsModal topic={{ ...selectedTopicDetail, flashcards: flashcardsDocenteT9.cards }} privado repasoEstudio={!isProfesor} onClose={() => setFlashcardsDocenteT9Abiertas(false)} />
       )}
       {selectedFlashcardsTopic && (
         <FlashcardsModal topic={conPrivado(selectedFlashcardsTopic)} privado={!!privadoT7 && selectedFlashcardsTopic.id === 'tema-07'} onClose={() => setSelectedFlashcardsTopic(null)} />

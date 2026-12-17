@@ -62,6 +62,7 @@ interface TopicDetailModalProps {
   onReintentarAudioPrivado?: () => void;
   onCargarAudioTema9?: () => void;
   onAbrirTestTema9?: () => void;
+  testTema9Evaluado?: boolean;
   onAbrirFlashcardsDocenteTema9?: () => void;
 }
 
@@ -78,6 +79,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onReintentarAudioPrivado,
   onCargarAudioTema9,
   onAbrirTestTema9,
+  testTema9Evaluado,
   onAbrirFlashcardsDocenteTema9
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
@@ -922,7 +924,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         <section className="qfdos-card card-amber resource-card is-active">
                           <div>
                             <strong style={{ display:'flex', alignItems:'center', gap:8, fontSize:'0.88rem', color:'var(--text-title)' }}><HelpCircle size={17}/> 5. Test de Autoevaluación</strong>
-                            <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:12, lineHeight:1.45 }}>Cuatro modelos de 15 preguntas. El servidor corrige y registra tu nota en la hoja del curso.</p>
+                            <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', marginBottom:12, lineHeight:1.45 }}>Cuatro modelos de 15 preguntas. {testTema9Evaluado === false ? 'Práctica con corrección, sin registrar nota.' : 'El servidor corrige y registra tu nota en la hoja del curso.'}</p>
                           </div>
                           <button type="button" onClick={onAbrirTestTema9} className="btn btn-sm btn-primary" style={{ width:'100%', justifyContent:'center', fontWeight:700 }}>Realizar el Examen (15 Preguntas)</button>
                         </section>
@@ -932,7 +934,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         <section className="qfdos-card card-teal resource-card is-active">
                           <div>
                             <strong style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', color: 'var(--text-title)' }}><Layers size={17} /> 6. Flashcards</strong>
-                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.45 }}>22 fichas de repaso. Vista privada del docente, sin registrar el progreso.</p>
+                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.45 }}>22 fichas de repaso, sin registrar el progreso.</p>
                           </div>
                           <button type="button" className="btn btn-sm btn-teal" onClick={onAbrirFlashcardsDocenteTema9} style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}>Practicar Flashcards</button>
                         </section>
