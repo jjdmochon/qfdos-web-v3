@@ -44,8 +44,9 @@ interface Historia {
   fecha?: string;
   video?: string;
   imagen?: string;
-  /** Crédito de la imagen, visible bajo el texto */
+  /** Crédito del medio, visible bajo el texto */
   credito?: string;
+  creditoUrl?: string;
   audio?: string;
   /** Cómo encaja el vídeo en el 9:16: vertical = cubrir, apaisado = contener */
   ajuste?: 'cubrir' | 'contener';
@@ -74,7 +75,7 @@ const SEGUNDOS_PODCAST = 30;
  * `scripts/preparar-historias.ps1` desde las carpetas de Drive; hasta que
  * estén en /historias la historia correspondiente no se muestra.
  */
-const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen?: string; /** Duración del extracto del vídeo podcast si no es la estándar (30 s). */ segundosVideoPodcast?: number; /** Póster propio de la historia «Vídeo podcast»; sin él sale el del episodio 1. */ posterVideoPodcast?: string }> = {
+const MEDIOS_TEMA: Record<string, { audioExtracto?: { ruta: string; segundos: number }; creditoClip?: { texto: string; url: string }; videoPodcast?: string; clip?: string; imagen?: string; /** Duración del extracto del vídeo podcast si no es la estándar (30 s). */ segundosVideoPodcast?: number; /** Póster propio de la historia «Vídeo podcast»; sin él sale el del episodio 1. */ posterVideoPodcast?: string }> = {
   'tema-01': {
     videoPodcast: 'historias/tema-01-video-podcast.mp4',
     clip: 'historias/tema-01-clip.mp4',
@@ -115,6 +116,18 @@ const MEDIOS_TEMA: Record<string, { videoPodcast?: string; clip?: string; imagen
     posterVideoPodcast: 'assets/Podcast/qfdos-podcast-ep08-16x9.jpg',
     clip: 'historias/tema-08-clip.mp4',
     imagen: 'historias/tema-08-brag.jpg'
+  },
+  'tema-09': {
+    clip: 'historias/tema-09-clip.mp4',
+    imagen: 'historias/tema-09-brag.jpg',
+    creditoClip: {
+      texto: 'Música: Happy Beats & Business Moves Vol. 12 · Sascha Ende · CC BY 4.0 (fragmento)',
+      url: 'https://ende.app/en/song/12881-happy-beats-business-moves-vol-12'
+    },
+    audioExtracto: { ruta: 'historias/tema-09-audio-extracto.mp3', segundos: 32 },
+    videoPodcast: 'historias/tema-09-video-podcast.mp4',
+    segundosVideoPodcast: 40,
+    posterVideoPodcast: 'assets/Podcast/qfdos-podcast-ep09-16x9.jpg'
   }
 };
 
@@ -203,7 +216,8 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
   // --- Un grupo por tema: cartel, clip, podcast de audio y vídeo podcast ---
   for (const t of topics) {
     const m = MEDIOS_TEMA[t.id];
-    const audio = t.audioPodcastUrl?.trim();
+    const extractoAudio = m?.audioExtracto;
+    const audio = extractoAudio?.ruta ?? t.audioPodcastUrl?.trim();
     const spotify = t.spotifyPodcastUrl?.startsWith('http') ? t.spotifyPodcastUrl : undefined;
     if (!m && !audio) continue;
 
@@ -216,7 +230,7 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       historias.push({
         id: `imagen-${t.id}`, grupo: t.id, fondo: 'marca', etiqueta: t.number,
         titulo: `${t.number} · ${t.title}`, imagen: resolver(m.imagen),
-        acciones: abrirTema, duracionMs: 6000
+        ajuste: extractoAudio ? 'contener' : undefined, acciones: abrirTema, duracionMs: 6000
       });
     }
     if (m?.clip) {
@@ -227,13 +241,13 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       historias.push({
         id: `clip-${t.id}`, grupo: t.id, fondo: 'marca', etiqueta: 'Clip',
         titulo: `${t.number} · ${t.title}`, texto: 'El clip completo del tema.',
-        video: resolver(m.clip), imagen: m.imagen ? resolver(m.imagen) : undefined, ajuste: 'cubrir',
-        requiere: m.clip, acciones: accionesClip, duracionMs: 12000
+        video: resolver(m.clip), imagen: m.imagen ? resolver(m.imagen) : undefined, ajuste: extractoAudio ? 'contener' : 'cubrir',
+        requiere: m.clip, acciones: accionesClip, duracionMs: 12000, credito: m.creditoClip?.texto, creditoUrl: m.creditoClip?.url
       });
     }
     if (audio) {
       const reproductor: Accion[] = [];
-      if (cb.onAbrirReproductor) {
+      if (!extractoAudio && cb.onAbrirReproductor) {
         reproductor.push({
           label: 'Escuchar el podcast completo',
           icono: 'audio',
@@ -254,17 +268,17 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       }
       if (spotify) {
         reproductor.push({
-          label: 'Escuchar en Spotify',
+          label: extractoAudio ? 'Ver el vídeo en Spotify' : 'Escuchar en Spotify',
           icono: 'spotify',
           href: spotify
         });
       }
       historias.push({
         id: `podcast-audio-${t.id}`, grupo: t.id, fondo: 'podcast', etiqueta: 'Podcast de audio',
-        titulo: `${t.number} · ${t.title}`, texto: t.audioPodcastName || t.subtitle,
-        imagen: m?.imagen ? resolver(m.imagen) : portadaPodcast,
-        audio: fuenteAudio(audio), maxSegundos: SEGUNDOS_PODCAST,
-        acciones: reproductor, duracionMs: SEGUNDOS_PODCAST * 1000
+        titulo: `${t.number} · ${t.title}`, texto: extractoAudio ? 'Fragmento del podcast de audio del tema.' : t.audioPodcastName || t.subtitle,
+        imagen: extractoAudio ? undefined : m?.imagen ? resolver(m.imagen) : portadaPodcast,
+        audio: fuenteAudio(audio), maxSegundos: extractoAudio?.segundos ?? SEGUNDOS_PODCAST,
+        requiere: extractoAudio?.ruta, acciones: reproductor, duracionMs: (extractoAudio?.segundos ?? SEGUNDOS_PODCAST) * 1000
       });
     }
     if (m?.videoPodcast) {
@@ -673,7 +687,9 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
           </span>
           <h2 className="hist-titulo">{historia.titulo}</h2>
           {historia.texto && <p className="hist-texto">{historia.texto}</p>}
-          {historia.credito && <span className="hist-credito">{historia.credito}</span>}
+          {historia.credito && (historia.creditoUrl
+            ? <a className="hist-credito" href={historia.creditoUrl} target="_blank" rel="noopener noreferrer">{historia.credito}</a>
+            : <span className="hist-credito">{historia.credito}</span>)}
           {historia.acciones.length > 0 && (
             <div className="hist-acciones">
               {historia.acciones.map(a => a.href ? (
@@ -728,7 +744,7 @@ export const HistoriasQfdos: React.FC<HistoriasQfdosProps> = ({ topics, resource
   const [ausentes, setAusentes] = useState<Set<string>>(new Set());
   useEffect(() => {
     const rutas = new Set<string>();
-    for (const m of Object.values(MEDIOS_TEMA)) [m.videoPodcast, m.clip].forEach(r => r && rutas.add(r));
+    for (const m of Object.values(MEDIOS_TEMA)) [m.videoPodcast, m.clip, m.audioExtracto?.ruta].forEach(r => r && rutas.add(r));
     let cancelado = false;
     Promise.all([...rutas].map(async r => {
       try {
