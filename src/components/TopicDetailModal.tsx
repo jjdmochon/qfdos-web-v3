@@ -60,6 +60,7 @@ interface TopicDetailModalProps {
   onEditTopicInCms?: (topicId: string) => void;
   /** Vista privada del Tema 7: vuelve a descargar el podcast si falló */
   onReintentarAudioPrivado?: () => void;
+  onCargarAudioTema9?: () => void;
 }
 
 export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
@@ -72,7 +73,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onOpenAdmet,
   onUpdateTopic,
   onEditTopicInCms,
-  onReintentarAudioPrivado
+  onReintentarAudioPrivado,
+  onCargarAudioTema9
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
@@ -771,6 +773,11 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               {hasAudio && hasSpotify ? 'Podcast de audio para escuchar en la web y vídeo podcast del episodio en Spotify.' : hasAudio ? 'Podcast de audio oficial con análisis de farmacóforos y mecanismos.' : 'Episodio de audio/vídeo oficial con explicaciones del profesor.'}
                             </p>
                           </div>
+                          {onCargarAudioTema9 && !topic.audioPrivado && !topic.audioPodcastUrl && (
+                            <button type="button" className="btn btn-sm btn-outline" onClick={onCargarAudioTema9} style={{ width: '100%', justifyContent: 'center', fontWeight: 700, marginBottom: '6px' }}>
+                              <Headphones size={13} /> Cargar podcast completo
+                            </button>
+                          )}
                           {hasPodcast ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                               {hasAudio ? (

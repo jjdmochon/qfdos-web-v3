@@ -39,7 +39,7 @@ import { CourseInfoSection } from './components/CourseInfoSection';
 import { QuizModal } from './components/QuizModal';
 import { FlashcardsModal } from './components/FlashcardsModal';
 import { TestPrivadoModal } from './components/TestPrivadoModal';
-import { cargarTemaPrivado, cargarAudioPrivado, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
+import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
 import { StudentQuestionModal } from './components/StudentQuestionModal';
 import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
 import { SearchModal } from './components/SearchModal';
@@ -244,7 +244,7 @@ const horaCompilacion = (() => {
 })();
 
 export const App: React.FC = () => {
-  const { isAuthenticated, isProfesor } = useAuth();
+  const { user, isAuthenticated, isProfesor } = useAuth();
 
   const initialRoute = useMemo(() => parseUrlHash(), []);
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
@@ -391,10 +391,24 @@ export const App: React.FC = () => {
   // Tema 9: SOLO audio privado. Sin tests ni flashcards privados para este tema.
   const [audioPrivadoT9, setAudioPrivadoT9] = useState<string | null>(null);
   const urlAudioT9 = useRef<string | null>(null);
-  // Estado del podcast privado del Tema 9 (solo en memoria, igual que en T7). Solo se muestra
-  // tras un audioInfo correcto del servidor: sin esa confirmación de titularidad, silencio total.
+  // Estado del podcast completo de Tema 9, solo en memoria. El servidor comprueba acceso.
   const [estadoAudioT9, setEstadoAudioT9] = useState<{ fase: 'cargando' | 'listo' | 'error'; hechos: number; total: number; mensaje?: string } | null>(null);
-  const [intentoAudioT9, setIntentoAudioT9] = useState(0);
+  const [permisoT9, setPermisoT9] = useState<{ email: string; audio: boolean; libro: boolean } | null>(null);
+  const [intentoAudioT9, setIntentoAudioT9] = useState<{ email: string; intento: number } | null>(null);
+  const identidadT9 = selectedTopicDetail?.id === 'tema-09' ? user?.email : undefined;
+  const audioT9Disponible = !!identidadT9 && permisoT9?.email === identidadT9 && permisoT9.audio;
+  useEffect(() => {
+    if (!identidadT9) return;
+    let vivo = true;
+    const control = new AbortController();
+    accesoMaterialesTema9(control.signal).then(acceso => {
+      if (vivo) setPermisoT9(acceso ? { email: identidadT9, ...acceso } : null);
+    });
+    return () => { vivo = false; control.abort(); setPermisoT9(null); setIntentoAudioT9(null); };
+  }, [identidadT9]);
+  const solicitarAudioT9 = () => {
+    if (audioT9Disponible && identidadT9) setIntentoAudioT9(prev => ({ email: identidadT9, intento: 1 + (prev?.intento ?? 0) }));
+  };
   const [testPrivadoAbierto, setTestPrivadoAbierto] = useState(false);
   // Modelos de examen privados de los Temas 1-6 (solo docente, solo en memoria; nunca en `topics`)
   const [modelosDocente, setModelosDocente] = useState<Record<string, TemaPrivado>>({});
@@ -460,35 +474,34 @@ export const App: React.FC = () => {
       setAudioPrivadoT7(null);
     };
   }, [hayPrivadoT7, intentoAudioT7]);
-  // Tema 9: la propia respuesta de audioInfo, que el servidor solo da al titular,
-  // actua de confirmacion de acceso. Si no es el titular, no hay audio configurado
-  // o falla la red, no se pinta nada (fallo silencioso: no se avisa a quien no es titular).
+  // Tema 9: comprueba acceso al abrir la ficha, pero no descarga hasta que se pulsa el botón.
   useEffect(() => {
-    if (!isProfesor) { setAudioPrivadoT9(null); setEstadoAudioT9(null); return; }
+    if (!audioT9Disponible || !intentoAudioT9 || intentoAudioT9.email !== identidadT9) return;
     let vivo = true;
-    // alProgreso solo se llama tras un audioInfo válido del servidor: ahí empieza el indicador.
-    // Si audioInfo falla (no titular, sin audio o red), no se pinta nada, como hasta ahora.
-    cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, 'tema-09').then(r => {
+    const control = new AbortController();
+    setEstadoAudioT9({ fase: 'cargando', hechos: 0, total: 0 });
+    cargarAudioPrivado((hechos, total) => { if (vivo) setEstadoAudioT9({ fase: 'cargando', hechos, total }); }, 'tema-09', control.signal).then(r => {
       if (!vivo) { if ('url' in r) URL.revokeObjectURL(r.url); return; }
       if ('url' in r) { urlAudioT9.current = r.url; setAudioPrivadoT9(r.url); setEstadoAudioT9({ fase: 'listo', hechos: 1, total: 1 }); }
-      else setEstadoAudioT9(prev => (prev && prev.fase === 'cargando' ? { fase: 'error', hechos: 0, total: 0, mensaje: r.error } : prev));
+      else setEstadoAudioT9({ fase: 'error', hechos: 0, total: 0, mensaje: r.error });
     });
     return () => {
       vivo = false;
+      control.abort();
       if (urlAudioT9.current) { URL.revokeObjectURL(urlAudioT9.current); urlAudioT9.current = null; }
       setAudioPrivadoT9(null);
       setEstadoAudioT9(null);
     };
-  }, [isProfesor, intentoAudioT9]);
+  }, [audioT9Disponible, identidadT9, intentoAudioT9]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
     if (t.id === 'tema-09') {
       // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
-      if (!audioPrivadoT9 && (!estadoAudioT9 || estadoAudioT9.fase === 'listo')) return t;
+      if (!audioT9Disponible || (!audioPrivadoT9 && (!estadoAudioT9 || estadoAudioT9.fase === 'listo'))) return t;
       return {
         ...t,
         audioPrivado: estadoAudioT9 && estadoAudioT9.fase !== 'listo' ? { fase: estadoAudioT9.fase, hechos: estadoAudioT9.hechos, total: estadoAudioT9.total, mensaje: estadoAudioT9.mensaje } : undefined,
         audioPodcastUrl: audioPrivadoT9 ?? t.audioPodcastUrl,
-        audioPodcastName: audioPrivadoT9 ? 'Tema 9: Podcast (vista privada)' : t.audioPodcastName
+        audioPodcastName: audioPrivadoT9 ? 'Tema 9: Podcast completo' : t.audioPodcastName
       };
     }
     if (!privadoT7 || t.id !== 'tema-07') return t;
@@ -503,7 +516,7 @@ export const App: React.FC = () => {
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
       audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
     };
-  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9]);
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9, audioT9Disponible]);
   const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {
@@ -514,7 +527,7 @@ export const App: React.FC = () => {
         ...t,
         audioPrivado: undefined,
         audioPodcastUrl: t.audioPodcastUrl?.startsWith('blob:') ? orig9?.audioPodcastUrl : t.audioPodcastUrl,
-        audioPodcastName: t.audioPodcastName === 'Tema 9: Podcast (vista privada)' ? orig9?.audioPodcastName : t.audioPodcastName
+        audioPodcastName: t.audioPodcastName === 'Tema 9: Podcast completo' ? orig9?.audioPodcastName : t.audioPodcastName
       };
     }
     if (t.id !== 'tema-07' || !privadoT7) return t;
@@ -853,7 +866,8 @@ export const App: React.FC = () => {
           onOpenQuiz={t => { if (!testHabilitado(t, isProfesor)) return; setSelectedTopicDetail(null); abrirTest(t); }}
           onOpenFlashcards={t => { if (!flashcardsHabilitadas(t, isProfesor)) return; setSelectedTopicDetail(null); setSelectedFlashcardsTopic(t); }}
           onOpenSpotifyPlayer={att => setSelectedSpotifyAttachment(att)}
-          onReintentarAudioPrivado={() => (selectedTopicDetail?.id === 'tema-09' ? setIntentoAudioT9(n => n + 1) : setIntentoAudioT7(n => n + 1))}
+          onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
+          onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
       )}

@@ -2,8 +2,8 @@
 // Vista docente privada del Tema 7 (tests, flashcards y podcast)
 //
 // El contenido vive en una carpeta privada de Drive y lo sirve Apps Script
-// (acción `temaPrivado`) solo a la sesión del profesor titular; el servidor lo
-// comprueba. Aquí no se guarda nada: ni localStorage, ni sessionStorage, ni
+// (acción `temaPrivado`) al profesor titular. El audio completo de Tema 9
+// admite también a matriculados, comprobados por el servidor. Aquí no se guarda nada: ni localStorage, ni sessionStorage, ni
 // caché del service worker. Todo vive en memoria mientras la pestaña esté
 // abierta. Ante cualquier respuesta que no sea la esperada se devuelve null y
 // la interfaz sigue mostrando lo público.
@@ -45,13 +45,15 @@ export interface TemaPrivado {
   flashcards: Flashcard[];
 }
 
-async function llamar(cuerpo: Record<string, unknown>, ms: number): Promise<Record<string, unknown> | null> {
-  // Solo con sesión de profesor; el servidor decide si es el titular
-  if (!WEBAPP_URL || getSesion()?.rol !== 'profesor') return null;
+async function llamar(cuerpo: Record<string, unknown>, ms: number, signal?: AbortSignal): Promise<Record<string, unknown> | null> {
+  // Sesión de profesor salvo las tres operaciones de audio y acceso de Tema 9.
+  const identidad = getSesion();
+  const audioTema9 = cuerpo.temaId === 'tema-09' && ['accesoMateriales', 'audioInfo', 'audioTrozo'].includes(String(cuerpo.op));
+  if (!WEBAPP_URL || !identidad || (!audioTema9 && identidad.rol !== 'profesor')) return null;
   try {
     await renovarSiHaceFalta();
     const sesion = tokenSesion();
-    if (!sesion) return null;
+    if (signal?.aborted || !sesion || (audioTema9 && getSesion()?.email !== identidad.email)) return null;
     const resp = await fetch(`${WEBAPP_URL}?accion=temaPrivado`, {
       method: 'POST',
       // text/plain evita la petición previa de CORS, que Apps Script no atiende
@@ -60,7 +62,7 @@ async function llamar(cuerpo: Record<string, unknown>, ms: number): Promise<Reco
       redirect: 'follow',
       cache: 'no-store',
       credentials: 'omit',
-      signal: senalConLimite(ms)
+      signal: senalConLimite(ms, signal)
     });
     const c = await resp.json().catch(() => null);
     if (!c || typeof c !== 'object' || esSesionInvalida(c)) return null;
@@ -142,15 +144,21 @@ export function preguntasComoTest(t: TemaPrivado): TestQuestion[] {
  */
 export type ResultadoAudio = { url: string } | { error: string };
 
+/** Comprueba acceso sin descargar el MP3 ni pedir la clave del libro. */
+export async function accesoMaterialesTema9(signal?: AbortSignal): Promise<{ audio: boolean; libro: boolean } | null> {
+  const c = await llamar({ op: 'accesoMateriales', temaId: 'tema-09' }, 15000, signal);
+  return c ? { audio: c.audio === true, libro: c.libro === true } : null;
+}
+
 /**
  * Descarga el audio por trozos. Informa del avance (`alProgreso(hechos, total)`) y, si
  * algo falla, devuelve un mensaje claro del paso que falló en lugar de un null mudo.
  */
-export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: number) => void, temaId?: string): Promise<ResultadoAudio> {
+export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: number) => void, temaId?: string, signal?: AbortSignal): Promise<ResultadoAudio> {
   // Sin `temaId` el servidor entiende Tema 7 (comportamiento original). El
   // servidor vuelve a comprobar la titularidad en cada peticion y falla cerrado.
   const extra = temaId ? { temaId } : {};
-  const info = await llamar({ op: 'audioInfo', ...extra }, 20000);
+  const info = await llamar({ op: 'audioInfo', ...extra }, 20000, signal);
   if (!info) return { error: 'El servidor no ha devuelto los datos del audio (audioInfo): no ha respondido a tiempo, la sesión ha caducado o el audio no está disponible.' };
   const trozos = Number(info.trozos);
   const tamano = Number(info.tamano);
@@ -159,7 +167,7 @@ export async function cargarAudioPrivado(alProgreso?: (hechos: number, total: nu
   const partes: Uint8Array[] = [];
   let total = 0;
   for (let n = 0; n < trozos; n++) {
-    const c = await llamar({ op: 'audioTrozo', n, ...extra }, 60000);
+    const c = await llamar({ op: 'audioTrozo', n, ...extra }, 60000, signal);
     if (!c) return { error: `Ha fallado la descarga del trozo ${n + 1} de ${trozos}: el servidor no ha respondido a tiempo o ha devuelto un error.` };
     if (!esTexto(c.base64) || !BASE64.test(c.base64)) return { error: `El trozo ${n + 1} de ${trozos} llegó con un formato no válido.` };
     const bin = atob(c.base64);
