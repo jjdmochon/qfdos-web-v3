@@ -160,7 +160,9 @@ export const RevisionRespuestas: React.FC<{
   answers: { [key: number]: number };
   /** El servidor ha corregido con claves distintas a las de esta versión de la web */
   claveDistinta?: boolean;
-}> = ({ questions, answers, claveDistinta = false }) => {
+  renderEnunciado?: (idx: number) => React.ReactNode;
+  renderOpcion?: (idx: number, opcion: number) => React.ReactNode;
+}> = ({ questions, answers, claveDistinta = false, renderEnunciado, renderOpcion }) => {
   const [soloFalladas, setSoloFalladas] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<LightboxImagePayload | null>(null);
 
@@ -275,15 +277,15 @@ export const RevisionRespuestas: React.FC<{
               </span>
             </div>
 
-            <Enunciado q={q} onExpand={setLightboxImage} />
+            {renderEnunciado ? renderEnunciado(idx) : <Enunciado q={q} onExpand={setLightboxImage} />}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {respondida ? (
-                <Opcion q={q} idx={marcada} rotulo="Tu respuesta" tinta={ESTILO[estado].tinta} onExpand={setLightboxImage} />
+                <><Opcion q={q} idx={marcada} rotulo="Tu respuesta" tinta={ESTILO[estado].tinta} onExpand={setLightboxImage} />{renderOpcion?.(idx, marcada)}</>
               ) : (
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>No marcaste ninguna opción.</div>
               )}
-              {estado !== 'acierto' && <Opcion q={q} idx={q.correctIndex} rotulo="Respuesta correcta" tinta="var(--ok-ink)" onExpand={setLightboxImage} />}
+              {estado !== 'acierto' && <><Opcion q={q} idx={q.correctIndex} rotulo="Respuesta correcta" tinta="var(--ok-ink)" onExpand={setLightboxImage} />{renderOpcion?.(idx, q.correctIndex)}</>}
             </div>
 
             {q.explanation && (

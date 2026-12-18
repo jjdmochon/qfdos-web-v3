@@ -1,3 +1,4 @@
+import { RevisionRespuestas } from "./RevisionRespuestas";
 import {useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle,GraduationCap,BarChart3,UserCheck,Play} from 'lucide-react';
 import {cuadernilloTema9,imagenesModeloT9,entregarTema9,corregirRespuestaEstudioT9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
@@ -81,6 +82,8 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
   const modeloActual=book?.modelo||modelo;
   const rel=tab==='quiz';
   const tabStyle=(on:boolean)=>({padding:'7px 8px',minWidth:0,justifyContent:'center',textAlign:'center' as const,background:on?'var(--surface)':'transparent',color:on?'var(--navy-ink)':'var(--text-muted)',fontWeight:on?800:600,fontSize:'.82rem',border:'1px solid transparent',borderTop:`3px solid ${on?'var(--navy)':'transparent'}`,borderRadius:'8px 8px 0 0',display:'inline-flex',gap:5,alignItems:'center',cursor:'pointer',flex:evaluado?'1 1 120px':'0 1 auto'});
+  const detalle = !estudio && book && nota?.revisionExamen ? new Map(nota.revisionExamen.map(d=>[d.id,d])) : null;
+  const repetir=()=>{setPos(0);setAns({});setNota(null);setErr('');setConfirm(false);attempt.current='';};
   const cerrar=()=>{if(state!=='submit')onClose();};
   return <div className="modal-overlay"><div className="modal-container" role="dialog" aria-modal="true" aria-label="Test de Autoevaluación Tema 9" style={{maxWidth:820,width:'100%'}}>
     <div className="modal-header" style={{borderBottom:'1px solid var(--border-color)',paddingBottom:12,flexShrink:0}}>
@@ -98,7 +101,15 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
       {!rel ? <section>
         <h3>Mis calificaciones · Tema 09</h3>
         {estadoRegistro==='load'?<p role="status">Consultando la hoja oficial…</p>:estadoRegistro==='error'?<p role="status">No se ha podido consultar el historial oficial. <button className="btn btn-sm btn-outline" onClick={()=>setIntentoRegistro(n=>n+1)}>Reintentar</button></p>:registros?.length?<ul style={{display:'grid',gap:8,paddingLeft:16}}>{registros.map(x=><li key={x.id}><strong>{x.modelName}</strong> · {format(x.score,1)}/10{x.timestamp&&Number.isFinite(Date.parse(x.timestamp))?` · ${new Date(x.timestamp).toLocaleDateString('es-ES')}`:''}</li>)}</ul>:<p>No hay intentos registrados en este tema.</p>}
-      </section>:nota?<section className="qfdos-card card-teal" style={{padding:18}} role="status"><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}: {format(nota.score,1)}/10</h3>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p><button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>{nota.registrada&&evaluado&&<button className="btn btn-sm btn-outline" onClick={()=>setTab('notas')} style={{marginLeft:6}}>Ver Mis Calificaciones</button>}</section>:
+      </section>:nota?<><section className="qfdos-card card-teal" style={{padding:18}} role="status"><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}: {format(nota.score,1)}/10</h3>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p>{estudio&&<button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>}</section>
+      {book && detalle && <RevisionRespuestas questions={book.preguntas.map(q=>({id:q.id,topicId:'tema-09',question:q.enunciado,options:q.opciones.map(o=>o.texto),correctIndex:detalle.get(q.id)!.correcta,explanation:detalle.get(q.id)!.explicacion}))} answers={Object.fromEntries(book.preguntas.map((q,i)=>[i,detalle.get(q.id)!.marcada]))} renderEnunciado={i=>figuras(book.preguntas[i].figuras)} renderOpcion={(i,o)=>figuras(book.preguntas[i].opciones[o].figuras)} />}
+      {!estudio&&!detalle&&<p role="status">El servidor confirmó el resultado, pero no devolvió el detalle de la revisión.</p>}
+      {!estudio&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}>
+      <button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>
+      {!estudio&&<button className="btn btn-sm btn-outline" onClick={repetir}>Repetir Intento</button>}
+      {nota.registrada&&evaluado&&<button className="btn btn-sm btn-outline" onClick={()=>setTab('notas')}>Ver Mis Calificaciones</button>}
+      {!estudio&&<button className="btn btn-sm btn-outline" onClick={cerrar}>Finalizar &amp; Cerrar</button>}
+      </div>}</>:
         !q?<section>
           <div style={{...panel,background:'linear-gradient(135deg, rgba(30,58,138,.06), rgba(13,148,136,.06))'}}><h3 style={{fontSize:'.98rem',display:'flex',gap:8,alignItems:'center',color:'var(--navy-ink)',margin:'0 0 7px'}}><UserCheck size={19}/>{registra?'Identificación Oficial del Alumno · Evaluación Continua':estudio?'Modo preparación · Estudio del Tema 9':'Modo examen · Simulación del Tema 9'}</h3><p style={{margin:0,fontSize:'.82rem',color:'var(--text-muted)'}}>{registra?'No se muestra la corrección durante el examen. El servidor corrige y registra la entrega oficial.':estudio?'Usa los mismos cuatro modelos y recibe la corrección de cada opción que elijas. No se guarda la nota ni las respuestas.':'Usa los mismos cuatro modelos sin corrección durante el intento. El resultado final no se guarda en la evaluación del curso.'}</p></div>
           {registra&&<div style={{...panel,display:'grid',gap:10,gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))'}}>

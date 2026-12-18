@@ -7,7 +7,8 @@ export type ModeloT9 = typeof MODELOS_T9[number];
 export type FiguraT9 = { alt: string; asset: string };
 export type PreguntaT9 = {id:string; numero:number; enunciado:string; figuras:FiguraT9[]; opciones:{texto:string;figuras:FiguraT9[]}[]};
 export type CuadernilloT9 = {rev:string; modelo:ModeloT9; preguntas:PreguntaT9[]; imagenes:Record<string, {mime:'image/png';base64:string}>};
-export type NotaT9 = {score:number;puntos:number;correctCount:number;mistakes:number;blanks:number;totalQuestions:15;fila?:number;registrada:boolean};
+export type RevisionItemT9 = {id:string;marcada:number;correcta:number;explicacion:string};
+export type NotaT9 = {score:number;puntos:number;correctCount:number;mistakes:number;blanks:number;totalQuestions:15;fila?:number;registrada:boolean;revisionExamen?:RevisionItemT9[]};
 
 async function llamada(url:string,datos:object,signal?:AbortSignal):Promise<Record<string,unknown> | null> {
   if (!url || signal?.aborted || !getSesion()) return null;
@@ -66,6 +67,14 @@ export async function entregarTema9(c:CuadernilloT9,selecciones:Record<string,nu
   const n=d as unknown as NotaT9;
   const registrada=d.registrada!==false;
   if(estudio&&registrada) return null;
+  const revisar = d.revisionExamen;
+  const ids = c.preguntas.map(q=>q.id);
+  const corresponde = (a:unknown): a is RevisionItemT9[] => {
+    if(!Array.isArray(a)||a.length!==15||new Set(a.map(x=>x?.id)).size!==15) return false;
+    return a.every(x=>x&&ids.includes(x.id)&&Number.isInteger(x.marcada)&&x.marcada>=-1&&x.marcada<=3&&Number.isInteger(x.correcta)&&x.correcta>=0&&x.correcta<=3&&typeof x.explicacion==='string'&&x.explicacion.length>=25&&x.explicacion.length<=1600)
+      && a.filter(x=>x.marcada<0).length===n.blanks && a.filter(x=>x.marcada===x.correcta).length===n.correctCount;
+  };
+  const revisionExamen = !estudio && corresponde(revisar) ? revisar : undefined;
   const filaValida=registrada ? typeof n.fila==='number'&&Number.isInteger(n.fila)&&n.fila>=2 : n.fila===undefined;
-  return n.totalQuestions===15 && filaValida && Number.isFinite(n.score)&&n.score>=0&&n.score<=10 && [n.correctCount,n.mistakes,n.blanks].every(x=>Number.isInteger(x)&&x>=0&&x<=15) && n.correctCount+n.mistakes+n.blanks===15 && n.puntos===n.correctCount-n.mistakes*.25 ? {...n,registrada} : null;
+  return n.totalQuestions===15 && filaValida && Number.isFinite(n.score)&&n.score>=0&&n.score<=10 && [n.correctCount,n.mistakes,n.blanks].every(x=>Number.isInteger(x)&&x>=0&&x<=15) && n.correctCount+n.mistakes+n.blanks===15 && n.puntos===n.correctCount-n.mistakes*.25 ? {...n,registrada,revisionExamen} : null;
 }
