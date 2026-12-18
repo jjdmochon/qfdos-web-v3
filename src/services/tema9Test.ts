@@ -37,7 +37,7 @@ function validarCuadernillo(d:Record<string,unknown>|null, modelo:ModeloT9, rev:
   const figuras=(x:unknown)=>Array.isArray(x)&&x.every(y=>typeof y?.alt==='string'&&typeof y.asset==='string'&&FIG.test(y.asset)&&(refs.add(y.asset),true));
   if (!Array.isArray(q)||q.length!==15||q.some((x,i)=>!x||x.numero!==1+i||x.id!==`t9-${modelo.toLowerCase()}-${String(i+1).padStart(2,'0')}`||typeof x.enunciado!=='string'||!figuras(x.figuras)||!Array.isArray(x.opciones)||x.opciones.length!==4||x.opciones.some(o=>!o||typeof o.texto!=='string'||!figuras(o.figuras)))) return null;
   const esperadas=[...refs];
-  if(esperadas.length>10) return null;
+  if(esperadas.length>(rev==='20261218-r3'?45:10)) return null;
   if(imagenesValidas(d.imagenes,esperadas)) return {cuadernillo:{rev,modelo,preguntas:q,imagenes:d.imagenes},esperadas:[]};
   const f=d.figuras;
   if (!Array.isArray(f)||f.length!==esperadas.length||new Set(f).size!==f.length||!esperadas.every(x=>f.includes(x))) return null;

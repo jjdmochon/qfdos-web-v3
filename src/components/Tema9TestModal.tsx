@@ -69,7 +69,15 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
     setCorrecciones(v=>{const n={...v};delete n[id];return n;});
   };
   const faltaFigura=!!q&&[...q.figuras,...q.opciones.flatMap(o=>o.figuras)].some(f=>!book?.imagenes[f.asset]);
-  const figuras=(xs:FiguraT9[])=>xs.map(f=>{const b=book?.imagenes[f.asset];return b ? <img key={f.asset} src={`data:${b.mime};base64,${b.base64}`} alt={f.alt} style={{height:'auto',maxHeight:200,maxWidth:'100%',objectFit:'contain',display:'block',margin:'6px auto'}}/> : <small key={f.asset} role="status" style={{display:'block',padding:'3px 0'}}>Estructura pendiente de carga.</small>;});
+  const figuras=(xs:FiguraT9[])=>xs.map((f,i)=>{
+    const b=book?.imagenes[f.asset];
+    const label=revision==='20261218-r3'&&f.alt.trim()!=='Estructura química'?f.alt.trim():'';
+    const key=`${f.asset}-${i}`;
+    return b ? <span key={key} style={{display:'block',margin:'6px 0',textAlign:'center'}}>
+      {label&&<span style={{display:'block',fontWeight:650,fontSize:'0.9rem'}}>{label}</span>}
+      <img src={`data:${b.mime};base64,${b.base64}`} alt={label?`Estructura ${label}`:f.alt} style={{height:'auto',maxHeight:200,maxWidth:'100%',objectFit:'contain',display:'block',margin:'6px auto'}}/>
+    </span> : <small key={key} role="status" style={{display:'block',padding:'3px 0'}}>Estructura pendiente de carga.</small>;
+  });
   const modeloActual=book?.modelo||modelo;
   const rel=tab==='quiz';
   const tabStyle=(on:boolean)=>({padding:'7px 8px',minWidth:0,justifyContent:'center',textAlign:'center' as const,background:on?'var(--surface)':'transparent',color:on?'var(--navy-ink)':'var(--text-muted)',fontWeight:on?800:600,fontSize:'.82rem',border:'1px solid transparent',borderTop:`3px solid ${on?'var(--navy)':'transparent'}`,borderRadius:'8px 8px 0 0',display:'inline-flex',gap:5,alignItems:'center',cursor:'pointer',flex:evaluado?'1 1 120px':'0 1 auto'});
