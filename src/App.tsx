@@ -935,6 +935,7 @@ export const App: React.FC = () => {
       {/* Modals */}
       {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && (
         <TopicDetailModal
+          key={selectedTopicDetail.id === 'tema-10' ? `tema-10:${emailT10 && materialesT10Para === emailT10 ? 'abierto' : 'cerrado'}` : undefined}
           topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
           onClose={() => {
