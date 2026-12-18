@@ -1,3 +1,4 @@
+import { Tema10Materiales } from './Tema10Materiales';
 import React, { useState, useEffect, useMemo } from 'react';
 import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
@@ -63,6 +64,9 @@ interface TopicDetailModalProps {
   libroTema9Disponible?: boolean;
   onCargarAudioTema9?: () => void;
   onAbrirTestTema9?: () => void;
+  onAbrirTestTema10?: () => void;
+  testTema10Evaluado?: boolean;
+  onReintentarTestTema10?: () => void;
   testTema9Evaluado?: boolean;
   estadoPermisoTestT9?: 'consultando'|'temporal';
   estadoPermisoFichasT9?: 'consultando'|'temporal';
@@ -85,6 +89,9 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   libroTema9Disponible,
   onCargarAudioTema9,
   onAbrirTestTema9,
+  onAbrirTestTema10,
+  testTema10Evaluado,
+  onReintentarTestTema10,
   testTema9Evaluado,
   estadoPermisoTestT9,
   estadoPermisoFichasT9,
@@ -606,6 +613,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                   return (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '14px' }}>
                       
+                      {topic.id!=='tema-10' && <>
                       {/* 1. Apuntes PDF */}
                       {(!soloEnlacesYCartas || hasNotes) && (
                       <div className={`qfdos-card card-teal resource-card ${hasNotes ? 'is-active' : 'is-inactive'}`}>
@@ -946,6 +954,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
+                      </>}
                       {topic.id === 'tema-09' && libroTema9Disponible && (
                         <div className="qfdos-card card-teal resource-card is-active">
                           <div><h4 style={{display:'flex',alignItems:'center',gap:8,fontSize:'0.85rem',fontWeight:800,marginBottom:8}}><BookOpen size={16}/> Libro interactivo 3D</h4>
@@ -954,6 +963,9 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
+                      {topic.id==='tema-10' && <Tema10Materiales/>}
+                      {topic.id==='tema-10' && onAbrirTestTema10 && <section className="qfdos-card card-amber resource-card is-active"><strong>Test de autoevaluación</strong><p>Cuatro modelos de 15 preguntas. {testTema10Evaluado?'El servidor corrige y registra la nota del examen.':'Práctica sin registro oficial.'}</p><button type="button" className="btn btn-sm btn-primary" onClick={onAbrirTestTema10}>Abrir test del Tema 10</button></section>}
+                      {topic.id==='tema-10' && !onAbrirTestTema10 && onReintentarTestTema10 && <button type="button" className="btn btn-sm btn-outline" onClick={onReintentarTestTema10}>Comprobar disponibilidad del test</button>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>

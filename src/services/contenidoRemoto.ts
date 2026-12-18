@@ -89,6 +89,15 @@ const PLANTILLAS_ANTIGUAS: Record<string, { subtitle: string; description: strin
 };
 
 function conTextoDelCodigo(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
+  // La hoja o la caché pueden conservar la ficha ADMET que no corresponde al Tema 10 impartido.
+  if (t.id === 'tema-10') {
+    const plantillaADMET = t.title === 'Transporte de Membrana & Perfil ADMET'
+      || t.subtitle?.startsWith('Transportadores ABC/SLC (P-gp, PEPT1)');
+    const pdbTargetId = t.pdbTargetId === '6QEX' ? undefined : t.pdbTargetId;
+    if (!plantillaADMET) return { ...t, pdbTargetId };
+    return { ...t, title: base.title, subtitle: base.subtitle, description: base.description,
+      keyConcepts: base.keyConcepts, pdbTargetId };
+  }
   const plantilla = PLANTILLAS_ANTIGUAS[t.id];
   if (!plantilla) return t;
   const subtituloAntiguo = !t.subtitle || t.subtitle === plantilla.subtitle;
@@ -127,6 +136,8 @@ export function normalizarTemas(topics: QfdosTopic[], publicadoEn?: string): Qfd
 }
 
 function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
+  // La ficha oficial viaja en el código; el acceso a T10 se calcula por sesión, no por la hoja antigua.
+  if (t.id === 'tema-10') return { ...base };
   if (t.id === 'tema-00') {
     return {
       ...base,

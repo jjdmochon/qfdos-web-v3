@@ -51,6 +51,8 @@ import { Model3DViewerModal } from './components/Model3DViewerModal';
 import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
 import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
+import { Tema10TestModal } from './components/Tema10TestModal';
+import { estadoTema10Test, materialesAbiertosTema10 } from './services/tema10Test';
 import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
 import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
 import { verificarAccesoEvaluacion } from './services/accesoEvaluacion';
@@ -347,6 +349,25 @@ export const App: React.FC = () => {
   const [selectedTopicDetail, setSelectedTopicDetail] = useState<QfdosTopic | null>(null);
   const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string;evaluado:boolean}|null>(null);
   const [testT9Abierto, setTestT9Abierto] = useState(false);
+  const [testT10Abierto,setTestT10Abierto]=useState(false);
+  const [testT10,setTestT10]=useState<{email:string;rev:string;evaluado:boolean}|null>(null);
+  const emailT10=selectedTopicDetail?.id==='tema-10'||activeTab==='temas'?user?.email:undefined;
+  const [actualizarT10,setActualizarT10]=useState(0);
+  const [materialesT10Para,setMaterialesT10Para]=useState<string|null>(null);
+  useEffect(()=>{
+    setMaterialesT10Para(null);
+    if(!emailT10)return;
+    const c=new AbortController();
+    void materialesAbiertosTema10(c.signal).then(open=>{if(!c.signal.aborted&&open)setMaterialesT10Para(emailT10);});
+    return()=>c.abort();
+  },[emailT10,actualizarT10]);
+  useEffect(()=>{
+    setTestT10(null);setTestT10Abierto(false);
+    if(!emailT10||selectedTopicDetail?.id!=='tema-10')return;
+    const c=new AbortController();
+    void estadoTema10Test(c.signal).then(r=>{if(!c.signal.aborted&&r.estado==='lista')setTestT10({email:emailT10,rev:r.datos.rev,evaluado:r.datos.evaluado});});
+    return()=>c.abort();
+  },[emailT10,selectedTopicDetail?.id,actualizarT10]);
   const [temaFlashcardsT9,setTemaFlashcardsT9] = useState<QfdosTopic|null>(null);
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
   const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
@@ -553,6 +574,7 @@ export const App: React.FC = () => {
     };
   }, [audioT9Disponible, identidadT9, intentoAudioT9]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
+    if (t.id === 'tema-10') return { ...t, status: emailT10 && materialesT10Para === emailT10 ? 'Publicado' : 'Próximamente' };
     if (t.id === 'tema-09') {
       // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
       if (!audioT9Disponible || (!audioPrivadoT9 && (!estadoAudioT9 || estadoAudioT9.fase === 'listo'))) return t;
@@ -576,10 +598,11 @@ export const App: React.FC = () => {
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
       audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
     };
-  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9, audioT9Disponible]);
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9, audioT9Disponible, emailT10, materialesT10Para]);
   const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {
+    if (t.id === 'tema-10') return { ...t, status: 'Próximamente' };
     if (t.id === 'tema-09') {
       if (!audioPrivadoT9 && !t.audioPrivado) return t;
       const orig9 = topics.find(x => x.id === 'tema-09');
@@ -605,6 +628,7 @@ export const App: React.FC = () => {
     };
   };
   const abrirTest = (t: QfdosTopic) => {
+    if(t.id==='tema-10') { if(emailT10 && testT10?.email===emailT10) setTestT10Abierto(true); return; }
     if(t.id==='tema-09') {if(emailTestT9 && revisionTestT9?.email===emailTestT9) setTestT9Abierto(true);return;}
     if (!testHabilitado(t, isProfesor)) return;
     if (t.id === 'tema-07' && privadoT7) setTestPrivadoAbierto(true);
@@ -909,7 +933,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modals */}
-      {selectedTopicDetail && !testT9Abierto && !temaFlashcardsT9 && (
+      {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && (
         <TopicDetailModal
           topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
@@ -933,6 +957,9 @@ export const App: React.FC = () => {
           onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
           onAbrirTestTema9={emailTestT9 && revisionTestT9?.email === emailTestT9 ? () => setTestT9Abierto(true) : undefined}
           testTema9Evaluado={revisionTestT9?.evaluado}
+          onAbrirTestTema10={emailT10 && testT10?.email===emailT10 ? () => setTestT10Abierto(true) : undefined}
+          testTema10Evaluado={testT10?.evaluado}
+          onReintentarTestTema10={emailT10 ? () => setActualizarT10(n=>n+1) : undefined}
           estadoPermisoTestT9={emailTestT9&&estadoPermisoTestT9?.email===emailTestT9 ? estadoPermisoTestT9.fase : undefined}
           estadoPermisoFichasT9={emailTestT9&&estadoPermisoFichasT9?.email===emailTestT9 ? estadoPermisoFichasT9.fase : undefined}
           onReintentarPermisoTestT9={()=>setReintentoTestT9(n=>n+1)}
@@ -944,6 +971,9 @@ export const App: React.FC = () => {
       )}
       {testT9Abierto && revisionTestT9 && revisionTestT9.email === emailTestT9 && (
         <Tema9TestModal revision={revisionTestT9.rev} evaluado={revisionTestT9.evaluado} nombre={user?.name || ''} correo={emailTestT9} onClose={() => setTestT9Abierto(false)} />
+      )}
+      {testT10Abierto && testT10 && emailT10 && testT10.email===emailT10 && (
+        <Tema10TestModal revision={testT10.rev} evaluado={testT10.evaluado} nombre={user?.name || ''} correo={emailT10} onClose={()=>setTestT10Abierto(false)}/>
       )}
       {selectedQuizTopic && (
         <QuizModal topic={selectedQuizTopic} permitirRegistro={puedeEvaluarse} onClose={() => setSelectedQuizTopic(null)} />

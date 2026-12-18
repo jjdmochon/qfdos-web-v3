@@ -233,6 +233,7 @@ export function enRevisionParaAlumnado(t: QfdosTopic, esDocente = false): boolea
 
 /** ¿Se puede abrir el test de este tema? */
 export function testHabilitado(t: QfdosTopic, esDocente = false): boolean {
+  if (t.id === 'tema-10') return false; // Solo la ruta protegida r6 puede abrir el banco.
   if (enRevisionParaAlumnado(t, esDocente)) return false;
   if (t.id === 'tema-01' || t.id === 'tema-02' || t.id === 'tema-03') return true;
   return t.testDisponible !== false && (t.testQuestions?.length ?? 0) > 0;
@@ -5964,95 +5965,33 @@ flashcards: [
     ]
   },
   {
-    id: 'tema-10',
-    number: 'Tema 10',
-    title: 'Transporte de Membrana & Perfil ADMET',
-    subtitle: 'Transportadores ABC/SLC (P-gp, PEPT1), Profármacos y Estabilidad CYP450',
-    description: 'Mecanismos de permeabilidad y transporte transmembrana en el diseño farmacéutico. Superfamilias de transportadores de eflujo ABC (Glicoproteína-P / MDR1, BCRP) y de influjo SLC (PEPT1, OATP, OCT). Estrategias de diseño de profármacos de absorción y targeting. Optimización de la estabilidad metabólica frente a isoformas de citocromo P450 (CYP3A4, CYP2D6, CYP2C9) y reducción de la inhibición del canal cardíaco hERG.',
-    keyConcepts: [
-      'Clasificación Biofarmacéutica (BCS: Clases I a IV)',
-      'Transportador de eflujo P-glicoproteína (P-gp / ABCB1) y resistencia a fármacos',
-      'Targeting al transportador de péptidos intestinal PEPT1 (Valaciclovir, Valganciclovir)',
-      'Reglas de Lipinski (Ro5) y extensiones de Veber para biodisponibilidad oral',
-      'Puntos calientes metabólicos (soft spots) de CYP450 y deuteración de fármacos',
-      'Riesgo de cardiotoxicidad por bloqueo del canal de potasio hERG'
+    "id": "tema-10",
+    "number": "Tema 10",
+    "title": "Transporte a través de membranas",
+    "subtitle": "Fármacos que actúan sobre canales iónicos y la bomba H⁺/K⁺",
+    "description": "Cómo se relaciona la estructura de los fármacos con su acción sobre canales de sodio, calcio y potasio y sobre la ATPasa gástrica.",
+    "keyConcepts": [
+        "Canal de Na⁺ dependiente de potencial: estados, puertas y filtro de selectividad",
+        "Anestésicos locales: estructura–actividad, forma protonada y bloqueo dependiente de uso",
+        "Bomba H⁺/K⁺ gástrica: activación del omeprazol e inhibidores",
+        "Canales de calcio: familias estructurales y síntesis de Hantzsch",
+        "Canales K-ATP: activadores y efecto vascular"
     ],
-    slideCount: 52,
-    pdbTargetId: '6QEX',
-    targetName: 'Glicoproteína P Humana (P-gp / ABCB1) en Estado de Eflujo',
-    status: 'Próximamente',
-    slidesPdfUrl: '',
-    slidesPdfName: 'Tema 10: Diapositivas Oficiales Transporte de Membrana y ADMET.pdf',
-    notesPdfUrl: '',
-    notesPdfName: 'Tema 10: Apuntes Magistrales de Transportadores y P-gp.pdf',
-    geminiNotebookUrl: '',
-    spotifyPodcastUrl: '',
-    drugs: [
-      {
-        name: 'Valaciclovir',
-        smiles: 'CC(C)[C@@H](C(=O)OCCOCN1C=NC2=C1N=C(NC2=O)N)N',
-        role: 'Profármaco éster L-valilo sustrato de PEPT1 con 55% de biodisponibilidad oral',
-        mw: 324.34,
-        logP: -1.38,
-        hbd: 3,
-        hba: 7,
-        tpsa: 128.8,
-        rotBonds: 7
-      },
-      {
-        name: 'Aciclovir',
-        smiles: 'C1=NC2=C(N1COCCO)N=C(NC2=O)N',
-        role: 'Fármaco antiviral libre con baja permeabilidad y absorción limitada (~15%)',
-        mw: 225.20,
-        logP: -1.56,
-        hbd: 3,
-        hba: 6,
-        tpsa: 102.5,
-        rotBonds: 3
-      },
-      {
-        name: 'Verapamilo',
-        smiles: 'COc1ccc(cc1OC)C(C#N)(C(C)C)CCCN(C)CCc2ccc(OC)c(OC)c2',
-        role: 'Inhibidor potente de Glicoproteína-P (P-gp)',
-        mw: 454.60,
-        logP: 3.79,
-        hbd: 0,
-        hba: 5,
-        tpsa: 63.9,
-        rotBonds: 13
-      }
-    ],
-    attachments: [],
-    testQuestions: [
-      {
-        id: 't10-q1',
-        topicId: 'tema-10',
-        block: 'Profármacos & PEPT1',
-        question: '¿Por qué la esterificación del aciclovir con L-valina (valaciclovir) incrementa su biodisponibilidad oral de un 15% a más del 55%?',
-        questionSmiles: 'CC(C)[C@@H](C(=O)OCCOCN1C=NC2=C1N=C(NC2=O)N)N',
-        options: [
-          'Porque el valaciclovir destruye la mucosa intestinal para difundir pasivamente.',
-          'Porque el resto L-valilo mimetiza un dipéptido natural y es reconocido como sustrato de alta afinidad por el transportador intestinal de influjo PEPT1 (SLC15A1).',
-          'Porque el valaciclovir inhibe irreversiblemente a la P-glicoproteína.',
-          'Porque el valaciclovir polimeriza en el estómago protegiéndose de la degradación.'
-        ],
-        correctIndex: 1,
-        explanation: 'El transportador de oligopéptidos PEPT1 reconoce dipéptidos y profármacos conjugados con aminoácidos como la L-valina. El valaciclovir es transportado activamente al interior del enterocito donde la enzima valaciclovirasa hidroliza el éster liberando aciclovir puro en sangre.',
-        difficulty: 'Medio'
-      }
-    ],
-    flashcards: [
-      {
-        id: 'fc-10-1',
-        topicId: 'tema-10',
-        concept: 'Criterios de Veber para Biodisponibilidad Oral',
-        front: '¿Cuáles son los 2 criterios clave de Veber que complementan la Regla de Lipinski para predecir buena biodisponibilidad oral?',
-        back: '1) Área de Superficie Polar Tópica (TPSA) <= 140 Å² (o <= 12 donadores + aceptores de enlaces de H).\n2) Número de enlaces rotables (RotBonds) <= 10.\nMoléculas que cumplen estos criterios presentan una tasa de permeabilidad membranar y biodisponibilidad significativamente mayor.',
-        difficulty: 'medium',
-        category: 'ADMET & Profiling'
-      }
-    ]
-  },
+    "slideCount": 37,
+    "status": "Próximamente",
+    "slidesPdfUrl": "",
+    "slidesPdfName": "Tema 10. QFDOS COMPLETA.pdf",
+    "notesPdfUrl": "",
+    "notesPdfName": "QFDOS Tema 10 Apuntes.pdf",
+    "geminiNotebookUrl": "",
+    "spotifyPodcastUrl": "",
+    "drugs": [],
+    "attachments": [],
+    "testQuestions": [],
+    "flashcards": [],
+    "testDisponible": false,
+    "flashcardsDisponibles": false
+},
   {
     id: 'tema-varios',
     number: 'Varios',

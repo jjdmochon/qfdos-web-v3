@@ -26,6 +26,11 @@ import {
   Settings
 } from 'lucide-react';
 
+const ESTRUCTURAS_OFICIALES_TARJETA: Record<string, { ruta: string; nombre: string; etiqueta?: string }> = {
+  'tema-06': { ruta: 'estructuras/tema-06/QFDOS-337_fentanilo.png', nombre: 'Fentanilo · Estructura química oficial ReShiki' },
+  'tema-10': { ruta: 'estructuras/tema-10/QFDOS-608_omeprazol.png', nombre: 'Omeprazol · Estructura química', etiqueta: 'Omeprazol' },
+};
+
 interface TemasSectionProps {
   topics: QfdosTopic[];
   libroT9Disponible?: boolean;
@@ -179,6 +184,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
 
           // Un tema sin publicar se muestra, para que se vea que existe y esta
           // por venir, pero sin acceso: el profesorado si entra, para prepararlo.
+          const estructuraOficial = ESTRUCTURAS_OFICIALES_TARJETA[topic.id];
           const esProximamente = topic.status === 'Próximamente';
           const bloqueado = esProximamente && !isProfesor;
           // En revisión el alumnado entra al tema, pero sin test ni flashcards
@@ -398,8 +404,8 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                   </div>
                 )}
 
-                {/* Estructura 2D del fármaco destacado (Tema 06: Fentanilo con render oficial ReShiki) */}
-                {topic.id === 'tema-06' ? (
+                {/* Estructura 2D del fármaco destacado */}
+                {estructuraOficial ? (
                   <div style={{ margin: '8px 0 12px', display: 'flex', justifyContent: 'center' }}>
                     <div
                       style={{
@@ -410,17 +416,19 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         borderRadius: 'var(--radius-md, 8px)',
                         padding: '6px',
                         display: 'flex',
+                        flexDirection: estructuraOficial.etiqueta ? 'column' : 'row',
                         alignItems: 'center',
                         justifyContent: 'center',
                         boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.03)'
                       }}
-                      title="Fentanilo (QFDOS-337) · Estructura química oficial ReShiki"
+                      title={estructuraOficial.nombre}
                     >
                       <img
-                        src={recurso('estructuras/tema-06/QFDOS-337_fentanilo.png')}
-                        alt="Fentanilo · Estructura química oficial ReShiki"
-                        style={{ maxHeight: '98px', maxWidth: '100%', objectFit: 'contain' }}
+                        src={recurso(estructuraOficial.ruta)}
+                        alt={estructuraOficial.nombre}
+                        style={{ maxHeight: estructuraOficial.etiqueta ? '78px' : '98px', maxWidth: '100%', objectFit: 'contain' }}
                       />
+                      {estructuraOficial.etiqueta && <span style={{ color: '#334155', fontSize: '0.72rem', fontWeight: 700 }}>{estructuraOficial.etiqueta}</span>}
                     </div>
                   </div>
                 ) : moleculaDeTarjeta(topic) && (

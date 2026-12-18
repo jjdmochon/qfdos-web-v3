@@ -201,7 +201,7 @@ const FirSimulatorContenido: React.FC<FirSimulatorModalProps> = ({
     { id: 'tema-07', label: 'Tema 07: Histaminérgico & Antiulcerosos' },
     { id: 'tema-08', label: 'Tema 08: Inhibidores enzimáticos farmacodinámicos I' },
     { id: 'tema-09', label: 'Tema 09: AINEs & Coxibs' },
-    { id: 'tema-10', label: 'Tema 10: ADMET & Farmacocinética' },
+    { id: 'tema-10', label: 'Tema 10: Transporte a través de membranas' },
     { id: 'quimica-farmaceutica-general', label: 'Química Farmacéutica General' },
     { id: 'quimica-organica', label: 'Química Orgánica FIR' }
   ];
