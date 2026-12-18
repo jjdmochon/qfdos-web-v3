@@ -1,3 +1,4 @@
+import type {PaquetesT9} from '../services/tema9TestCDN';
 import { RevisionRespuestas } from "./RevisionRespuestas";
 import {useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle,GraduationCap,BarChart3,UserCheck,Play} from 'lucide-react';
@@ -31,9 +32,22 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
     void leerCalificaciones(correo,12000,c.signal).then(r=>{if(!c.signal.aborted){if(r.motivo||!r.registros)setEstadoRegistro('error');else{setRegistros(r.registros.filter(x=>x.topicId==='tema-09'));setEstadoRegistro('idle');}}}).catch(()=>{if(!c.signal.aborted)setEstadoRegistro('error');});
     return()=>c.abort();
   },[evaluado,correo,tab,intentoRegistro]);
-  const cargarFiguras=async(m:ModeloT9,nombres:string[])=>{
+  const cargarFiguras=async(m:ModeloT9,nombres:string[],paquetes?:PaquetesT9,primera:string[]=[])=>{
     figRef.current?.abort(); const c=new AbortController();figRef.current=c;
-    setEstadoFig('load');const data=await imagenesModeloT9(m,revision,nombres,c.signal);if(c.signal.aborted)return;
+    setEstadoFig('load');
+    if(paquetes){
+      try {
+        const visibles=await paquetes.leer('primera',primera);
+        if(c.signal.aborted)return;
+        setBook(b=>b?.modelo===m?{...b,imagenes:visibles}:b);
+        const otras=nombres.filter(n=>!visibles[n]);setPendientes(otras);
+        const resto=await paquetes.leer('resto',otras);
+        if(c.signal.aborted)return;
+        setBook(b=>b?.modelo===m?{...b,imagenes:{...visibles,...resto}}:b);
+        setPendientes([]);setEstadoFig('idle');return;
+      } catch {if(c.signal.aborted)return;}
+    }
+    const data=await imagenesModeloT9(m,revision,nombres,c.signal);if(c.signal.aborted)return;
     if(!data){setEstadoFig('error');return;}
     setBook(b=>b?.modelo===m?{...b,imagenes:data}:b);setPendientes([]);setEstadoFig('idle');
   };
@@ -44,7 +58,11 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
     const r=await cuadernilloTema9(modelo,revision,c.signal);if(c.signal.aborted)return;
     setState('idle');if(!r){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a intentarlo.');return;}
     setBook(r.cuadernillo);setPos(0);setAns({});setNota(null);setCorrecciones({});correccionAbort.current.forEach(c=>c.abort());correccionAbort.current.clear();attempt.current='';setPendientes(r.esperadas);
-    if(r.esperadas.length)void cargarFiguras(modelo,r.esperadas);
+    if(r.esperadas.length){
+      const q1=r.cuadernillo.preguntas[0];
+      const primera=[...new Set([...q1.figuras,...q1.opciones.flatMap(o=>o.figuras)].map(x=>x.asset))];
+      void cargarFiguras(modelo,r.esperadas,r.paquetes,primera);
+    }
   };
   const submit=async()=>{
     if(!book||state==='submit'||pendientes.length)return;
@@ -130,7 +148,7 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
           {state==='load'&&<p role="status"><LoaderCircle size={16}/> Preparando las preguntas…</p>}
         </section>:
         <section><nav aria-label="Preguntas del modelo" style={{display:'flex',gap:5,flexWrap:'wrap'}}>{book!.preguntas.map((x,i)=><button key={x.id} type="button" className={`btn btn-sm ${i===pos?'btn-primary':ans[x.id]===undefined?'btn-outline':'btn-teal'}`} aria-current={i===pos?'step':undefined} onClick={()=>setPos(i)}>{x.numero}</button>)}</nav><p style={{fontWeight:700}}>{q.numero}/15 · {q.enunciado}</p>{figuras(q.figuras)}
-        {estadoFig!=='idle'&&<p role="status" style={{fontSize:'.8rem'}}>{estadoFig==='load'?'Las estructuras se están cargando en segundo plano. Puedes responder las preguntas de texto.':<>No se pudieron cargar las estructuras. <button className="btn btn-sm btn-outline" onClick={()=>void cargarFiguras(book!.modelo,pendientes)}>Reintentar imágenes</button></>}</p>}
+        {estadoFig!=='idle'&&<p role="status" style={{fontSize:'.8rem'}}>{estadoFig==='load'?'Las estructuras se están cargando en segundo plano. Puedes responder las preguntas de texto.':<>No se pudieron cargar las estructuras. <button className="btn btn-sm btn-outline" onClick={()=>void cargarFiguras(book!.modelo,[...new Set(book!.preguntas.flatMap(p=>[...p.figuras,...p.opciones.flatMap(o=>o.figuras)].map(f=>f.asset)))])}>Reintentar imágenes</button></>}</p>}
         <fieldset style={{border:0,padding:0,margin:0}} disabled={state==='submit'||state==='retry'||faltaFigura}><legend className="sr-only">Elige una respuesta o déjala en blanco</legend>{q.opciones.map((o,i)=><label key={i} className="qfdos-card" style={{display:'block',padding:'0.7rem',marginBottom:6,cursor:'pointer'}}><input type="radio" name={q.id} checked={ans[q.id]===i} onChange={()=>void elegir(q.id,i)}/> <strong>{'abcd'[i]})</strong> {o.texto}{figuras(o.figuras)}</label>)}<button className="btn btn-sm btn-outline" type="button" onClick={()=>borrar(q.id)}>Dejar en blanco</button></fieldset>
         {estudio&&correccionActual&&correccionActual.opcion===ans[q.id]&&<div role="status" className="qfdos-card" style={{padding:10,marginTop:7}}>
           {correccionActual.estado==='pendiente'?'Comprobando tu respuesta…':correccionActual.estado==='correcta'?'Respuesta correcta.':correccionActual.estado==='incorrecta'?'Respuesta incorrecta. Puedes volver a intentarlo.':<>No se ha podido comprobar tu respuesta. <button className="btn btn-sm btn-outline" type="button" onClick={()=>void elegir(q.id,correccionActual.opcion)}>Reintentar</button></>}

@@ -1,3 +1,4 @@
+import {abrirModeloT9CDN,type PaquetesT9} from './tema9TestCDN';
 import {consultarT9, type LecturaT9} from './lecturaT9';
 import { renovarSiHaceFalta, tokenSesion, getSesion } from './sesion';
 import { OFICIAL_SHEETS_WEBHOOK_URL, senalConLimite } from './googleSheetsService';
@@ -49,7 +50,12 @@ function validarCuadernillo(d:Record<string,unknown>|null, modelo:ModeloT9, rev:
   if (!Array.isArray(f)||f.length!==esperadas.length||new Set(f).size!==f.length||!esperadas.every(x=>f.includes(x))) return null;
   return {cuadernillo:{rev,modelo,preguntas:q,imagenes:{}},esperadas};
 }
-export async function cuadernilloTema9(modelo:ModeloT9,rev:string,signal?:AbortSignal) {
+export async function cuadernilloTema9(modelo:ModeloT9,rev:string,signal?:AbortSignal):Promise<(NonNullable<ReturnType<typeof validarCuadernillo>> & {paquetes?:PaquetesT9})|null> {
+  const cdn=await abrirModeloT9CDN(modelo,rev,signal);
+  if(cdn){
+    const valido=validarCuadernillo(cdn.datos,modelo,rev);
+    if(valido)return {...valido,paquetes:cdn.paquetes};
+  }
   if (!CMS) return null;
   const u=`${CMS}?accion=tema9Banco`;
   const d=await llamada(u,{op:'modeloTexto',modelo,revision:rev},signal);
