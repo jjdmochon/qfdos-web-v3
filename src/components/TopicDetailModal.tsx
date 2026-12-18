@@ -64,6 +64,10 @@ interface TopicDetailModalProps {
   onCargarAudioTema9?: () => void;
   onAbrirTestTema9?: () => void;
   testTema9Evaluado?: boolean;
+  estadoPermisoTestT9?: 'consultando'|'temporal';
+  estadoPermisoFichasT9?: 'consultando'|'temporal';
+  onReintentarPermisoTestT9?: () => void;
+  onReintentarPermisoFichasT9?: () => void;
   onAbrirFlashcardsDocenteTema9?: () => void;
 }
 
@@ -82,6 +86,10 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onCargarAudioTema9,
   onAbrirTestTema9,
   testTema9Evaluado,
+  estadoPermisoTestT9,
+  estadoPermisoFichasT9,
+  onReintentarPermisoTestT9,
+  onReintentarPermisoFichasT9,
   onAbrirFlashcardsDocenteTema9
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
@@ -946,6 +954,13 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
+                      {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
+                        <section className="qfdos-card card-amber resource-card" role="status">
+                          <strong>5. Test de Autoevaluación</strong>
+                          <p>{estadoPermisoTestT9==='consultando' ? 'Comprobando si el test está disponible…' : 'No se pudo comprobar el acceso al test.'}</p>
+                          {estadoPermisoTestT9==='temporal' && <button type="button" className="btn btn-sm btn-outline" onClick={onReintentarPermisoTestT9}>Reintentar cargar el test</button>}
+                        </section>
+                      )}
                       {topic.id === 'tema-09' && onAbrirTestTema9 && (
                         <section className="qfdos-card card-amber resource-card is-active">
                           <div>
@@ -956,6 +971,13 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </section>
                       )}
 
+                      {topic.id === 'tema-09' && !onAbrirFlashcardsDocenteTema9 && estadoPermisoFichasT9 && (
+                        <section className="qfdos-card card-teal resource-card" role="status">
+                          <strong>6. Flashcards</strong>
+                          <p>{estadoPermisoFichasT9==='consultando' ? 'Comprobando si las flashcards están disponibles…' : 'No se pudo comprobar el acceso a las flashcards.'}</p>
+                          {estadoPermisoFichasT9==='temporal' && <button type="button" className="btn btn-sm btn-outline" onClick={onReintentarPermisoFichasT9}>Reintentar cargar las flashcards</button>}
+                        </section>
+                      )}
                       {topic.id === 'tema-09' && onAbrirFlashcardsDocenteTema9 && (
                         <section className="qfdos-card card-teal resource-card is-active">
                           <div>

@@ -350,32 +350,43 @@ export const App: React.FC = () => {
   const [temaFlashcardsT9,setTemaFlashcardsT9] = useState<QfdosTopic|null>(null);
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
   const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
+  const [estadoPermisoFichasT9,setEstadoPermisoFichasT9]=useState<{email:string;fase:'consultando'|'temporal'}|null>(null);
+  const [estadoPermisoTestT9,setEstadoPermisoTestT9]=useState<{email:string;fase:'consultando'|'temporal'}|null>(null);
+  const [reintentoFichasT9,setReintentoFichasT9]=useState(0);
+  const [reintentoTestT9,setReintentoTestT9]=useState(0);
   useEffect(() => {
     limpiarCDNT9();setAvisoFlashcardsT9(null);setTemaFlashcardsT9(null);
+    setEstadoPermisoFichasT9(emailTestT9?{email:emailTestT9,fase:'consultando'}:null);
     if(!emailTestT9)return;
     const c=new AbortController();let timer:number|undefined;
     let seMuestra=false;
     const precalentar=async()=>{
       const acceso=await autorizarCDNT9(c.signal);
       if(c.signal.aborted)return;
-      if(acceso?.fichas)void textoCDNT9('fichas','texto',c.signal);
-      // No volver a mostrar material si el servidor acaba de renovar y denegar el acceso.
-      if(!acceso?.fichas&&seMuestra)setTemaFlashcardsT9(null);
-      seMuestra=acceso?.fichas===true;
-      setAvisoFlashcardsT9({email:emailTestT9,lista:seMuestra});
-      if(acceso)timer=window.setTimeout(()=>void precalentar(),10*60*1000+250);
+      const fichas=acceso.estado==='lista'&&acceso.datos.fichas;
+      if(fichas)void textoCDNT9('fichas','texto',c.signal);
+      if(!fichas&&seMuestra)setTemaFlashcardsT9(null);
+      seMuestra=fichas;
+      setAvisoFlashcardsT9({email:emailTestT9,lista:fichas});
+      setEstadoPermisoFichasT9(acceso.estado==='temporal'?{email:emailTestT9,fase:'temporal'}:null);
+      if(fichas)timer=window.setTimeout(()=>void precalentar(),10*60*1000+250);
     };
     void precalentar();
     return ()=>{c.abort();window.clearTimeout(timer);limpiarCDNT9();};
-  },[emailTestT9]);
+  },[emailTestT9,reintentoFichasT9]);
   useEffect(() => {
     setTestT9Abierto(false);
     setRevisionTestT9(null);
+    setEstadoPermisoTestT9(emailTestT9?{email:emailTestT9,fase:'consultando'}:null);
     if (!emailTestT9) return;
     const c = new AbortController();
-    void estadoTema9Test(c.signal).then(rev => { if (!c.signal.aborted && rev) setRevisionTestT9({email:emailTestT9,...rev}); });
+    void estadoTema9Test(c.signal).then(r => {
+      if(c.signal.aborted)return;
+      if(r.estado==='lista')setRevisionTestT9({email:emailTestT9,...r.datos});
+      setEstadoPermisoTestT9(r.estado==='temporal'?{email:emailTestT9,fase:'temporal'}:null);
+    });
     return () => c.abort();
-  }, [emailTestT9]);
+  }, [emailTestT9,reintentoTestT9]);
   const [topicInitialTab, setTopicInitialTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas' | undefined>();
   const [selectedQuizTopic, setSelectedQuizTopic] = useState<QfdosTopic | null>(null);
   const [selectedFlashcardsTopic, setSelectedFlashcardsTopic] = useState<QfdosTopic | null>(null);
@@ -922,6 +933,10 @@ export const App: React.FC = () => {
           onCargarAudioTema9={audioT9Disponible ? solicitarAudioT9 : undefined}
           onAbrirTestTema9={emailTestT9 && revisionTestT9?.email === emailTestT9 ? () => setTestT9Abierto(true) : undefined}
           testTema9Evaluado={revisionTestT9?.evaluado}
+          estadoPermisoTestT9={emailTestT9&&estadoPermisoTestT9?.email===emailTestT9 ? estadoPermisoTestT9.fase : undefined}
+          estadoPermisoFichasT9={emailTestT9&&estadoPermisoFichasT9?.email===emailTestT9 ? estadoPermisoFichasT9.fase : undefined}
+          onReintentarPermisoTestT9={()=>setReintentoTestT9(n=>n+1)}
+          onReintentarPermisoFichasT9={()=>setReintentoFichasT9(n=>n+1)}
           onAbrirFlashcardsDocenteTema9={emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista ? () => setTemaFlashcardsT9(selectedTopicDetail) : undefined}
           onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}

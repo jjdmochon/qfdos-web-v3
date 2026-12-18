@@ -1,3 +1,4 @@
+import {consultarT9, type LecturaT9} from './lecturaT9';
 import { renovarSiHaceFalta, tokenSesion, getSesion } from './sesion';
 import { OFICIAL_SHEETS_WEBHOOK_URL, senalConLimite } from './googleSheetsService';
 
@@ -22,10 +23,14 @@ async function llamada(url:string,datos:object,signal?:AbortSignal):Promise<Reco
     return d?.ok===true && getSesion()?.email===comprobada ? d as Record<string,unknown> : null;
   } catch { return null; }
 }
-export async function estadoTema9Test(signal?:AbortSignal):Promise<{rev:string;evaluado:boolean} | null> {
-  if (!CMS) return null;
-  const [banco,nota]=await Promise.all([llamada(`${CMS}?accion=tema9Banco`,{op:'estado'},signal),llamada(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEstado'},signal)]);
-  return typeof banco?.revision==='string' && banco.revision===nota?.revision ? {rev:banco.revision,evaluado:nota?.evaluado===true} : null;
+export async function estadoTema9Test(signal?:AbortSignal):Promise<LecturaT9<{rev:string;evaluado:boolean}>> {
+  if (!CMS) return {estado:'denegada'};
+  const [banco,nota]=await Promise.all([consultarT9(`${CMS}?accion=tema9Banco`,{op:'estado'},signal),consultarT9(OFICIAL_SHEETS_WEBHOOK_URL,{action:'tema9TestEstado'},signal)]);
+  if(banco.estado==='denegada'||nota.estado==='denegada')return {estado:'denegada'};
+  if(banco.estado!=='lista'||nota.estado!=='lista')return {estado:'temporal'};
+  const a=banco.datos,b=nota.datos;
+  return typeof a.revision==='string'&&a.revision===b.revision&&typeof b.evaluado==='boolean'
+    ? {estado:'lista',datos:{rev:a.revision,evaluado:b.evaluado}} : {estado:'denegada'};
 }
 const FIG=/^[A-Za-z0-9_]+\.png$/;
 const imagenesValidas=(x:unknown, esperadas:string[]): x is CuadernilloT9['imagenes'] => !!x && typeof x==='object' && Object.keys(x).length===esperadas.length && esperadas.every(n=>{

@@ -1,4 +1,5 @@
-import {getSesion, renovarSiHaceFalta, tokenSesion} from './sesion';
+import {getSesion} from './sesion';
+import {consultarT9, type LecturaT9} from './lecturaT9';
 import {senalConLimite} from './googleSheetsService';
 import {recurso} from './rutas';
 
@@ -27,24 +28,19 @@ async function importar(value: unknown) {
   if(decoded.length!==32 || btoa(decoded)!==value) return undefined;
   return crypto.subtle.importKey('raw',Uint8Array.from(decoded,c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
 }
-export async function autorizarCDNT9(signal:AbortSignal) {
+export async function autorizarCDNT9(signal:AbortSignal):Promise<LecturaT9<{fichas:true}>> {
   const email=getSesion()?.email, previo=vigente();
-  if(signal.aborted || !email || !CMS) return null;
-  if(previo) return {fichas:!!previo.claves.fichas};
+  if(signal.aborted || !email || !CMS) return {estado:'denegada'};
+  if(previo?.claves.fichas) return {estado:'lista',datos:{fichas:true}};
   const numero=++secuencia;
-  try {
-    await renovarSiHaceFalta();
-    const sesion=tokenSesion();
-    if(!sesion||signal.aborted||getSesion()?.email!==email) return null;
-    const r=await fetch(`${CMS}?accion=tema9FichasCDN`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sesion,revision:REV}),credentials:'omit',redirect:'follow',cache:'no-store',signal:senalConLimite(18000,signal)});
-    const d=await r.json();
-    if(!r.ok||d?.ok!==true||d.revision!==REV) return null;
-    const fichas=await importar(d.fichas);
-    if(signal.aborted||numero!==secuencia||getSesion()?.email!==email||!fichas) return null;
-    // Claves CryptoKey no extraíbles y texto descifrado solo en memoria.
-    acceso={email,hasta:Math.min(Date.now()+vence,(getSesion()?.caduca??0)*1000),claves:{fichas}};
-    return {fichas:true};
-  } catch {return null;}
+  const d=await consultarT9(`${CMS}?accion=tema9FichasCDN`,{revision:REV},signal);
+  if(signal.aborted||numero!==secuencia||getSesion()?.email!==email) return {estado:'denegada'};
+  if(d.estado!=='lista')return d;
+  if(d.datos.revision!==REV)return {estado:'denegada'};
+  const fichas=await importar(d.datos.fichas).catch(()=>undefined);
+  if(signal.aborted||numero!==secuencia||getSesion()?.email!==email||!fichas) return {estado:'denegada'};
+  acceso={email,hasta:Math.min(Date.now()+vence,(getSesion()?.caduca??0)*1000),claves:{fichas}};
+  return {estado:'lista',datos:{fichas:true}};
 }
 async function descifrar(familia:Familia, nombre:string, max:number, signal?:AbortSignal) {
   const a=vigente(), k=a?.claves[familia], ruta=`${familia}/${nombre}.bin`;
