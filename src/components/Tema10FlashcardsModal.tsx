@@ -1,3 +1,4 @@
+import {ilustracionesEstaticasT10} from '../services/ilustracionesEstaticas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Award, LoaderCircle, X } from 'lucide-react';
 import type { Flashcard, QfdosTopic } from '../data/qfdosData';
@@ -74,7 +75,7 @@ export function Tema10FlashcardsModal({
     const c = new AbortController();
     imgReq.current = c;
     setEstadoImg(prev => ({ ...prev, [ficha.id]: 'cargando' }));
-    void leerT10('fichasIlustraciones', { card: ficha.id }, c.signal).then(d => {
+    void ilustracionesEstaticasT10(ficha.structures.map(a=>a.asset),c.signal).then(images=>images?{images}:c.signal.aborted?null:leerT10('fichasIlustraciones',{card:ficha.id},c.signal)).then(d => {
       if (c.signal.aborted || imgReq.current !== c) return;
       if (d && d.images && typeof d.images === 'object' && !Array.isArray(d.images)) {
         const map = d.images as Record<string, string>;

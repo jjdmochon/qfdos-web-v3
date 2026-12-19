@@ -1,3 +1,4 @@
+import {pngEstaticos} from './ilustracionesEstaticas';
 // ==========================================================================
 // Vista docente privada del Tema 7 (tests, flashcards y podcast)
 //
@@ -205,7 +206,10 @@ export async function cargarImagenesFlashcardsT9(texto:Flashcard[],signal:AbortS
   for(let i=0;i<refs.length;i+=5){
     if(signal.aborted)return null;
     await Promise.all(refs.slice(i,i+5).map(async n=>{
-      const image=await pngCDNT9('fichas',n.slice(n.lastIndexOf('/')+1),signal);
+      const nombre=n.slice(n.lastIndexOf('/')+1);
+      const publicadas=await pngEstaticos('tema-09/flashcards/t9-estudio-v1',[nombre],signal);
+      if(signal.aborted)return;
+      const image=publicadas?.[nombre]??await pngCDNT9('fichas',nombre,signal);
       if(image&&!signal.aborted){out[n]=image;alCargar?.(n,`data:image/png;base64,${image.base64}`);}
     }));
   }

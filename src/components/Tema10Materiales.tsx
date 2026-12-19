@@ -1,3 +1,4 @@
+import {ilustracionesEstaticasT10} from '../services/ilustracionesEstaticas';
 import {useEffect,useRef,useState} from 'react';
 import {BookOpen, ExternalLink, FileText, HelpCircle, Layers, Radio, Sparkles} from 'lucide-react';
 import {TopicResourceCard, TopicResourceGrid} from './TopicResourceGrid';
@@ -9,7 +10,7 @@ type EstadoRecursos = {fase:'cargando'|'cerrado'|'error'} | {fase:'lista'; datos
 type Ficha={id:string;concept:string;front:string;back:string;structures:{name:string;asset:string}[]};
 const drive=(u:unknown)=>typeof u==='string'&&/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view(?:\?.*)?$/.test(u);
 const actionStyle={width:'100%',justifyContent:'center',fontSize:'0.78rem',fontWeight:700};
-export function Tema10Materiales({vistaDocente,abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial,onAbrirFlashcards,onAbrirCartas}:{vistaDocente:boolean;abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void;onAbrirFlashcards?:()=>void;onAbrirCartas?:()=>void}){
+export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial,onAbrirFlashcards,onAbrirCartas}:{enlacesPublicos:{apuntes?:string;presentacion?:string;notebook?:string};vistaDocente:boolean;abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void;onAbrirFlashcards?:()=>void;onAbrirCartas?:()=>void}){
  const [estado,setEstado]=useState<EstadoRecursos>({fase:'cargando'});
  const [consulta,setConsulta]=useState(0);
  const st=estado.fase==='lista'&&(estado.datos.abierto||vistaDocente)?estado.datos:null;
@@ -43,7 +44,7 @@ export function Tema10Materiales({vistaDocente,abrirTest,evaluado,reintentar,mat
  const begin=(m:typeof mode)=>{cancel();setMode(m);setCurrent(0);setShow(false);setImages({});setHtml('');setAudio('');setCards([]);setIds([]);setErr('');setWorking(false);};
  const run=async(m:Exclude<typeof mode,null>)=>{begin(m);const c=new AbortController();req.current=c;setWorking(true);const name=m==='fichas'?'fichasTexto':m==='cartas'?'cartasIndice':m;const d=await call(name,{},c.signal);if(c.signal.aborted)return;setWorking(false);if(!d){setErr('No se pudo cargar el recurso. Cierra e inténtalo otra vez.');return;}if(m==='libro'&&typeof d.html==='string'&&d.html.length<450000)setHtml(d.html);else if(m==='audio'&&d.mime==='audio/mpeg'&&typeof d.data==='string'&&d.data.length<10000000){try{const bytes=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0));url.current=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));setAudio(url.current);}catch{setErr('No se pudo reproducir el audio.');}}else if(m==='fichas'&&Array.isArray(d.cards)&&d.cards.length===20)setCards(d.cards as Ficha[]);else if(m==='cartas'&&Array.isArray(d.ids)&&d.ids.length===21&&d.ids.every(x=>typeof x==='string'&&/^\d{3}$/.test(x)))setIds(d.ids);else setErr('No se pudo verificar este recurso.');};
  const choose=async(id:string)=>{req.current?.abort(); const c=new AbortController();req.current=c;setWorking(true);setHtml('');setErr('');const d=await call('carta',{carta:id},c.signal);if(c.signal.aborted)return;setWorking(false);if(typeof d?.html==='string'&&d.html.length<180000)setHtml(d.html);else setErr('No se pudo cargar la carta.');};
- const flip=async()=>{const f=cards[current];if(!f)return;setShow(true);imgreq.current?.abort();setImages({});if(!f.structures.length)return;const c=new AbortController();imgreq.current=c;const d=await call('fichasIlustraciones',{card:f.id},c.signal);if(c.signal.aborted)return;if(d&&d.images&&typeof d.images==='object')setImages(d.images as Record<string,string>);};
+ const flip=async()=>{const f=cards[current];if(!f)return;setShow(true);imgreq.current?.abort();setImages({});if(!f.structures.length)return;const c=new AbortController();imgreq.current=c;const images=await ilustracionesEstaticasT10(f.structures.map(a=>a.asset),c.signal);const d=images?{images}:c.signal.aborted?null:await call('fichasIlustraciones',{card:f.id},c.signal);if(c.signal.aborted)return;if(d&&d.images&&typeof d.images==='object')setImages(d.images as Record<string,string>);};
  const change=(n:number)=>{imgreq.current?.abort();setCurrent(n);setShow(false);setImages({});};
  const materialIniciado=useRef<typeof materialInicial>(undefined);
  useEffect(()=>{
@@ -56,16 +57,16 @@ export function Tema10Materiales({vistaDocente,abrirTest,evaluado,reintentar,mat
  },[materialInicial,st,onConsumirMaterialInicial,onAbrirFlashcards,run]);
  const consultaEnCurso=estado.fase==='cargando';
  const indicador=st?'Próximamente disponible':consultaEnCurso?'Comprobando acceso…':estado.fase==='error'?'Acceso sin comprobar':'No disponible en esta sesión';
- const notebook=st?.notebook&&/^https:\/\/notebook\.google\.com\/notebook\//.test(st.notebook)?st.notebook:null;
+ const {apuntes,presentacion,notebook}=enlacesPublicos;
  const enlace=(href:string,texto:string,clase='btn-secondary')=><a className={`btn btn-sm ${clase}`} href={href} target="_blank" rel="noopener noreferrer" style={actionStyle}><ExternalLink size={13}/> {texto}</a>;
  const recurso=(modo:Exclude<typeof mode,null>,texto:string)=><button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={()=>void run(modo)}>{texto}</button>;
  return <TopicResourceGrid label="Materiales del Tema 10">
-  {consultaEnCurso&&<p role="status" style={{gridColumn:'1 / -1',margin:0,fontSize:'0.85rem'}}>Comprobando el acceso a los recursos del Tema 10…</p>}
-  {estado.fase==='cerrado'&&<p role="status" style={{gridColumn:'1 / -1',margin:0,fontSize:'0.85rem'}}>Los recursos del Tema 10 no están disponibles para esta sesión.</p>}
+  {consultaEnCurso&&<p role="status" style={{gridColumn:'1 / -1',margin:0,fontSize:'0.85rem'}}>Comprobando los demás recursos del Tema 10…</p>}
+  {estado.fase==='cerrado'&&<p role="status" style={{gridColumn:'1 / -1',margin:0,fontSize:'0.85rem'}}>Los demás recursos del Tema 10 requieren una sesión con acceso.</p>}
   {estado.fase==='error'&&<div style={{gridColumn:'1 / -1'}}><p role="status">No se pudo comprobar el acceso a los recursos.</p><button className="btn btn-sm btn-outline" type="button" onClick={()=>setConsulta(x=>x+1)}>Reintentar acceso a los recursos</button></div>}
   {st&&!st.abierto&&<p style={{gridColumn:'1 / -1'}}>Vista docente de revisión. No disponible al alumnado.</p>}
-  <TopicResourceCard unavailable={indicador} title="1. Apuntes Oficiales (PDF)" description="QFDOS Tema 10 Apuntes.pdf" tone="teal" icon={<FileText size={17}/>} available={!!st}>{st&&enlace(st.apuntes,'Abrir en Google Drive')}</TopicResourceCard>
-  <TopicResourceCard unavailable={indicador} title="2. Diapositivas (PDF)" description="Presentación oficial del Tema 10, 37 diapositivas." tone="navy" icon={<FileText size={17}/>} available={!!st}>{st&&enlace(st.presentacion,'Ver en Google Drive','btn-primary')}</TopicResourceCard>
+  <TopicResourceCard unavailable={indicador} title="1. Apuntes Oficiales (PDF)" description="QFDOS Tema 10 Apuntes.pdf" tone="teal" icon={<FileText size={17}/>} available={!!apuntes}>{apuntes&&enlace(apuntes,'Abrir en Google Drive')}</TopicResourceCard>
+  <TopicResourceCard unavailable={indicador} title="2. Diapositivas (PDF)" description="Presentación oficial del Tema 10, 37 diapositivas." tone="navy" icon={<FileText size={17}/>} available={!!presentacion}>{presentacion&&enlace(presentacion,'Ver en Google Drive','btn-primary')}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="3. Gemini NotebookLM" description="Cuaderno de estudio con los apuntes y las diapositivas oficiales." tone="mint" icon={<Sparkles size={17}/>} available={!!notebook}>{notebook&&enlace(notebook,'Abrir NotebookLM')}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="4. Podcast de Audio" description="Repaso del Tema 10 con María y Lucas. Escúchalo en la web." tone="spotify" icon={<Radio size={17}/>} available={!!st?.audio}>{st?.audio&&recurso('audio','Escuchar podcast')}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="5. Test de Autoevaluación" description={`Cuatro modelos de 15 preguntas. ${evaluado?'El servidor corrige y registra la nota del examen.':'Práctica sin registro oficial.'}`} tone="amber" icon={<HelpCircle size={17}/>} available={!!st&&!!abrirTest}>{st&&(abrirTest?<button type="button" className="btn btn-sm btn-primary" style={actionStyle} onClick={abrirTest}>Abrir test del Tema 10</button>:reintentar?<button type="button" className="btn btn-sm btn-outline" style={actionStyle} onClick={reintentar}>Comprobar disponibilidad del test</button>:null)}</TopicResourceCard>

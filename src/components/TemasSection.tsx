@@ -200,7 +200,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // Un tema sin publicar se muestra, para que se vea que existe y esta
           // por venir, pero sin acceso: el profesorado si entra, para prepararlo.
           const estructuraOficial = ESTRUCTURAS_OFICIALES_TARJETA[topic.id];
-          const t10Disponible = topic.id === 'tema-10' && topic.status === 'Publicado';
+          const t10Disponible = topic.id === 'tema-10' && cartasT10Disponibles;
           const diapositivasLista = !!topic.slidesPdfUrl || t10Disponible;
           const apuntesListos = !!topic.notesPdfUrl || t10Disponible;
           const cuadernoListo = !!topic.geminiNotebookUrl || t10Disponible;
@@ -582,7 +582,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                 {topic.id !== 'tema-00' && topic.id !== 'tema-09' && !isGeneral && !bloqueado && !t10Disponible && !test && !flashcards &&
                   (topic.testDisponible === false || topic.flashcardsDisponibles === false || topic.status === 'En Revisión') && (
                   <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>
-                    Test y flashcards: disponibles próximamente.
+                    {topic.id === 'tema-10' ? 'Test y Flashcards requieren una sesión con acceso.' : 'Test y flashcards: disponibles próximamente.'}
                   </p>
                 )}
 

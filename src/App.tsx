@@ -588,7 +588,7 @@ export const App: React.FC = () => {
     };
   }, [audioT9Disponible, identidadT9, intentoAudioT9]);
   const conPrivado = useCallback((t: QfdosTopic): QfdosTopic => {
-    if (t.id === 'tema-10') return { ...t, status: emailT10 && materialesT10Para === emailT10 ? 'Publicado' : 'Próximamente' };
+    if (t.id === 'tema-10') return { ...t, status: 'Publicado' }; // Solo la ficha; el resto mantiene su control de sesión.
     if (t.id === 'tema-09') {
       // Solo se anade el audio en memoria; no se tocan tests, flashcards ni vistaPrivada.
       if (!audioT9Disponible || (!audioPrivadoT9 && (!estadoAudioT9 || estadoAudioT9.fase === 'listo'))) return t;
@@ -612,7 +612,7 @@ export const App: React.FC = () => {
       audioPodcastUrl: audioPrivadoT7 ?? t.audioPodcastUrl,
       audioPodcastName: audioPrivadoT7 ? 'Tema 7: Podcast de histamina (vista privada)' : t.audioPodcastName
     };
-  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9, audioT9Disponible, emailT10, materialesT10Para]);
+  }, [privadoT7, audioPrivadoT7, estadoAudioT7, audioPrivadoT9, estadoAudioT9, audioT9Disponible]);
   const topicsVista = useMemo(() => topics.map(conPrivado), [topics, conPrivado]);
   /** Quita de un tema lo que solo existe en la vista privada antes de guardarlo */
   const sinPrivado = (t: QfdosTopic): QfdosTopic => {

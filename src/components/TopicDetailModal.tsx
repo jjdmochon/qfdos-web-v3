@@ -838,7 +838,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {topic.id==='tema-10' && <Tema10Materiales vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10}/>}
+                      {topic.id==='tema-10' && <Tema10Materiales enlacesPublicos={{apuntes:topic.notesPdfUrl,presentacion:topic.slidesPdfUrl,notebook:topic.geminiNotebookUrl}} vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10}/>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>

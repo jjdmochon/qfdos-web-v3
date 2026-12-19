@@ -1,3 +1,4 @@
+import {pngEstaticos} from '../services/ilustracionesEstaticas';
 import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizNativeOption } from './QuizScreen';
 import { QuizModelGrid, QuizModeSelector, QuizResultScore } from './QuizSharedPresentation';
 import { QuizNavigation } from './QuizNavigation';
@@ -42,6 +43,16 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,esDocente=false,
   const cargarFiguras=async(m:ModeloT9,nombres:string[],paquetes?:PaquetesT9,primera:string[]=[])=>{
     figRef.current?.abort(); const c=new AbortController();figRef.current=c;
     setEstadoFig('load');
+    const ruta=`tema-09/test/${revision}`;
+    const visible=await pngEstaticos(ruta,primera,c.signal);
+    if(c.signal.aborted)return;
+    if(visible){
+      const resto=nombres.filter(x=>!visible[x]);
+      setBook(b=>b?.modelo===m?{...b,imagenes:{...b.imagenes,...visible}}:b);setPendientes(resto);
+      const otras=await pngEstaticos(ruta,resto,c.signal);
+      if(c.signal.aborted)return;
+      if(otras){setBook(b=>b?.modelo===m?{...b,imagenes:{...visible,...otras}}:b);setPendientes([]);setEstadoFig('idle');return;}
+    }
     if(paquetes){
       try {
         const visibles=await paquetes.leer('primera',primera);
