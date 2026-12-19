@@ -349,6 +349,7 @@ export const App: React.FC = () => {
   const [selectedTopicDetail, setSelectedTopicDetail] = useState<QfdosTopic | null>(null);
   const [revisionTestT9, setRevisionTestT9] = useState<{email:string;rev:string;evaluado:boolean}|null>(null);
   const [testT9Abierto, setTestT9Abierto] = useState(false);
+  const [materialInicialT10,setMaterialInicialT10]=useState<'fichas'|'libro'|undefined>();
   const [testT10Abierto,setTestT10Abierto]=useState(false);
   const [testT10,setTestT10]=useState<{email:string;rev:string;evaluado:boolean}|null>(null);
   const emailT10=selectedTopicDetail?.id==='tema-10'||activeTab==='temas'?user?.email:undefined;
@@ -363,11 +364,11 @@ export const App: React.FC = () => {
   },[emailT10,actualizarT10]);
   useEffect(()=>{
     setTestT10(null);setTestT10Abierto(false);
-    if(!emailT10||selectedTopicDetail?.id!=='tema-10')return;
+    if(!emailT10)return;
     const c=new AbortController();
     void estadoTema10Test(c.signal).then(r=>{if(!c.signal.aborted&&r.estado==='lista')setTestT10({email:emailT10,rev:r.datos.rev,evaluado:r.datos.evaluado});});
     return()=>c.abort();
-  },[emailT10,selectedTopicDetail?.id,actualizarT10]);
+  },[emailT10,actualizarT10]);
   const [temaFlashcardsT9,setTemaFlashcardsT9] = useState<QfdosTopic|null>(null);
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
   const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
@@ -897,7 +898,15 @@ export const App: React.FC = () => {
             libroT9Disponible={libroT9Disponible}
             testT9Disponible={!!emailTestT9 && revisionTestT9?.email===emailTestT9}
             flashcardsT9Disponibles={!!emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista}
-            onSelectTopic={(topic, tab) => { 
+            testT10Disponible={!!emailT10 && testT10?.email === emailT10}
+            onAbrirMaterialTema10={emailT10 && materialesT10Para === emailT10 ? (topic, recurso) => {
+              setMaterialInicialT10(recurso);
+              setTopicInitialTab('sar');
+              setSelectedTopicDetail(topic);
+              navigateTo('temas', topic.id);
+            } : undefined}
+            onSelectTopic={(topic, tab) => {
+              setMaterialInicialT10(undefined);
               setTopicInitialTab(tab);
               setSelectedTopicDetail(topic); 
               navigateTo('temas', topic.id); 
@@ -941,6 +950,7 @@ export const App: React.FC = () => {
           onClose={() => {
             setSelectedTopicDetail(null);
             setTopicInitialTab(undefined);
+            setMaterialInicialT10(undefined);
             if (window.location.hash.includes('tema-')) {
               navigateTo('temas', undefined, true);
             }
@@ -960,6 +970,8 @@ export const App: React.FC = () => {
           testTema9Evaluado={revisionTestT9?.evaluado}
           onAbrirTestTema10={emailT10 && testT10?.email===emailT10 ? () => setTestT10Abierto(true) : undefined}
           testTema10Evaluado={testT10?.evaluado}
+          materialInicialTema10={selectedTopicDetail.id === 'tema-10' ? materialInicialT10 : undefined}
+          onConsumirMaterialInicialTema10={() => setMaterialInicialT10(undefined)}
           onReintentarTestTema10={emailT10 ? () => setActualizarT10(n=>n+1) : undefined}
           estadoPermisoTestT9={emailTestT9&&estadoPermisoTestT9?.email===emailTestT9 ? estadoPermisoTestT9.fase : undefined}
           estadoPermisoFichasT9={emailTestT9&&estadoPermisoFichasT9?.email===emailTestT9 ? estadoPermisoFichasT9.fase : undefined}

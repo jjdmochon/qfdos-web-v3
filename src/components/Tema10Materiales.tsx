@@ -25,7 +25,7 @@ function Recurso({n,titulo,detalle,color,icono,children,disponible=!!children}:{
   {disponible&&<span className={`qfdos-badge ${tone.badge}`} style={{fontSize:'0.66rem',fontWeight:700,padding:'2px 8px',whiteSpace:'nowrap'}}>✓ Disponible</span>}</div>
   <p style={{fontSize:'0.78rem',color:'var(--text-main)',marginBottom:12,lineHeight:1.45}}>{detalle}</p></div>{children||<span className="qfdos-badge badge-neutral">Próximamente disponible</span>}</div>;
 }
-export function Tema10Materiales({abrirTest,evaluado,reintentar}:{abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void}){
+export function Tema10Materiales({abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial}:{abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void}){
  const [st,setSt]=useState<Status|null>(null),[mode,setMode]=useState<'fichas'|'cartas'|'libro'|'audio'|null>(null);
  const [cards,setCards]=useState<Ficha[]>([]),[current,setCurrent]=useState(0),[show,setShow]=useState(false),[images,setImages]=useState<Record<string,string>>({});
  const [ids,setIds]=useState<string[]>([]),[html,setHtml]=useState(''),[audio,setAudio]=useState(''),[working,setWorking]=useState(false),[err,setErr]=useState('');
@@ -40,6 +40,14 @@ export function Tema10Materiales({abrirTest,evaluado,reintentar}:{abrirTest?:()=
  const choose=async(id:string)=>{req.current?.abort(); const c=new AbortController();req.current=c;setWorking(true);setHtml('');setErr('');const d=await call('carta',{carta:id},c.signal);if(c.signal.aborted)return;setWorking(false);if(typeof d?.html==='string'&&d.html.length<180000)setHtml(d.html);else setErr('No se pudo cargar la carta.');};
  const flip=async()=>{const f=cards[current];if(!f)return;setShow(true);imgreq.current?.abort();setImages({});if(!f.structures.length)return;const c=new AbortController();imgreq.current=c;const d=await call('fichasIlustraciones',{card:f.id},c.signal);if(c.signal.aborted)return;if(d&&d.images&&typeof d.images==='object')setImages(d.images as Record<string,string>);};
  const change=(n:number)=>{imgreq.current?.abort();setCurrent(n);setShow(false);setImages({});};
+ const materialIniciado=useRef<typeof materialInicial>(undefined);
+ useEffect(()=>{
+  if(!materialInicial){materialIniciado.current=undefined;return;}
+  if(!st?.abierto||materialIniciado.current===materialInicial)return;
+  materialIniciado.current=materialInicial;
+  onConsumirMaterialInicial?.();
+  if(materialInicial==='fichas'||st.libro)void run(materialInicial);
+ },[materialInicial,st,onConsumirMaterialInicial,run]);
  if(!st)return null;
  const notebook=st.notebook&&/^https:\/\/notebook\.google\.com\/notebook\//.test(st.notebook)?st.notebook:null;
  const enlace=(href:string,texto:string,clase='btn-secondary')=><a className={`btn btn-sm ${clase}`} href={href} target="_blank" rel="noopener noreferrer" style={actionStyle}><ExternalLink size={13}/> {texto}</a>;

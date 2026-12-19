@@ -36,6 +36,8 @@ interface TemasSectionProps {
   libroT9Disponible?: boolean;
   testT9Disponible?: boolean;
   flashcardsT9Disponibles?: boolean;
+  testT10Disponible?: boolean;
+  onAbrirMaterialTema10?: (topic: QfdosTopic, recurso: 'fichas' | 'libro') => void;
   onSelectTopic: (topic: QfdosTopic, tab?: 'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas') => void;
   onOpenQuiz: (topic: QfdosTopic) => void;
   onOpenFlashcards: (topic: QfdosTopic) => void;
@@ -49,6 +51,8 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
   libroT9Disponible,
   testT9Disponible,
   flashcardsT9Disponibles,
+  testT10Disponible,
+  onAbrirMaterialTema10,
   onSelectTopic,
   onOpenQuiz,
   onOpenFlashcards,
@@ -194,8 +198,8 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           const bloqueado = esProximamente && !isProfesor;
           // En revisión el alumnado entra al tema, pero sin test ni flashcards
           const libro3D = /^tema-0[1-8]$/.test(topic.id) || (topic.id==='tema-09' && libroT9Disponible);
-          const test = topic.id === 'tema-09' ? !!testT9Disponible : testHabilitado(topic, isProfesor);
-          const flashcards = topic.id === 'tema-09' ? !!flashcardsT9Disponibles : flashcardsHabilitadas(topic, isProfesor);
+          const test = topic.id === 'tema-10' ? t10Disponible && !!testT10Disponible : topic.id === 'tema-09' ? !!testT9Disponible : testHabilitado(topic, isProfesor);
+          const flashcards = topic.id === 'tema-10' ? t10Disponible && !!onAbrirMaterialTema10 : topic.id === 'tema-09' ? !!flashcardsT9Disponibles : flashcardsHabilitadas(topic, isProfesor);
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
@@ -504,6 +508,14 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       <GitBranch size={13} /> Retrosíntesis
                     </button>
                   )}
+                  {t10Disponible && !bloqueado && onAbrirMaterialTema10 && (
+                    <button type="button"
+                      className="btn btn-sm btn-outline"
+                      style={{ flex: 1, minWidth: 0, fontSize: '0.76rem', padding: '7px 8px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}
+                      title="Abrir el libro interactivo 3D del Tema 10"
+                      onClick={() => onAbrirMaterialTema10(topic, 'libro')}
+                    ><Box size={13} /> Libro 3D</button>
+                  )}
                   {libro3D && !bloqueado && (
                     <a
                       href={recurso(
@@ -606,13 +618,13 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Realizar autoevaluación tipo test"
                       >
-                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
+                        <HelpCircle size={13} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09' || topic.id === 'tema-10' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions ? topic.testQuestions.length : 0})`}
                       </button>
                     )}
 
                     {flashcards && (
                       <button
-                        onClick={() => onOpenFlashcards(topic)}
+                        onClick={() => topic.id === 'tema-10' ? onAbrirMaterialTema10?.(topic, 'fichas') : onOpenFlashcards(topic)}
                         disabled={bloqueado}
                         className="btn btn-sm btn-mint"
                         style={{ 
@@ -628,7 +640,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Repasar flashcards de memoria activa"
                       >
-                        <Award size={13} /> Flashcards ({topic.id === 'tema-09' ? 22 : topic.flashcards?.length ?? 0})
+                        <Award size={13} /> Flashcards ({topic.id === 'tema-10' ? 20 : topic.id === 'tema-09' ? 22 : topic.flashcards?.length ?? 0})
                       </button>
                     )}
                   </div>

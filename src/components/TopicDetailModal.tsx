@@ -66,6 +66,8 @@ interface TopicDetailModalProps {
   onAbrirTestTema9?: () => void;
   onAbrirTestTema10?: () => void;
   testTema10Evaluado?: boolean;
+  materialInicialTema10?: 'fichas' | 'libro';
+  onConsumirMaterialInicialTema10?: () => void;
   onReintentarTestTema10?: () => void;
   testTema9Evaluado?: boolean;
   estadoPermisoTestT9?: 'consultando'|'temporal';
@@ -91,6 +93,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   onAbrirTestTema9,
   onAbrirTestTema10,
   testTema10Evaluado,
+  materialInicialTema10,
+  onConsumirMaterialInicialTema10,
   onReintentarTestTema10,
   testTema9Evaluado,
   estadoPermisoTestT9,
@@ -963,7 +967,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {topic.id==='tema-10' && <Tema10Materiales abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10}/>}
+                      {topic.id==='tema-10' && <Tema10Materiales abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10}/>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>
