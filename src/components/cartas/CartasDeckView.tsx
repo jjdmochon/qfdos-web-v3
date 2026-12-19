@@ -21,8 +21,10 @@ import {
   ShieldCheck,
   Info,
   Sun,
-  Moon
+  Moon,
+  Maximize2
 } from 'lucide-react';
+import { ImageLightboxModal, LightboxImagePayload } from '../ImageLightboxModal';
 
 export interface FarmacoCartaIndices {
   AFI: number | null;
@@ -146,6 +148,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cardTheme, setCardTheme] = useState<'clean' | 'dark'>('clean');
+  const [lightboxImage, setLightboxImage] = useState<LightboxImagePayload | null>(null);
 
   const farmacos = useMemo(() => {
     return (baraja.farmacos || []) as FarmacoCarta[];
@@ -539,6 +542,28 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                       />
                       )}
                       {sello && <span className="qf-estado-sello">{sello}</span>}
+                      {!sinImagen && (
+                        <button
+                          type="button"
+                          className="qf-zoom-btn"
+                          aria-label={`Ampliar estructura de ${f.nombre}`}
+                          title="Ampliar estructura a pantalla completa"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLightboxImage({
+                              src: imgSrc,
+                              alt: `Estructura molecular 2D de ${f.nombre}`,
+                              title: f.nombre,
+                              subtitle: f.clase,
+                              tag: f.badge,
+                              hideDownload: privada || tema === 10
+                            });
+                          }}
+                          onKeyDown={(e) => e.stopPropagation()}
+                        >
+                          <Maximize2 size={13} />
+                        </button>
+                      )}
                     </div>
 
                     {/* Nombre y Clase Farmacológica */}
@@ -671,6 +696,10 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
           })}
         </div>
       )}
+      <ImageLightboxModal
+        image={lightboxImage}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 };

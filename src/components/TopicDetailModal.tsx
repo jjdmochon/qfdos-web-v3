@@ -75,6 +75,8 @@ interface TopicDetailModalProps {
   onReintentarPermisoTestT9?: () => void;
   onReintentarPermisoFichasT9?: () => void;
   onAbrirFlashcardsDocenteTema9?: () => void;
+  onAbrirFlashcardsTema10?: () => void;
+  onAbrirCartasTema10?: () => void;
 }
 
 export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
@@ -101,7 +103,9 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
   estadoPermisoFichasT9,
   onReintentarPermisoTestT9,
   onReintentarPermisoFichasT9,
-  onAbrirFlashcardsDocenteTema9
+  onAbrirFlashcardsDocenteTema9,
+  onAbrirFlashcardsTema10,
+  onAbrirCartasTema10
 }) => {
   const [activeTab, setActiveTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas'>(initialTab || 'sar');
   const { isProfesor } = useAuth();
@@ -967,7 +971,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {topic.id==='tema-10' && <Tema10Materiales abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10}/>}
+                      {topic.id==='tema-10' && <Tema10Materiales abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10}/>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>

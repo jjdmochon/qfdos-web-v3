@@ -627,7 +627,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
 
                     {flashcards && (
                       <button
-                        onClick={() => topic.id === 'tema-10' ? onAbrirMaterialTema10?.(topic, 'fichas') : onOpenFlashcards(topic)}
+                        onClick={() => onOpenFlashcards(topic)}
                         disabled={bloqueado}
                         className="btn btn-sm btn-mint"
                         style={{ 

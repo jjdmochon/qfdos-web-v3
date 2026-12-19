@@ -25,7 +25,7 @@ function Recurso({n,titulo,detalle,color,icono,children,disponible=!!children}:{
   {disponible&&<span className={`qfdos-badge ${tone.badge}`} style={{fontSize:'0.66rem',fontWeight:700,padding:'2px 8px',whiteSpace:'nowrap'}}>✓ Disponible</span>}</div>
   <p style={{fontSize:'0.78rem',color:'var(--text-main)',marginBottom:12,lineHeight:1.45}}>{detalle}</p></div>{children||<span className="qfdos-badge badge-neutral">Próximamente disponible</span>}</div>;
 }
-export function Tema10Materiales({abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial}:{abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void}){
+export function Tema10Materiales({abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial,onAbrirFlashcards,onAbrirCartas}:{abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void;onAbrirFlashcards?:()=>void;onAbrirCartas?:()=>void}){
  const [st,setSt]=useState<Status|null>(null),[mode,setMode]=useState<'fichas'|'cartas'|'libro'|'audio'|null>(null);
  const [cards,setCards]=useState<Ficha[]>([]),[current,setCurrent]=useState(0),[show,setShow]=useState(false),[images,setImages]=useState<Record<string,string>>({});
  const [ids,setIds]=useState<string[]>([]),[html,setHtml]=useState(''),[audio,setAudio]=useState(''),[working,setWorking]=useState(false),[err,setErr]=useState('');
@@ -46,8 +46,9 @@ export function Tema10Materiales({abrirTest,evaluado,reintentar,materialInicial,
   if(!st?.abierto||materialIniciado.current===materialInicial)return;
   materialIniciado.current=materialInicial;
   onConsumirMaterialInicial?.();
+  if(materialInicial==='fichas'&&onAbrirFlashcards){onAbrirFlashcards();return;}
   if(materialInicial==='fichas'||st.libro)void run(materialInicial);
- },[materialInicial,st,onConsumirMaterialInicial,run]);
+ },[materialInicial,st,onConsumirMaterialInicial,onAbrirFlashcards,run]);
  if(!st)return null;
  const notebook=st.notebook&&/^https:\/\/notebook\.google\.com\/notebook\//.test(st.notebook)?st.notebook:null;
  const enlace=(href:string,texto:string,clase='btn-secondary')=><a className={`btn btn-sm ${clase}`} href={href} target="_blank" rel="noopener noreferrer" style={actionStyle}><ExternalLink size={13}/> {texto}</a>;
@@ -59,8 +60,8 @@ export function Tema10Materiales({abrirTest,evaluado,reintentar,materialInicial,
   <Recurso n={3} titulo="Gemini NotebookLM" detalle="Cuaderno de estudio con los apuntes y las diapositivas oficiales." color="mint" icono={<Sparkles size={17}/>}>{notebook&&enlace(notebook,'Abrir NotebookLM')}</Recurso>
   <Recurso n={4} titulo="Podcast de Audio" detalle="Repaso del Tema 10 con María y Lucas. Escúchalo en la web." color="spotify" icono={<Radio size={17}/>}>{st.audio&&recurso('audio','Escuchar podcast')}</Recurso>
   <Recurso n={5} titulo="Test de Autoevaluación" detalle={`Cuatro modelos de 15 preguntas. ${evaluado?'El servidor corrige y registra la nota del examen.':'Práctica sin registro oficial.'}`} color="amber" icono={<HelpCircle size={17}/>} disponible={!!abrirTest}>{abrirTest?<button type="button" className="btn btn-sm btn-primary" style={actionStyle} onClick={abrirTest}>Abrir test del Tema 10</button>:reintentar?<button type="button" className="btn btn-sm btn-outline" style={actionStyle} onClick={reintentar}>Comprobar disponibilidad del test</button>:null}</Recurso>
-  <Recurso n={6} titulo="Flashcards" detalle="Repaso interactivo con 20 fichas y figuras originales." color="teal" icono={<Layers size={17}/>}>{recurso('fichas','Practicar Flashcards (20)')}</Recurso>
-  <Recurso n={7} titulo="Cartas de Fármacos" detalle="21 cartas de estructuras y fármacos del Tema 10." color="teal" icono={<Layers size={17}/>}>{recurso('cartas','Abrir Cartas (21)')}</Recurso>
+  <Recurso n={6} titulo="Flashcards" detalle="Repaso interactivo con 20 fichas y figuras originales." color="teal" icono={<Layers size={17}/>}>{onAbrirFlashcards?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirFlashcards}>Practicar Flashcards (20)</button>:recurso('fichas','Practicar Flashcards (20)')}</Recurso>
+  <Recurso n={7} titulo="Cartas de Fármacos" detalle="21 cartas de estructuras y fármacos del Tema 10." color="teal" icono={<Layers size={17}/>}>{onAbrirCartas?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirCartas}>Abrir Cartas (21)</button>:recurso('cartas','Abrir Cartas (21)')}</Recurso>
   <Recurso n={8} titulo="Libro interactivo 3D" detalle="Capítulo interactivo con las estructuras y mecanismos del Tema 10." color="teal" icono={<BookOpen size={17}/>}>{st.libro&&recurso('libro','Abrir libro 3D')}</Recurso>
   {mode&&<div ref={panel} style={{gridColumn:'1 / -1'}}><button className="btn btn-sm btn-outline" onClick={()=>begin(null)}>Cerrar recurso</button>{working&&<p role="status">Cargando…</p>}{err&&<p role="alert">{err}</p>}
   {mode==='audio'&&audio&&<audio src={audio} controls preload="none" aria-label="Podcast de María y Lucas" style={{width:'100%',marginTop:10}}/>}

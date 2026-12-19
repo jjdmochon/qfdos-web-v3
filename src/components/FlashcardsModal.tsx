@@ -39,13 +39,14 @@ interface FlashcardsModalProps {
   repasoEstudio?: boolean;
   estadoEstructuras?: 'cargando' | 'error';
   onReintentarEstructuras?: () => void;
+  onTarjetaActiva?: (card: Flashcard, volteada: boolean) => void;
 }
 
 export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   topic,
   onClose,
   privado = false,
-  repasoEstudio = false, estadoEstructuras, onReintentarEstructuras
+  repasoEstudio = false, estadoEstructuras, onReintentarEstructuras, onTarjetaActiva
 }) => {
   const { user } = useAuth();
 
@@ -108,6 +109,13 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+
+  const tarjetaActivaHook = displayCards[currentIndex >= displayCards.length ? 0 : currentIndex] || allCards[0];
+  useEffect(() => {
+    if (tarjetaActivaHook && onTarjetaActiva) {
+      onTarjetaActiva(tarjetaActivaHook, isFlipped);
+    }
+  }, [tarjetaActivaHook, isFlipped, onTarjetaActiva]);
 
 
   // Estadísticas globales
@@ -926,7 +934,7 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
 
         {/* Visor Lightbox a Pantalla Completa para Estructuras Químicas */}
         <ImageLightboxModal
-          image={lightboxImage}
+          image={lightboxImage ? { ...lightboxImage, hideDownload: lightboxImage.hideDownload || topic.id === 'tema-10' } : null}
           onClose={() => setLightboxImage(null)}
         />
 

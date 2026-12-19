@@ -55,6 +55,7 @@ import { Tema10TestModal } from './components/Tema10TestModal';
 import { estadoTema10Test, materialesAbiertosTema10 } from './services/tema10Test';
 import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
 import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
+import { Tema10FlashcardsModal } from './components/Tema10FlashcardsModal';
 import { verificarAccesoEvaluacion } from './services/accesoEvaluacion';
 import type { TemaCartas } from './components/cartas';
 import { LimiteDeError } from './components/LimiteDeError';
@@ -357,8 +358,12 @@ export const App: React.FC = () => {
   const [materialesT10Para,setMaterialesT10Para]=useState<string|null>(null);
   const emailMaterialesT10=user?.email;
   const cartasT10Disponibles=!!emailMaterialesT10 && materialesT10Para===emailMaterialesT10;
+  const [temaFlashcardsT10,setTemaFlashcardsT10]=useState<QfdosTopic|null>(null);
+  const [cartasT10DesdeFicha,setCartasT10DesdeFicha]=useState(false);
   useEffect(()=>{
     setMaterialesT10Para(null);
+    setTemaFlashcardsT10(null);
+    setCartasT10DesdeFicha(false);
     if(!emailMaterialesT10)return;
     const c=new AbortController();
     void materialesAbiertosTema10(c.signal).then(open=>{if(!c.signal.aborted&&open)setMaterialesT10Para(emailMaterialesT10);});
@@ -374,6 +379,8 @@ export const App: React.FC = () => {
   const [temaFlashcardsT9,setTemaFlashcardsT9] = useState<QfdosTopic|null>(null);
   const emailTestT9 = selectedTopicDetail?.id === 'tema-09' || activeTab === 'temas' ? user?.email : undefined;
   const [avisoFlashcardsT9, setAvisoFlashcardsT9] = useState<{email:string; lista:boolean}|null>(null);
+  const flashcardsT9Listas = !!emailTestT9 && avisoFlashcardsT9?.email === emailTestT9 && avisoFlashcardsT9.lista;
+  const abrirFlashcardsT9 = (t: QfdosTopic) => { if (flashcardsT9Listas) setTemaFlashcardsT9(t); };
   const [estadoPermisoFichasT9,setEstadoPermisoFichasT9]=useState<{email:string;fase:'consultando'|'temporal'}|null>(null);
   const [estadoPermisoTestT9,setEstadoPermisoTestT9]=useState<{email:string;fase:'consultando'|'temporal'}|null>(null);
   const [reintentoFichasT9,setReintentoFichasT9]=useState(0);
@@ -901,7 +908,7 @@ export const App: React.FC = () => {
             topics={topicsVista}
             libroT9Disponible={libroT9Disponible}
             testT9Disponible={!!emailTestT9 && revisionTestT9?.email===emailTestT9}
-            flashcardsT9Disponibles={!!emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista}
+            flashcardsT9Disponibles={flashcardsT9Listas}
             testT10Disponible={!!emailT10 && testT10?.email === emailT10}
             onAbrirMaterialTema10={emailT10 && materialesT10Para === emailT10 ? (topic, recurso) => {
               setMaterialInicialT10(recurso);
@@ -916,7 +923,7 @@ export const App: React.FC = () => {
               navigateTo('temas', topic.id); 
             }}
             onOpenQuiz={abrirTest}
-            onOpenFlashcards={t => { if(t.id==='tema-09') {if(emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista) setTemaFlashcardsT9(t);return;} if (flashcardsHabilitadas(t, isProfesor)) setSelectedFlashcardsTopic(t); }}
+            onOpenFlashcards={t => { if(t.id==='tema-09') {abrirFlashcardsT9(t);return;} if(t.id==='tema-10') {if(cartasT10Disponibles) setTemaFlashcardsT10(t);return;} if (flashcardsHabilitadas(t, isProfesor)) setSelectedFlashcardsTopic(t); }}
             cartasT10Disponibles={cartasT10Disponibles}
             onOpenCartas={abrirCartas}
             onEditTopic={handleOpenAdminCmsForTopic}
@@ -947,7 +954,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modals */}
-      {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && (
+      {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && !temaFlashcardsT10 && (
         <TopicDetailModal
           key={selectedTopicDetail.id === 'tema-10' ? `tema-10:${emailT10 && materialesT10Para === emailT10 ? 'abierto' : 'cerrado'}` : undefined}
           topic={conPrivado(selectedTopicDetail)}
@@ -982,7 +989,9 @@ export const App: React.FC = () => {
           estadoPermisoFichasT9={emailTestT9&&estadoPermisoFichasT9?.email===emailTestT9 ? estadoPermisoFichasT9.fase : undefined}
           onReintentarPermisoTestT9={()=>setReintentoTestT9(n=>n+1)}
           onReintentarPermisoFichasT9={()=>setReintentoFichasT9(n=>n+1)}
-          onAbrirFlashcardsDocenteTema9={emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista ? () => setTemaFlashcardsT9(selectedTopicDetail) : undefined}
+          onAbrirFlashcardsDocenteTema9={flashcardsT9Listas ? () => abrirFlashcardsT9(selectedTopicDetail) : undefined}
+          onAbrirFlashcardsTema10={emailMaterialesT10 && (cartasT10Disponibles || isProfesor) ? () => setTemaFlashcardsT10(selectedTopicDetail) : undefined}
+          onAbrirCartasTema10={emailMaterialesT10 && (cartasT10Disponibles || isProfesor) ? () => { setCartasTema(10); setCartasT10DesdeFicha(true); setIsCartasModalOpen(true); } : undefined}
           onReintentarAudioPrivado={selectedTopicDetail.id === 'tema-09' ? solicitarAudioT9 : () => setIntentoAudioT7(n => n + 1)}
           onOpenAdmet={handleOpenAdmet}
         />
@@ -1030,8 +1039,11 @@ export const App: React.FC = () => {
       {testPrivadoAbierto && privadoT7 && (
         <TestPrivadoModal datos={privadoT7} onClose={() => setTestPrivadoAbierto(false)} />
       )}
-      {temaFlashcardsT9 && emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista && (
+      {temaFlashcardsT9 && flashcardsT9Listas && (
         <Tema9FlashcardsModal key={emailTestT9} topic={temaFlashcardsT9} estudio={!isProfesor} onClose={()=>setTemaFlashcardsT9(null)} />
+      )}
+      {temaFlashcardsT10 && emailMaterialesT10 && (cartasT10Disponibles || isProfesor) && (
+        <Tema10FlashcardsModal key={emailMaterialesT10} topic={temaFlashcardsT10} estudio={!isProfesor} onClose={()=>setTemaFlashcardsT10(null)} />
       )}
       {selectedFlashcardsTopic && (
         <FlashcardsModal topic={conPrivado(selectedFlashcardsTopic)} privado={!!privadoT7 && selectedFlashcardsTopic.id === 'tema-07'} onClose={() => setSelectedFlashcardsTopic(null)} />
@@ -1117,10 +1129,11 @@ export const App: React.FC = () => {
       {/* Baraja Coleccionable de Cartas: accesible a todos */}
       {isCartasModalOpen && (
         <CartasDocenteModal
-          temaInicial={barajasVisibles.includes(cartasTema) ? cartasTema : barajasVisibles[0] ?? 1}
-          temasDisponibles={barajasVisibles}
+          temaInicial={cartasT10DesdeFicha && isProfesor && emailMaterialesT10 ? 10 : barajasVisibles.includes(cartasTema) ? cartasTema : barajasVisibles[0] ?? 1}
+          temasDisponibles={cartasT10DesdeFicha && isProfesor && emailMaterialesT10 && !barajasVisibles.includes(10) ? [...barajasVisibles, 10] : barajasVisibles}
           onClose={() => {
             setIsCartasModalOpen(false);
+            setCartasT10DesdeFicha(false);
             if (window.location.hash.includes('cartas')) {
               window.history.pushState(null, '', '#/temas');
             }
