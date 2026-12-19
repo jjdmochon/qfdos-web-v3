@@ -1,3 +1,6 @@
+import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizOptionLetter } from './QuizScreen';
+import { QuizModelGrid, QuizModeSelector, QuizResultScore } from './QuizSharedPresentation';
+import { QuizNavigation } from './QuizNavigation';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   QfdosTopic, 
@@ -67,7 +70,6 @@ import {
   BookOpen,
   Maximize2,
   UserCheck,
-  User,
   Download,
   Trash2,
   Clock,
@@ -1226,18 +1228,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   const currentStats = getModelStats(selectedModel);
 
   return (
-    <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) cerrarConGuarda(); }}>
-      <div 
-        className="modal-container" 
-        style={{ 
-          maxWidth: activeTab === 'records' ? '920px' : '760px',
-          width: '95%',
-          transition: 'max-width 0.25s ease'
-        }} 
-        onClick={e => e.stopPropagation()}
-      >
+    <QuizScreenOverlay onBackdrop={cerrarConGuarda}>
+      <QuizScreenDialog style={{ maxWidth: activeTab === 'records' ? '920px' : '760px', width: '95%', transition: 'max-width 0.25s ease' }} stopClick>
         {/* Modal Top Header */}
-        <div className="modal-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+        <QuizScreenHeader>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
             <div style={{
               width: 32,
@@ -1273,75 +1267,18 @@ export const QuizModal: React.FC<QuizModalProps> = ({
             </div>
           </div>
           <button onClick={cerrarConGuarda} className="btn btn-sm btn-outline" style={{ flexShrink: 0, marginLeft: '8px' }} title="Cerrar ventana (Esc)" aria-label="Cerrar ventana"><X size={18} /></button>
-        </div>
+        </QuizScreenHeader>
 
-        {/* Tab Switcher */}
-        <div className="modal-tabs-scroll" style={{ 
-          display: 'flex', 
-          borderBottom: '1.5px solid var(--border-color)', 
-          background: 'var(--surface-raised)',
-          padding: '6px 16px 0',
-          gap: '8px'
-        }}>
-          <button
-            onClick={() => setActiveTab('quiz')}
-            style={{
-              padding: '8px 16px',
-              border: 'none',
-              background: activeTab === 'quiz' ? 'var(--surface)' : 'transparent',
-              color: activeTab === 'quiz' ? 'var(--navy-ink)' : 'var(--text-muted)',
-              fontWeight: activeTab === 'quiz' ? 800 : 600,
-              fontSize: '0.84rem',
-              borderRadius: '8px 8px 0 0',
-              borderTop: activeTab === 'quiz' ? '3px solid var(--navy)' : '3px solid transparent',
-              borderLeft: activeTab === 'quiz' ? '1px solid var(--border-color)' : 'none',
-              borderRight: activeTab === 'quiz' ? '1px solid var(--border-color)' : 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <HelpCircle size={15} /> {isProfesor ? 'Test Interactivo (15 Preguntas)' : 'Cuestionario Oficial (15P)'}
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab('records');
-              loadStoredRecords();
-            }}
-            style={{
-              padding: '8px 16px',
-              border: 'none',
-              background: activeTab === 'records' ? 'var(--surface)' : 'transparent',
-              color: activeTab === 'records' ? 'var(--navy-ink)' : 'var(--text-muted)',
-              fontWeight: activeTab === 'records' ? 800 : 600,
-              fontSize: '0.84rem',
-              borderRadius: '8px 8px 0 0',
-              borderTop: activeTab === 'records' ? '3px solid var(--navy)' : '3px solid transparent',
-              borderLeft: activeTab === 'records' ? '1px solid var(--border-color)' : 'none',
-              borderRight: activeTab === 'records' ? '1px solid var(--border-color)' : 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <BarChart3 size={15} /> {isProfesor ? 'Registro de Calificaciones & Google Sheets' : 'Mis Calificaciones'}
-            <span style={{ 
-              fontSize: '0.68rem', 
-              padding: '1px 6px', 
-              borderRadius: '10px', 
-              background: activeTab === 'records' ? 'var(--navy)' : 'var(--surface-alt)',
-              color: activeTab === 'records' ? '#fff' : 'var(--text-main)',
-              fontWeight: 700 
-            }}>
-              {records.filter(esIntentoDeTest).length}
-            </span>
-          </button>
-        </div>
+        <QuizNavigation
+          quizLabel={isProfesor ? 'Test Interactivo (15 Preguntas)' : 'Cuestionario Oficial (15P)'}
+          registerLabel={isProfesor ? 'Registro de Calificaciones & Google Sheets' : 'Mis Calificaciones'}
+          selected={activeTab === 'quiz' ? 'quiz' : 'register'}
+          setSelected={next => {setActiveTab(next === 'quiz' ? 'quiz' : 'records');if(next === 'register')loadStoredRecords();}}
+          count={records.filter(esIntentoDeTest).length}
+        />
 
         {/* Modal Body */}
-        <div className="modal-body" style={{ maxHeight: '75vh', overflowY: 'auto', padding: '1.25rem' }}>
+        <QuizScreenBody>
           {activeTab === 'quiz' ? (
             /* TAB 1: QUIZ INTERACTIVO */
             <div>
@@ -1527,7 +1464,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     </div>
 
                     {topic.id === 'tema-01' && (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
+                      <QuizModelGrid>
                         {/* Tarjeta Modelo E: Oficial 2026/27 (Sin Retrosíntesis) */}
                         <div
                           onClick={() => setSelectedModel('modelo-e')} {...pulsable(() => setSelectedModel('modelo-e'))}
@@ -1683,7 +1620,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             </strong>
                           </div>
                         </div>
-                      </div>
+                      </QuizModelGrid>
                     )}
 
                     {/* Modelos adicionales de demostración y entrenamiento (Exclusivos para el docente) */}
@@ -1754,7 +1691,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     )}
 
                     {topic.id === 'tema-02' && (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
+                      <QuizModelGrid>
                         {/* Tarjeta Modelo 1: Biosíntesis, Metabolismo y Agonistas */}
                         <div
                           onClick={() => setSelectedModel('t2-modelo-1')} {...pulsable(() => setSelectedModel('t2-modelo-1'))}
@@ -1910,11 +1847,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             </strong>
                           </div>
                         </div>
-                      </div>
+                      </QuizModelGrid>
                     )}
 
                     {(topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') && (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', marginBottom: '12px' }}>
+                      <QuizModelGrid>
                         {(topic.id === 'tema-08' ? MODELOS_TEMA8 : topic.id === 'tema-07' ? MODELOS_TEMA7 : topic.id === 'tema-06' ? MODELOS_TEMA6 : topic.id === 'tema-05' ? MODELOS_TEMA5 : topic.id === 'tema-04' ? MODELOS_TEMA4 : MODELOS_TEMA3).map(mod => {
                           const st = getModelStats(mod.id);
                           const activo = selectedModel === mod.id;
@@ -1971,7 +1908,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             </div>
                           );
                         })}
-                      </div>
+                      </QuizModelGrid>
                     )}
 
                     {/* SECCIÓN BONUS: Claves Farmacoquímicas Avanzadas del FIR (Solo al elegir Modelo FIR) */}
@@ -2112,47 +2049,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     )}
 
                     {/* Selector de Modo: Preparación / Estudio vs Examen Oficial */}
-                    <div className="quiz-mode-selector-wrap" style={{
-                      marginTop: '12px',
-                      padding: '12px 14px',
-                      background: 'var(--surface-raised)',
-                      border: '1.5px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      flexWrap: 'wrap'
-                    }}>
-                      <div style={{ flex: 1, minWidth: 'min(220px, 100%)' }}>
-                        <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-title)' }}>
-                          Modalidad de Realización:
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                          {examMode 
-                            ? 'Examen evaluable: responde las preguntas sin ver la corrección y entrega al finalizar.' 
-                            : 'Preparación y estudio: comprueba cada respuesta de inmediato con su explicación pedagógica.'}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          onClick={() => setExamMode(true)}
-                          className={examMode ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline'}
-                          style={{ fontSize: '0.78rem', fontWeight: 700, padding: '7px 14px', whiteSpace: 'nowrap' }}
-                        >
-                          Modo Examen
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setExamMode(false)}
-                          className={!examMode ? 'btn btn-sm btn-teal' : 'btn btn-sm btn-outline'}
-                          style={{ fontSize: '0.78rem', fontWeight: 700, padding: '7px 14px', whiteSpace: 'nowrap' }}
-                        >
-                          Modo Preparación / Estudio
-                        </button>
-                      </div>
-                    </div>
+                    <QuizModeSelector examMode={examMode} onMode={setExamMode} description={examMode
+                      ? 'Examen evaluable: responde las preguntas sin ver la corrección y entrega al finalizar.'
+                      : 'Preparación y estudio: comprueba cada respuesta de inmediato con su explicación pedagógica.'} />
                   </div>
 
                   {/* Estado de realización e instrucciones */}
@@ -2286,94 +2185,14 @@ export const QuizModal: React.FC<QuizModalProps> = ({
               ) : !isCompleted ? (
                 /* QUIZ EN PROGRESO */
                 <div>
-                  {/* Respondent Info Bar & Progress Bar */}
-                  <div className="quiz-in-progress-user-bar" style={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'center', 
-                    marginBottom: '0.85rem',
-                    padding: '6px 12px',
-                    background: 'var(--surface-raised)',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-color)',
-                    flexWrap: 'wrap',
-                    gap: '8px'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', flexWrap: 'wrap' }}>
-                      <User size={14} color="var(--navy)" style={{ flexShrink: 0 }} />
-                      <span style={{ color: 'var(--text-muted)' }}>Evaluando a:</span>
-                      <strong style={{ color: 'var(--text-title)' }}>{studentName}</strong>
-                      {studentEmail && (
-                        <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                          ({studentEmail})
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span className="qfdos-badge" style={{ 
-                        fontSize: '0.68rem', 
-                        background: getModelBadgeColor(selectedModel), 
-                        color: '#fff',
-                        fontWeight: 700,
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0
-                      }}>
-                        {getModelLabel(selectedModel, 'short')} · {isExamMode ? 'Examen' : 'Preparación'}
-                      </span>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--navy-ink)', whiteSpace: 'nowrap' }}>
-                        Pregunta {currentIndex + 1} de {questions.length}
-                      </span>
-                    </div>
-                  </div>
+                  <QuizInProgressBar identity={{name:studentName,email:studentEmail}} modeLabel={isExamMode?'Examen':'Preparación'}
+                    modelLabel={getModelLabel(selectedModel,'short')} modelColor={getModelBadgeColor(selectedModel)} number={currentIndex+1} total={questions.length}/>
 
                   {/* Navegador de preguntas (modo examen: entrega libre) */}
-                  {isExamMode && (
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      flexWrap: 'wrap',
-                      padding: '8px 10px',
-                      marginBottom: '0.85rem',
-                      borderRadius: 'var(--radius-md)',
-                      background: 'var(--surface-alt)',
-                      border: '1px solid var(--border-color)'
-                    }}>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', marginRight: '4px' }}>
-                        Respondidas {answeredCount} / {questions.length}
-                      </span>
-                      {questions.map((_q, idx) => {
-                        const contestada = answers[idx] !== undefined && answers[idx] >= 0;
-                        const activa = idx === currentIndex;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => goToQuestion(idx)}
-                            title={contestada ? `Pregunta ${idx + 1} (respondida)` : `Pregunta ${idx + 1} (sin responder)`}
-                            className="font-mono"
-                            style={{
-                              width: '26px',
-                              height: '26px',
-                              borderRadius: '6px',
-                              cursor: 'pointer',
-                              fontSize: '0.72rem',
-                              fontWeight: 800,
-                              border: activa ? '2px solid var(--navy)' : '1px solid var(--border-color)',
-                              background: contestada ? 'rgba(16, 185, 129, 0.16)' : 'var(--surface)',
-                              color: contestada ? 'var(--ok-ink)' : 'var(--text-muted)'
-                            }}
-                          >
-                            {idx + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {isExamMode && <QuizQuestionNavigation showCount current={currentIndex} onChoose={goToQuestion}
+                    items={questions.map((_question, index) => ({ id: index, number: index + 1, answered: answers[index] !== undefined && answers[index] >= 0 }))} />}
 
-                  {/* Badges Bar */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <QuizQuestionMetadata id={currentQ.id}>
                       {currentQ.badge && (
                         <span className="qfdos-badge" style={{ fontSize: '0.68rem', background: '#3b82f6', color: '#fff' }}>
                           {currentQ.badge}
@@ -2412,16 +2231,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                           <Sparkles size={11} /> Claves Bonus FIR
                         </button>
                       )}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                      ID: {currentQ.id}
-                    </div>
-                  </div>
+                  </QuizQuestionMetadata>
 
-                  {/* Question Text */}
-                  <div style={{ fontSize: '1.02rem', fontWeight: 700, color: 'var(--text-title)', lineHeight: 1.5, marginBottom: '1.25rem' }}>
-                    {currentIndex + 1}. {currentQ.question}
-                  </div>
+                  <QuizQuestionTitle number={currentIndex+1}>{currentQ.question}</QuizQuestionTitle>
 
                   {/* Optional Image for Question */}
                   {currentQ.imagePath && (
@@ -2593,25 +2405,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
-                            <span 
-                              className="font-mono" 
-                              style={{
-                                width: '26px',
-                                height: '26px',
-                                borderRadius: '50%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                background: selectedOption === idx ? 'var(--navy)' : 'var(--surface-alt)',
-                                color: selectedOption === idx ? '#fff' : 'var(--text-main)',
-                                fontSize: '0.78rem',
-                                fontWeight: 700,
-                                flexShrink: 0,
-                                marginTop: '2px'
-                              }}
-                            >
-                              {String.fromCharCode(65 + idx)}
-                            </span>
+                            <QuizOptionLetter index={idx} selected={selectedOption===idx}/>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minWidth: 0 }}>
                               <span style={{ fontSize: '0.88rem', color: 'var(--text-main)', lineHeight: 1.45, fontWeight: (optSmiles || optImagePath) ? 600 : 400 }}>
                                 {optText}
@@ -2810,13 +2604,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                   <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-title)', marginBottom: '4px' }}>
                     ¡Autoevaluación Calibrada Finalizada!
                   </h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }} role="status">
+                  <QuizScreenNotice style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
                     {sheetSubmitStatus === 'sent'
                       ? 'La calificación y el desglose de respuestas se han registrado en el portal docente.'
                       : sheetSubmitStatus === 'sending'
                         ? 'Enviando la calificación al portal docente…'
                         : 'La calificación queda guardada en este navegador. Revisa abajo el estado del envío al profesor.'}
-                  </p>
+                  </QuizScreenNotice>
 
                   {/* Ficha de Calificación */}
                   {(() => {
@@ -2824,13 +2618,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     const numScore = Number(stats.score);
                     const isAprobado = numScore >= 5.0;
                     return (
-                      <div className="qfdos-card" style={{ maxWidth: '420px', margin: '0 auto 1.25rem', padding: '1.25rem', textAlign: 'center' }}>
+                      <QuizScreenResult style={{ maxWidth: '420px', margin: '0 auto 1.25rem', padding: '1.25rem', textAlign: 'center' }}>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '2px' }}>
                           Calificación ({topic.title} · {getModelLabel(selectedModel, 'short')} ({questions.length}P) · {isExamMode ? 'Modo Examen' : 'Modo Preparación'}):
                         </div>
-                        <div className="font-mono" style={{ fontSize: '2.8rem', fontWeight: 900, color: isAprobado ? 'var(--teal-ink)' : 'var(--accent-red)', lineHeight: 1 }}>
-                          {stats.score} <span style={{ fontSize: '1.3rem', color: 'var(--text-muted)' }}>/ 10</span>
-                        </div>
+                        <QuizResultScore score={stats.score} passed={isAprobado} />
                         <div style={{ marginTop: '8px', fontSize: '0.84rem', fontWeight: 700, color: isAprobado ? 'var(--secondary-dark)' : 'var(--accent-red)' }}>
                           {isAprobado ? '✓ APROBADO' : '✗ NO SUPERADO'} · {stats.correct} aciertos de {stats.total} preguntas
                         </div>
@@ -2920,7 +2712,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                             modo: isExamMode ? 'examen' : 'preparacion'
                           }}
                         />
-                      </div>
+                      </QuizScreenResult>
                     );
                   })()}
 
@@ -3398,49 +3190,16 @@ export const QuizModal: React.FC<QuizModalProps> = ({
               )}
             </div>
           )}
-        </div>
+        </QuizScreenBody>
 
         {/* Footer (solo activo durante la realización de preguntas) */}
         {activeTab === 'quiz' && isStarted && !isCompleted && (
-          <div className="modal-footer" style={{ borderTop: '1px solid var(--border-color)', padding: '10px 16px' }}>
-            <div className="quiz-in-progress-footer" style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setExitActionType('reset');
-                  setShowExitConfirm(true);
-                }}
-                className="btn btn-sm btn-outline"
-                style={{ whiteSpace: 'nowrap' }}
-              >
-                Salir del Examen
-              </button>
+          <QuizScreenFooter style={{ borderTop: '1px solid var(--border-color)', padding: '10px 16px' }}>
+            <QuizExamFooterRow onExit={()=>{setExitActionType('reset');setShowExitConfirm(true);}}>
               {isExamMode ? (
-                /* Modo examen: navegacion libre y entrega en cualquier momento */
-                <div className="quiz-exam-nav" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <button
-                    onClick={() => goToQuestion(currentIndex - 1)}
-                    disabled={currentIndex === 0}
-                    className="btn btn-sm btn-outline"
-                  >
-                    Anterior
-                  </button>
-                  <button
-                    onClick={() => goToQuestion(currentIndex + 1)}
-                    disabled={currentIndex >= questions.length - 1}
-                    className="btn btn-sm btn-secondary"
-                  >
-                    Siguiente <ArrowRight size={14} />
-                  </button>
-                  <button
-                    onClick={handleSubmitExam}
-                    className="btn btn-primary quiz-exam-submit"
-                    style={{ fontWeight: 700, whiteSpace: 'nowrap' }}
-                    title="Entrega el examen ahora; las preguntas sin responder puntuan como falladas"
-                  >
-                    <Send size={15} /> Entregar Examen ({answeredCount}/{questions.length})
-                  </button>
-                </div>
+                <QuizExamNavActions onPrev={()=>goToQuestion(currentIndex-1)} onNext={()=>goToQuestion(currentIndex+1)} onSubmit={handleSubmitExam}
+                  prevDisabled={currentIndex===0} nextDisabled={currentIndex>=questions.length-1} submitText={`Entregar Examen (${answeredCount}/${questions.length})`}
+                  submitTitle="Entrega el examen ahora; las preguntas sin responder puntuan como falladas"/>
               ) : (
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {!showExplanation ? (
@@ -3463,11 +3222,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                   )}
                 </div>
               )}
-            </div>
-          </div>
+            </QuizExamFooterRow>
+          </QuizScreenFooter>
         )}
 
-      </div>
+      </QuizScreenDialog>
 
       {/* Modal / Dialog Flotante de Sección Bonus FIR */}
       {showFirBonusModal && (
@@ -3739,7 +3498,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </QuizScreenOverlay>
   );
 };
 

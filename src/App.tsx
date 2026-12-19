@@ -972,7 +972,7 @@ export const App: React.FC = () => {
       {/* Modals */}
       {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && !temaFlashcardsT10 && (
         <TopicDetailModal
-          key={selectedTopicDetail.id === 'tema-10' ? `tema-10:${emailT10 && materialesT10Para === emailT10 ? 'abierto' : 'cerrado'}` : undefined}
+          key={selectedTopicDetail.id === 'tema-10' ? `tema-10:${emailMaterialesT10 ?? 'sin-sesion'}:${isProfesor ? 'docente' : 'alumno'}:${actualizarT10}` : undefined}
           topic={conPrivado(selectedTopicDetail)}
           initialTab={topicInitialTab}
           onClose={() => {
@@ -1013,10 +1013,10 @@ export const App: React.FC = () => {
         />
       )}
       {testT9Abierto && revisionTestT9 && revisionTestT9.email === emailTestT9 && (
-        <Tema9TestModal revision={revisionTestT9.rev} evaluado={revisionTestT9.evaluado} nombre={user?.name || ''} correo={emailTestT9} onClose={() => setTestT9Abierto(false)} />
+        <Tema9TestModal esDocente={isProfesor} revision={revisionTestT9.rev} evaluado={revisionTestT9.evaluado} nombre={user?.name || ''} correo={emailTestT9} onClose={() => setTestT9Abierto(false)} />
       )}
       {testT10Abierto && testT10 && emailT10 && testT10.email===emailT10 && (
-        <Tema10TestModal revision={testT10.rev} evaluado={testT10.evaluado} nombre={user?.name || ''} correo={emailT10} onClose={()=>setTestT10Abierto(false)}/>
+        <Tema10TestModal esDocente={isProfesor} revision={testT10.rev} evaluado={testT10.evaluado} nombre={user?.name || ''} correo={emailT10} onClose={()=>setTestT10Abierto(false)}/>
       )}
       {selectedQuizTopic && (
         <QuizModal topic={selectedQuizTopic} permitirRegistro={puedeEvaluarse} onClose={() => setSelectedQuizTopic(null)} />

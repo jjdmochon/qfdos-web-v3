@@ -1,0 +1,27 @@
+.figura-cuestionario {
+ display:grid; gap:4px; place-items:center; width:100%; min-width:0; margin:5px 0 2px;
+ padding:5px; border:1px solid var(--border-color); border-radius:8px; color:var(--teal-ink); background:#fff;
+ cursor:zoom-in; font:inherit;
+}
+.figura-cuestionario:focus-visible {outline:3px solid #1e40af;outline-offset:2px;}
+.figura-cuestionario-imagen {display:block;width:100%;min-width:0;overflow:hidden;}
+.figura-cuestionario-imagen img {display:block;margin:0 auto;max-width:100%;height:auto;width:auto;object-fit:contain;}
+.figura-cuestionario-enunciado:not(.figura-cuestionario-panorama) img {max-height:200px;}
+.figura-cuestionario-opcion:not(.figura-cuestionario-panorama) img {max-height:130px;}
+.figura-cuestionario-pie {display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#115e59;font-size:.76rem;font-weight:750;}
+.figura-cuestionario-panorama .figura-cuestionario-imagen {width:min(100%,560px);}
+.figura-cuestionario-panorama .figura-cuestionario-imagen img {width:200%;max-width:none;margin:0;}
+.figura-cuestionario-panel-right {transform:translateX(-50%);}
+.figura-cuestionario-dialogo {position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(96vw,1320px);height:min(94dvh,1100px);padding:0;border:1px solid var(--border-color);border-radius:12px;background:var(--surface,#fff);color:var(--text-main,#172337);overflow:hidden;}
+.figura-cuestionario-dialogo::backdrop {background:rgba(9,17,33,.87);}
+.figura-cuestionario-visor {height:100%;display:flex;flex-direction:column;}
+.figura-cuestionario-visor header {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border-color);}
+.figura-cuestionario-visor header h3 {margin:0;font-size:1.05rem;}
+.figura-cuestionario-visor header div {display:flex;gap:8px;flex-wrap:wrap;}
+.figura-cuestionario-visor header button {min-height:44px;}
+.figura-cuestionario-vista {flex:1;min-height:0;overflow:auto;display:grid;place-items:center;background:#fff;}
+.figura-cuestionario-vista img {display:block;width:auto;height:auto;max-width:100%;max-height:calc(94dvh - 100px);object-fit:contain;}
+.figura-cuestionario-vista-real {display:flex;align-items:flex-start;justify-content:flex-start;place-content:start;}
+.figura-cuestionario-vista-real img {flex:none;align-self:flex-start;margin:0;max-width:none;max-height:none;}
+.figura-cuestionario-vista-doble img {width:200%;}
+@media(max-width:560px){.figura-cuestionario-enunciado:not(.figura-cuestionario-panorama) img{max-height:170px}.figura-cuestionario-opcion:not(.figura-cuestionario-panorama) img{max-height:110px}.figura-cuestionario-vista img{max-height:calc(94dvh - 142px)}.figura-cuestionario-vista-real img{max-height:none}.figura-cuestionario-visor header{padding:8px 12px}}
