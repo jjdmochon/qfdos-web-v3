@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, moleculaDeTarjeta } from '../data/qfdosData';
+import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, moleculaDeTarjeta, totalesTestCatalogoT6T7 } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
@@ -386,7 +386,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800 
                       }}
                     >
-                      🧪 Test ({['tema-08', 'tema-09', 'tema-10'].includes(topic.id) ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
+                      🧪 Test ({(() => { const cat = totalesTestCatalogoT6T7(topic.id); return cat ? `${cat.modelos} Modelos · ${cat.preguntas}P` : ['tema-08', 'tema-09', 'tema-10'].includes(topic.id) ? '4 Modelos · 60P' : '3 Modelos · 45P'; })()}) ✓
                     </span>
                   )}
                 </div>

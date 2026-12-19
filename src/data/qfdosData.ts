@@ -2419,6 +2419,28 @@ import { TEMA7_FLASHCARDS } from './tema07FlashcardsData';
 import { TEMA8_FLASHCARDS } from './tema08FlashcardsData';
 import { TEMA8_MODELO_1_TEST_QUESTIONS } from './tema08ExamsData';
 export * from './tema08ExamsData';
+import { TEMA6_MODELO_4_TEST_QUESTIONS } from './tema06ModeloD';
+import { TEMA7_MODELO_4_TEST_QUESTIONS } from './tema07ModeloD';
+import {
+  TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS
+} from './tema06ExamsData';
+import {
+  TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS
+} from './tema07ExamsData';
+
+export function totalesTestCatalogoT6T7(topicId: string): { modelos: number; preguntas: number } | null {
+  const sumar = (bancos: TestQuestion[][]) => ({
+    modelos: bancos.length,
+    preguntas: bancos.reduce((n, b) => n + b.length, 0)
+  });
+  if (topicId === 'tema-06') {
+    return sumar([TEMA6_MODELO_1_TEST_QUESTIONS, TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS, TEMA6_MODELO_4_TEST_QUESTIONS]);
+  }
+  if (topicId === 'tema-07') {
+    return sumar([TEMA7_MODELO_1_TEST_QUESTIONS, TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS, TEMA7_MODELO_4_TEST_QUESTIONS]);
+  }
+  return null;
+}
 
 export const INITIAL_TOPICS: QfdosTopic[] = [
   {

@@ -5,6 +5,7 @@ import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle,GraduationCap,BarCha
 import {cuadernilloTema9,imagenesModeloT9,entregarTema9,corregirRespuestaEstudioT9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
 import {leerCalificaciones} from '../services/googleSheetsService';
 import type {QuizRegistrationRecord} from '../data/qfdosData';
+import {useProtegerSalida} from '../utils/proteccionSalida';
 
 const format=(x:number,n:number)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
 const INFO:Record<ModeloT9,{texto:string;color:string;fondo:string}>={
@@ -25,7 +26,8 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
   const estudio=modo==='estudio', registra=evaluado&&!estudio;
   const loadRef=useRef<AbortController|null>(null),figRef=useRef<AbortController|null>(null),attempt=useRef('');
   useEffect(()=>()=>{loadRef.current?.abort();figRef.current?.abort();correccionAbort.current.forEach(c=>c.abort());},[]);
-  useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape'&&state!=='submit')onClose();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[onClose,state]);
+  const cerrarRef=useRef<()=>void>(()=>{});
+  useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape')cerrarRef.current();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[]);
   useEffect(()=>{
     if(!evaluado || tab!=='notas')return;
     const c=new AbortController();setEstadoRegistro('load');setRegistros(null);
@@ -101,8 +103,15 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,onClose}:{revisi
   const rel=tab==='quiz';
   const tabStyle=(on:boolean)=>({padding:'7px 8px',minWidth:0,justifyContent:'center',textAlign:'center' as const,background:on?'var(--surface)':'transparent',color:on?'var(--navy-ink)':'var(--text-muted)',fontWeight:on?800:600,fontSize:'.82rem',border:'1px solid transparent',borderTop:`3px solid ${on?'var(--navy)':'transparent'}`,borderRadius:'8px 8px 0 0',display:'inline-flex',gap:5,alignItems:'center',cursor:'pointer',flex:evaluado?'1 1 120px':'0 1 auto'});
   const detalle = !estudio && book && nota?.revisionExamen ? new Map(nota.revisionExamen.map(d=>[d.id,d])) : null;
+  const hayRespuestasSinEnviar=!!book&&!nota&&Object.keys(ans).length>0;
+  useProtegerSalida(hayRespuestasSinEnviar);
   const repetir=()=>{setPos(0);setAns({});setNota(null);setErr('');setConfirm(false);attempt.current='';};
-  const cerrar=()=>{if(state!=='submit')onClose();};
+  const cerrar=()=>{
+    if(state==='submit')return;
+    if(hayRespuestasSinEnviar&&!window.confirm('Tienes respuestas sin enviar que se perderán al salir. ¿Quieres cerrar el test?'))return;
+    onClose();
+  };
+  cerrarRef.current=cerrar;
   return <div className="modal-overlay"><div className="modal-container" role="dialog" aria-modal="true" aria-label="Test de Autoevaluación Tema 9" style={{maxWidth:820,width:'100%'}}>
     <div className="modal-header" style={{borderBottom:'1px solid var(--border-color)',paddingBottom:12,flexShrink:0}}>
       <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}>

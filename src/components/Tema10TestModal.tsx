@@ -5,6 +5,7 @@ import {cuadernilloTema10,imagenesModeloT10,entregarTema10,corregirRespuestaEstu
 import {leerCalificaciones} from '../services/googleSheetsService';
 import type {PaquetesT10} from '../services/tema10TestCDN';
 import type {QuizRegistrationRecord} from '../data/qfdosData';
+import {useProtegerSalida} from '../utils/proteccionSalida';
 
 const format=(x:number,n:number)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
 const INFO:Record<ModeloT10,{texto:string;color:string;fondo:string}>={
@@ -25,7 +26,8 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,onClose}:{revis
   const estudio=modo==='estudio', registra=evaluado&&!estudio;
   const loadRef=useRef<AbortController|null>(null),figRef=useRef<AbortController|null>(null),attempt=useRef('');
   useEffect(()=>()=>{loadRef.current?.abort();figRef.current?.abort();correccionAbort.current.forEach(c=>c.abort());},[]);
-  useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape'&&state!=='submit')onClose();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[onClose,state]);
+  const cerrarRef=useRef<()=>void>(()=>{});
+  useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape')cerrarRef.current();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[]);
   useEffect(()=>{
     if(!evaluado || tab!=='notas')return;
     const c=new AbortController();setEstadoRegistro('load');setRegistros(null);
@@ -94,8 +96,15 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,onClose}:{revis
   const rel=tab==='quiz';
   const tabStyle=(on:boolean)=>({padding:'7px 8px',minWidth:0,justifyContent:'center',textAlign:'center' as const,background:on?'var(--surface)':'transparent',color:on?'var(--navy-ink)':'var(--text-muted)',fontWeight:on?800:600,fontSize:'.82rem',border:'1px solid transparent',borderTop:`3px solid ${on?'var(--navy)':'transparent'}`,borderRadius:'8px 8px 0 0',display:'inline-flex',gap:5,alignItems:'center',cursor:'pointer',flex:evaluado?'1 1 120px':'0 1 auto'});
   const detalle = !estudio && book && nota?.revisionExamen ? new Map(nota.revisionExamen.map(d=>[d.id,d])) : null;
+  const hayRespuestasSinEnviar=!!book&&!nota&&Object.keys(ans).length>0;
+  useProtegerSalida(hayRespuestasSinEnviar);
   const repetir=()=>{setPos(0);setAns({});setNota(null);setErr('');setConfirm(false);attempt.current='';};
-  const cerrar=()=>{if(state!=='submit')onClose();};
+  const cerrar=()=>{
+    if(state==='submit')return;
+    if(hayRespuestasSinEnviar&&!window.confirm('Tienes respuestas sin enviar que se perderán al salir. ¿Quieres cerrar el test?'))return;
+    onClose();
+  };
+  cerrarRef.current=cerrar;
   return <div className="modal-overlay"><div className="modal-container" role="dialog" aria-modal="true" aria-label="Test de Autoevaluación Tema 10" style={{maxWidth:820,width:'100%'}}>
     <div className="modal-header" style={{borderBottom:'1px solid var(--border-color)',paddingBottom:12,flexShrink:0}}>
       <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}>
@@ -141,7 +150,7 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,onClose}:{revis
           {state==='load'&&<p role="status"><LoaderCircle size={16}/> Preparando las preguntas…</p>}
         </section>:
         <section><nav aria-label="Preguntas del modelo" style={{display:'flex',gap:5,flexWrap:'wrap'}}>{book!.preguntas.map((x,i)=><button key={x.id} type="button" className={`btn btn-sm ${i===pos?'btn-primary':ans[x.id]===undefined?'btn-outline':'btn-teal'}`} aria-current={i===pos?'step':undefined} onClick={()=>setPos(i)}>{x.numero}</button>)}</nav><p style={{fontWeight:700}}>{q.numero}/15 · {q.enunciado}</p>{figuras(q.figuras)}
-        {estadoFig!=='idle'&&<p role="status" style={{fontSize:'.8rem'}}>{estadoFig==='load'?'Las estructuras se están cargando en segundo plano. Puedes responder las preguntas de texto.':<>No se pudieron cargar las estructuras. <button className="btn btn-sm btn-outline" onClick={()=>void cargarFiguras(book!.modelo,pendientes)}>Reintentar imágenes</button></>}</p>}
+        {estadoFig!=='idle'&&<p role="status" style={{fontSize:'.8rem'}}>{estadoFig==='load'?'Las estructuras se están cargando en segundo plano. Puedes responder las preguntas de texto.':<>No se pudieron cargar las estructuras. <button className="btn btn-sm btn-outline" onClick={()=>void cargarFiguras(book!.modelo,[...new Set(book!.preguntas.flatMap(p=>[...p.figuras,...p.opciones.flatMap(o=>o.figuras)].map(f=>f.asset)))])}>Reintentar imágenes</button></>}</p>}
         <fieldset style={{border:0,padding:0,margin:0}} disabled={state==='submit'||state==='retry'||faltaFigura}><legend className="sr-only">Elige una respuesta o déjala en blanco</legend>{q.opciones.map((o,i)=><label key={i} className="qfdos-card" style={{display:'block',padding:'0.7rem',marginBottom:6,cursor:'pointer'}}><input type="radio" name={q.id} checked={ans[q.id]===i} onChange={()=>void elegir(q.id,i)}/> <strong>{'abcd'[i]})</strong> {o.texto}{figuras(o.figuras)}</label>)}<button className="btn btn-sm btn-outline" type="button" onClick={()=>borrar(q.id)}>Dejar en blanco</button></fieldset>
         {estudio&&correccionActual&&correccionActual.opcion===ans[q.id]&&<div role="status" className="qfdos-card" style={{padding:10,marginTop:7}}>
           {correccionActual.estado==='pendiente'?'Comprobando tu respuesta…':correccionActual.estado==='correcta'?'Respuesta correcta.':correccionActual.estado==='incorrecta'?'Respuesta incorrecta. Puedes volver a intentarlo.':<>No se ha podido comprobar tu respuesta. <button className="btn btn-sm btn-outline" type="button" onClick={()=>void elegir(q.id,correccionActual.opcion)}>Reintentar</button></>}

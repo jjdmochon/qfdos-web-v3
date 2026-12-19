@@ -1,6 +1,6 @@
 import { Tema10Materiales } from './Tema10Materiales';
 import React, { useState, useEffect, useMemo } from 'react';
-import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado } from '../data/qfdosData';
+import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, totalesTestCatalogoT6T7 } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { renderMoleculeSvg } from '../services/rdkitService';
 import { useAuth } from '../context/AuthContext';
@@ -1029,15 +1029,13 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               )}
                             </div>
                             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.45 }}>
-                              {isProfesor
+                              {topic.id === 'tema-08'
+                                ? 'Cuatro modelos de 15 preguntas.'
+                                : isProfesor
                                 ? (topic.vistaPrivada
                                   ? 'Tres modelos de 15 preguntas del banco privado, solo visibles en esta sesión de docente. No se registra ninguna calificación.'
-                                  : topic.id === 'tema-08'
-                                  ? 'Cuatro modelos de 15 preguntas del banco privado del Tema 8, solo visibles en esta sesión de docente. No se registra ninguna calificación.'
-                                  : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales (${topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`)
-                                : topic.id === 'tema-08'
-                                ? 'Cuatro modelos de 15 preguntas (solo docente).'
-                                : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales calibradas (${topic.id === 'tema-02' || topic.id === 'tema-03' ? '3 modelos disponibles' : 'modelos disponibles'}). Respondes sin ver la corrección y entregas cuando quieras; tu nota se registra en Google Sheets.`
+                                  : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`)
+                                : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales calibradas (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? '3 modelos disponibles' : 'modelos disponibles'}). Respondes sin ver la corrección y entregas cuando quieras; tu nota se registra en Google Sheets.`
                               }
                             </p>
                           </div>
@@ -1101,7 +1099,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                 // tema 1, el taller de retrosíntesis) viven aquí. Los adjuntos que son
                 // el mismo recurso (GLB/enlace 3D, XLSX, CSV) se omiten para no
                 // mostrarlos dos veces.
-                const interactivos = topic.id === 'tema-01' ? 4 : topic.id === 'tema-02' ? 3 : (topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07') ? 1 : 0;
+                const interactivos = topic.id === 'tema-01' ? 4 : topic.id === 'tema-02' ? 3 : (topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08') ? 1 : 0;
                 const yaIncluidos = topic.id === 'tema-01'
                   ? ['nicotinic_acetylcholine_receptor.glb', 'estructuras/estructuras_qfdos.xlsx', 'estructuras/propiedades_qfdos.csv']
                   : topic.id === 'tema-02'
@@ -1559,7 +1557,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 </span>
                               </div>
                               <p style={{ fontSize: '0.78rem', color: 'var(--text-main)', marginBottom: '12px', lineHeight: 1.45 }}>
-                                Tenéis aquí las 8 lecciones del tema con las estructuras en 2D limpias, los modelos 3Dmol.js interactivos (con vista 2D+3D, Pop-Out espacial, cámara opcional y 3D estéreo), los complejos cristalográficos PDB y las {numPreguntas} preguntas oficiales de los Modelos 1 a 3.
+                                Tenéis aquí las {numLecciones} lecciones del tema con las estructuras en 2D limpias, los modelos 3Dmol.js interactivos (con vista 2D+3D, Pop-Out espacial, cámara opcional y 3D estéreo), los complejos cristalográficos PDB y las {numPreguntas} preguntas oficiales de los Modelos 1 a 3.
                               </p>
                             </div>
                             <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
@@ -2163,7 +2161,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
               <>
                 {isProfesor && testHabilitado(topic, isProfesor) && (
                   <button onClick={() => onOpenQuiz(topic)} className="btn btn-sm btn-primary">
-                    <HelpCircle size={14} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-08' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions?.length || 0})`}
+                    <HelpCircle size={14} /> {topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.vistaPrivada ? 'Test (MODELOS)' : `Test (${topic.testQuestions?.length || 0})`}
                   </button>
                 )}
                 {flashcardsHabilitadas(topic, isProfesor) && (
