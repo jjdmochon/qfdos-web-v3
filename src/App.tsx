@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { CIERRE_ID, CierreCursoSection } from './components/CierreCurso';
 import {
   QFDOS_INFO,
   COURSE_DATA_VERSION,
@@ -266,10 +267,12 @@ export const App: React.FC = () => {
 
   const initialRoute = useMemo(() => parseUrlHash(), []);
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
+  const [cierreCursoAbierto, setCierreCursoAbierto] = useState(initialRoute.tab === 'temas' && initialRoute.sub === CIERRE_ID);
   const [practicasSubTab, setPracticasSubTab] = useState<string | undefined>(initialRoute.sub);
 
   const navigateTo = useCallback((tab: TabType, subRoute?: string, replace = false) => {
     setActiveTab(tab);
+    setCierreCursoAbierto(tab === 'temas' && subRoute === CIERRE_ID);
     if (tab === 'practicas') {
       setPracticasSubTab(subRoute);
     }
@@ -783,6 +786,7 @@ export const App: React.FC = () => {
         setIsDirect3DModalOpen(false);
       }
       setActiveTab(tab);
+      setCierreCursoAbierto(tab === 'temas' && sub === CIERRE_ID);
       aplicarMetaPagina(tab);
       if (tab !== 'temas' && raw !== '3d' && raw !== 'nachr-3d' && raw !== 'modelo-3d' && action !== '3d' && sub !== '3d') {
         // Atrás desde #/temario/tema-xx: el modal del tema se cierra con la ruta
@@ -791,7 +795,9 @@ export const App: React.FC = () => {
       if (tab === 'practicas') {
         setPracticasSubTab(sub);
       } else if (tab === 'temas') {
-        if (sub && sub !== '3d') {
+        if (sub === CIERRE_ID) {
+          setSelectedTopicDetail(null);
+        } else if (sub && sub !== '3d') {
           const topic = topics.find(t => t.id === sub);
           if (topic) setSelectedTopicDetail(topic);
         } else if (!sub) {
@@ -903,9 +909,19 @@ export const App: React.FC = () => {
           />
         )}
         {activeTab === 'info' && <CourseInfoSection />}
-        {activeTab === 'temas' && (
+        {activeTab === 'temas' && cierreCursoAbierto && (
+          <CierreCursoSection onVolver={() => {
+            navigateTo('temas');
+            window.requestAnimationFrame(() => {
+              const tarjeta = document.querySelector<HTMLButtonElement>('.cierre-tarjeta button');
+              tarjeta?.focus();
+            });
+          }} />
+        )}
+        {activeTab === 'temas' && !cierreCursoAbierto && (
           <TemasSection
             topics={topicsVista}
+            onOpenCierre={() => { setSelectedTopicDetail(null); navigateTo('temas', CIERRE_ID); }}
             libroT9Disponible={libroT9Disponible}
             testT9Disponible={!!emailTestT9 && revisionTestT9?.email===emailTestT9}
             flashcardsT9Disponibles={flashcardsT9Listas}

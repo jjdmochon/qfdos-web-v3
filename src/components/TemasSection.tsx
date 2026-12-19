@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, moleculaDeTarjeta, totalesTestCatalogoT6T7 } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
+import { CierreCursoTarjeta } from './CierreCurso';
 import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
@@ -34,6 +35,7 @@ const ESTRUCTURAS_OFICIALES_TARJETA: Record<string, { ruta: string; nombre: stri
 
 interface TemasSectionProps {
   topics: QfdosTopic[];
+  onOpenCierre: () => void;
   libroT9Disponible?: boolean;
   testT9Disponible?: boolean;
   flashcardsT9Disponibles?: boolean;
@@ -50,6 +52,7 @@ interface TemasSectionProps {
 
 export const TemasSection: React.FC<TemasSectionProps> = ({
   topics,
+  onOpenCierre,
   libroT9Disponible,
   testT9Disponible,
   flashcardsT9Disponibles,
@@ -85,10 +88,15 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
     return matchesCategory && matchesSearch;
   });
 
+  const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const cierreVisible = (selectedCategory === 'all' || selectedCategory === 'general') &&
+    normalizar('Cierre de curso Módulo final De Química Farmacéutica II a la Farmacia de 2030 presentación tirzepatida vídeo cinematográfico inglés The Post-Binding Paradigm').includes(normalizar(searchTerm.trim()));
+  const antesDeGeneral = filteredTopics.findIndex(t => t.category === 'general' || t.id === 'tema-varios');
+
   const theoryCount = topics.filter(t => !t.category || t.category === 'teoria').length;
   const examCount = topics.filter(t => t.category === 'examen').length;
   const projectCount = topics.filter(t => t.category === 'trabajo').length;
-  const generalCount = topics.filter(t => t.category === 'general' || t.id === 'tema-varios').length;
+  const generalCount = topics.filter(t => t.category === 'general' || t.id === 'tema-varios').length + 1;
 
   return (
     <div className="container" style={{ padding: '2rem 1rem' }}>
@@ -105,7 +113,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
             {[
               `${theoryCount} temas de teoría`,
-              generalCount > 0 && `${generalCount} módulo general`,
+              generalCount > 0 && `${generalCount} ${generalCount === 1 ? 'módulo general' : 'módulos generales'}`,
               examCount > 0 && `${examCount} convocatorias de examen`,
               projectCount > 0 && `${projectCount} trabajos`
             ].filter(Boolean).join(' · ')} · Curso 2026/2027 · UGR
@@ -146,7 +154,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
             <Filter size={14} /> Filtrar por:
           </span>
           <button onClick={() => setSelectedCategory('all')} className="chip" aria-pressed={selectedCategory === 'all'}>
-            Todos ({topics.length})
+            Todos ({topics.length + 1})
           </button>
           {theoryCount > 0 && (
             <button onClick={() => setSelectedCategory('teoria')} className="chip" aria-pressed={selectedCategory === 'teoria'}>
@@ -173,7 +181,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
 
       {/* Topics Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: '1.5rem' }}>
-        {filteredTopics.length === 0 && (
+        {filteredTopics.length === 0 && !cierreVisible && (
           <div className="state-panel">
             <Search size={28} />
             <h3>Ningún tema coincide con «{searchTerm}»</h3>
@@ -209,8 +217,9 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           const baraja = nBaraja===10 && t10Disponible && cartasT10Disponibles ? { familia: 'Transporte a través de membranas', farmacos: { length: 21 } } : nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
 
           return (
+            <React.Fragment key={topic.id}>
+            {cierreVisible && idx === antesDeGeneral && <CierreCursoTarjeta onAbrir={onOpenCierre} />}
             <div
-              key={topic.id}
               className={`qfdos-card ${accentClass} ${bloqueado ? 'tema-proximamente' : ''}`}
               style={{ justifyContent: 'space-between' }}
               aria-disabled={bloqueado || undefined}
@@ -683,8 +692,10 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
               </div>
 
             </div>
+            </React.Fragment>
           );
         })}
+        {cierreVisible && antesDeGeneral < 0 && <CierreCursoTarjeta onAbrir={onOpenCierre} />}
       </div>
 
     </div>
