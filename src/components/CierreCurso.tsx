@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ExternalLink, FileText, Film } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, FileText, Film, Play } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { recurso } from '../services/rutas';
 import './CierreCurso.css';
@@ -8,15 +8,29 @@ const PRESENTACION = 'https://pradogrado2627.ugr.es/mod/resource/view.php?id=262
 const VIDEO = 'cierre-curso/bonus-episode-english.mp4';
 const VIDEO_POSTER = 'cierre-curso/bonus-episode-english.jpg';
 const DECK_POSTER = 'cierre-curso/qfdos-cierre-de-curso-portada.webp';
+const RESUMEN_VIDEO = 'historias/resumen-final-qfdos-2627.mp4';
+const RESUMEN_POSTER = 'historias/resumen-final-qfdos-2627.jpg';
 const SPOTIFY = 'https://open.spotify.com/episode/2VkpsTW8plsKD2wM1Z1pIe?si=ihX22Kx3RdSunIm6IFz_Dg';
 
 export function CierreCursoTarjeta({ onAbrir }: { onAbrir: () => void }) {
   return <article className="qfdos-card card-teal cierre-tarjeta" aria-labelledby="cierre-tarjeta-titulo">
-    <span className="qfdos-badge badge-teal cierre-etiqueta">Módulo final</span>
-    <h3 id="cierre-tarjeta-titulo">Cierre de curso</h3>
-    <p>De Química Farmacéutica II a la Farmacia de 2030.</p>
-    <ul className="cierre-tarjeta-lista"><li><FileText size={15} aria-hidden="true" /> Presentación de cierre</li><li><Film size={15} aria-hidden="true" /> Vídeo cinematográfico en inglés</li></ul>
-    <button type="button" className="btn btn-secondary" onClick={onAbrir}>Abrir el módulo final <ArrowRight size={16} aria-hidden="true" /></button>
+    <div className="cierre-tarjeta-portada">
+      <svg className="cierre-tarjeta-arte" viewBox="221 331 276 278" aria-hidden="true" focusable="false">
+        <image href={recurso(RESUMEN_POSTER)} x={0} y={0} width={540} height={960} />
+      </svg>
+      <div className="cierre-tarjeta-firma"><span /> QFDOS · GRUPO E</div>
+      <span className="cierre-tarjeta-capsula">Módulo final</span>
+      <h3 id="cierre-tarjeta-titulo">Cierre de curso</h3>
+      <div className="cierre-tarjeta-subtitulo">De Química Farmacéutica II<br />a la Farmacia de 2030</div>
+    </div>
+    <div className="cierre-tarjeta-cuerpo">
+      <p>Un repaso a lo que habéis hecho durante el cuatrimestre y una mirada al futuro del diseño de fármacos.</p>
+      <ul className="cierre-tarjeta-lista"><li><FileText size={15} aria-hidden="true" /> Presentación de la última clase</li><li><Film size={15} aria-hidden="true" /> Bonus cinematográfico en inglés</li></ul>
+      <div className="cierre-tarjeta-acciones">
+        <button type="button" className="btn btn-secondary" onClick={onAbrir}>Abrir el módulo final <ArrowRight size={16} aria-hidden="true" /></button>
+        <a className="cierre-tarjeta-resumen" href={recurso(RESUMEN_VIDEO)} target="_blank" rel="noopener noreferrer" aria-label="Ver el vídeo resumen del cuatrimestre, 1 minuto y 55 segundos (nueva pestaña)"><Play size={16} aria-hidden="true" /><span>Ver resumen del cuatrimestre</span><span className="cierre-tarjeta-duracion">1:55</span><ExternalLink size={13} aria-hidden="true" /></a>
+      </div>
+    </div>
   </article>;
 }
 

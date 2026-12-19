@@ -1,8 +1,22 @@
-.cierre-tarjeta { align-items: flex-start; justify-content: space-between; gap: 14px; }
-.cierre-tarjeta h3 { color: var(--text-title); margin: 0; font-size: 1.15rem; font-weight: 800; }
-.cierre-tarjeta p, .cierre-recurso p { margin: 0; color: var(--text-muted); line-height: 1.6; }
-.cierre-tarjeta-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--teal-ink); font-size: .88rem; font-weight: 700; }
+.qfdos-card.cierre-tarjeta { align-self: start; position: relative; min-height: 0; padding: 0; gap: 0; overflow: hidden; }
+.cierre-tarjeta-portada { position: relative; isolation: isolate; overflow: hidden; width: 100%; padding: 21px 20px 23px; color: #f2f9ff; background: linear-gradient(128deg,#0c182b 30%,#103043 100%); }
+.cierre-tarjeta-arte { position: absolute; z-index: -1; width: clamp(111px, 47%, 198px); height: auto; right: -3px; bottom: -2px; opacity: .92; pointer-events: none; }
+.cierre-tarjeta-portada::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#0c182b 26%,#0c182bf2 47%,transparent 81%); }
+.cierre-tarjeta-firma { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #86eddf; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.cierre-tarjeta-firma span { width: 19px; height: 2px; background: #67e3d2; }
+.cierre-tarjeta-capsula { display: inline-block; padding: 3px 7px; border: 1px solid #6da89d; border-radius: 4px; color: #d7fbf6; font-size: .71rem; font-weight: 750; }
+.cierre-tarjeta h3 { margin: 7px 0 3px; color: #fff; font-size: clamp(1.31rem, 3vw, 1.72rem); line-height: 1.1; font-weight: 850; }
+.cierre-tarjeta-subtitulo { color: #cce8ef; font-size: .78rem; line-height: 1.36; font-weight: 620; }
+.cierre-tarjeta-cuerpo { display: grid; gap: 13px; padding: 16px 18px 18px; }
+.cierre-tarjeta p, .cierre-recurso p { margin: 0; color: var(--text-muted); line-height: 1.5; }
+.cierre-tarjeta p { font-size: .91rem; }
+.cierre-tarjeta-lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--teal-ink); font-size: .82rem; font-weight: 720; }
 .cierre-tarjeta-lista li, .cierre-recurso-tipo { display: flex; align-items: center; gap: 7px; }
+.cierre-tarjeta-acciones { display: grid; gap: 6px; justify-items: start; }
+.cierre-tarjeta-acciones .btn, .cierre-tarjeta-resumen { min-height: 44px; }
+.cierre-tarjeta-resumen { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--teal-ink); font-size: .79rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.cierre-tarjeta-resumen svg, .cierre-tarjeta-duracion { flex: none; }
+.cierre-tarjeta-duracion { color: var(--text-muted); font: 650 .72rem ui-monospace,monospace; }
 .cierre-etiqueta { align-self: flex-start; }
 .cierre-curso { padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 36px) 64px; }
 .cierre-volver { margin-bottom: 22px; }
