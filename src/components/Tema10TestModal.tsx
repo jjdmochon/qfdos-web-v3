@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,ArrowLeft,ArrowRight,Send,LoaderCircle,GraduationCap,BarChart3,UserCheck,Play} from 'lucide-react';
 import {cuadernilloTema10,imagenesModeloT10,entregarTema10,corregirRespuestaEstudioT10,MODELOS_T10,type CuadernilloT10,type ModeloT10,type NotaT10,type FiguraT10} from '../services/tema10Test';
 import {leerCalificaciones} from '../services/googleSheetsService';
+import type {PaquetesT10} from '../services/tema10TestCDN';
 import type {QuizRegistrationRecord} from '../data/qfdosData';
 
 const format=(x:number,n:number)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -31,9 +32,19 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,onClose}:{revis
     void leerCalificaciones(correo,12000,c.signal).then(r=>{if(!c.signal.aborted){if(r.motivo||!r.registros)setEstadoRegistro('error');else{setRegistros(r.registros.filter(x=>x.topicId==='tema-10'));setEstadoRegistro('idle');}}}).catch(()=>{if(!c.signal.aborted)setEstadoRegistro('error');});
     return()=>c.abort();
   },[evaluado,correo,tab,intentoRegistro]);
-  const cargarFiguras=async(m:ModeloT10,nombres:string[])=>{
+  const cargarFiguras=async(m:ModeloT10,nombres:string[],paquetes?:PaquetesT10,primeras:string[]=[])=>{
     figRef.current?.abort(); const c=new AbortController();figRef.current=c;
-    setEstadoFig('load');const data=await imagenesModeloT10(m,revision,nombres,c.signal);if(c.signal.aborted)return;
+    setEstadoFig('load');
+    if(paquetes){
+      try{
+        const resto=nombres.filter(x=>!primeras.includes(x));
+        const a=await paquetes.leer('primera',primeras);if(c.signal.aborted)return;
+        setBook(b=>b?.modelo===m?{...b,imagenes:{...b.imagenes,...a}}:b);setPendientes(resto);
+        const z=await paquetes.leer('resto',resto);if(c.signal.aborted)return;
+        setBook(b=>b?.modelo===m?{...b,imagenes:{...a,...z}}:b);setPendientes([]);setEstadoFig('idle');return;
+      }catch{if(c.signal.aborted)return;}
+    }
+    const data=await imagenesModeloT10(m,revision,nombres,c.signal);if(c.signal.aborted)return;
     if(!data){setEstadoFig('error');return;}
     setBook(b=>b?.modelo===m?{...b,imagenes:data}:b);setPendientes([]);setEstadoFig('idle');
   };
@@ -44,7 +55,7 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,onClose}:{revis
     const r=await cuadernilloTema10(modelo,revision,c.signal);if(c.signal.aborted)return;
     setState('idle');if(!r){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a intentarlo.');return;}
     setBook(r.cuadernillo);setPos(0);setAns({});setNota(null);setCorrecciones({});correccionAbort.current.forEach(c=>c.abort());correccionAbort.current.clear();attempt.current='';setPendientes(r.esperadas);
-    if(r.esperadas.length)void cargarFiguras(modelo,r.esperadas);
+    if(r.esperadas.length){const q1=r.cuadernillo.preguntas[0];const primeras=[...new Set([...q1.figuras,...q1.opciones.flatMap(o=>o.figuras)].map(f=>f.asset))];void cargarFiguras(modelo,r.esperadas,r.paquetes,primeras);}
   };
   const submit=async()=>{
     if(!book||state==='submit'||pendientes.length)return;

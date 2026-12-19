@@ -1,4 +1,5 @@
 import {consultarT9, type LecturaT9} from './lecturaT9';
+import {abrirModeloT10CDN,type PaquetesT10} from './tema10TestCDN';
 import { renovarSiHaceFalta, tokenSesion, getSesion } from './sesion';
 import { OFICIAL_SHEETS_WEBHOOK_URL, senalConLimite } from './googleSheetsService';
 
@@ -55,8 +56,11 @@ function validarCuadernillo(d:Record<string,unknown>|null, modelo:ModeloT10, rev
   if (!Array.isArray(f)||f.length!==esperadas.length||new Set(f).size!==f.length||!esperadas.every(x=>f.includes(x))) return null;
   return {cuadernillo:{rev,modelo,preguntas:q,imagenes:{}},esperadas};
 }
-export async function cuadernilloTema10(modelo:ModeloT10,rev:string,signal?:AbortSignal) {
+export async function cuadernilloTema10(modelo:ModeloT10,rev:string,signal?:AbortSignal):Promise<{cuadernillo:CuadernilloT10;esperadas:string[];paquetes?:PaquetesT10}|null> {
   if (!CMS) return null;
+  const rapido=await abrirModeloT10CDN(modelo,rev,signal);
+  if(rapido){const valido=validarCuadernillo(rapido.datos,modelo,rev);if(valido)return {...valido,paquetes:rapido.paquetes};}
+  if(signal?.aborted)return null;
   const u=`${CMS}?accion=tema10Banco`;
   const d=await llamada(u,{op:'modeloTexto',modelo,revision:rev},signal);
   return validarCuadernillo(d,modelo,rev);
