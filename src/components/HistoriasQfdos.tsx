@@ -128,6 +128,14 @@ const MEDIOS_TEMA: Record<string, { audioExtracto?: { ruta: string; segundos: nu
     videoPodcast: 'historias/tema-09-video-podcast.mp4',
     segundosVideoPodcast: 40,
     posterVideoPodcast: 'assets/Podcast/qfdos-podcast-ep09-16x9.jpg'
+  },
+  'tema-10': {
+    clip: 'historias/tema-10-clip.mp4',
+    imagen: 'historias/tema-10-brag.jpg',
+    audioExtracto: { ruta: 'historias/tema-10-audio-extracto.mp3', segundos: 39.75 },
+    videoPodcast: 'historias/tema-10-video-podcast.mp4',
+    segundosVideoPodcast: 44.42,
+    posterVideoPodcast: 'historias/tema-10-video-poster.jpg'
   }
 };
 
@@ -218,7 +226,11 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
     const m = MEDIOS_TEMA[t.id];
     const extractoAudio = m?.audioExtracto;
     const audio = extractoAudio?.ruta ?? t.audioPodcastUrl?.trim();
-    const spotify = t.spotifyPodcastUrl?.startsWith('http') ? t.spotifyPodcastUrl : undefined;
+    const spotify = t.spotifyPodcastUrl?.startsWith('http')
+      ? t.spotifyPodcastUrl
+      : t.id === 'tema-10'
+        ? 'https://open.spotify.com/episode/3sTzJGKsD7TNVaUyxrlia1?si=qTfqjKo_Qp64fY0326QBBw'
+        : undefined;
     if (!m && !audio) continue;
 
     const abrirTema: Accion[] = cb.onAbrirTema
