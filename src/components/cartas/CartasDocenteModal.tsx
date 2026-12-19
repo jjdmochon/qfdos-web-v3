@@ -3,6 +3,8 @@ import { useAuth } from '../../context/AuthContext';
 import { MoleculeDrug } from '../../data/qfdosData';
 import { CartasDeckView, BARAJAS, TemaCartas } from './CartasDeckView';
 import { X, Layers, ShieldCheck, ExternalLink } from 'lucide-react';
+import { CartasTema10Global, TEMA10_CARTAS } from './CartasTema10Global';
+export type TemaCartasGlobal = TemaCartas | 10;
 
 /** Versión pública de las barajas (repositorio qfdos-cartas): se abre sin iniciar sesión y se puede compartir */
 const URL_CARTAS_PUBLICAS = 'https://jjdmochon.github.io/qfdos-cartas/';
@@ -11,9 +13,9 @@ interface CartasDocenteModalProps {
   onClose: () => void;
   onOpenAdmet?: (drug: MoleculeDrug) => void;
   /** Baraja con la que se abre el modal; se puede cambiar desde la cabecera. */
-  temaInicial?: TemaCartas;
+  temaInicial?: TemaCartasGlobal;
   /** Barajas que se pueden elegir; por defecto, todas. */
-  temasDisponibles?: TemaCartas[];
+  temasDisponibles?: TemaCartasGlobal[];
 }
 
 export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
@@ -23,7 +25,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
   temasDisponibles
 }) => {
   const { isProfesor } = useAuth();
-  const [tema, setTema] = useState<TemaCartas>(temaInicial);
+  const [tema, setTema] = useState<TemaCartasGlobal>(temaInicial);
   useEffect(() => { setTema(temaInicial); }, [temaInicial]);
   // En móvil las pestañas se desplazan: la del tema abierto tiene que quedar a la vista
   const pestanasRef = useRef<HTMLDivElement>(null);
@@ -36,8 +38,10 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
       lista.scrollLeft = izq - (lista.clientWidth - activa.offsetWidth) / 2;
     }
   }, [tema]);
-  const baraja = BARAJAS[tema];
-  const nCartas = baraja.farmacos.length;
+  const visibleTema = temasDisponibles && !temasDisponibles.includes(tema) ? temasDisponibles[0] ?? 1 : tema;
+  const baraja = visibleTema === 10 ? null : BARAJAS[visibleTema];
+  const nCartas = baraja?.farmacos.length ?? TEMA10_CARTAS.cantidad;
+  const datosTema=(t:TemaCartasGlobal)=>t===10?TEMA10_CARTAS:{familia:BARAJAS[t].familia,cantidad:BARAJAS[t].farmacos.length};
 
   // Cerrar con Escape
   useEffect(() => {
@@ -114,7 +118,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-title)' }}>
-                  Baraja de Fármacos QFDOS · Tema {tema}
+                  Baraja de Fármacos QFDOS · Tema {visibleTema}
                 </h3>
                 <span className="qfdos-badge badge-mint" style={{ fontSize: '0.62rem', padding: '1px 6px', fontWeight: 800 }}>
                   <Layers size={11} style={{ marginRight: 3, verticalAlign: 'middle' }} />
@@ -122,7 +126,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
                 </span>
               </div>
               <p className="qf-modal-desc" style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                {nCartas} Cartas Coleccionables · {baraja.titulo}{baraja.farmacos.some(f => Object.values(f.indices ?? {}).some(v => typeof v === 'number')) ? ' · Escala comparativa de afinidad e índices SAR' : ''}
+                {nCartas} Cartas Coleccionables · {baraja?.titulo ?? TEMA10_CARTAS.titulo}{baraja?.farmacos.some(f => Object.values(f.indices ?? {}).some(v => typeof v === 'number')) ? ' · Escala comparativa de afinidad e índices SAR' : ''}
               </p>
             </div>
           </div>
@@ -135,13 +139,13 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
                   key={t}
                   type="button"
                   role="tab"
-                  aria-selected={tema === t}
+                  aria-selected={visibleTema === t}
                   onClick={() => setTema(t)}
-                  className={`btn btn-sm ${tema === t ? 'btn-primary' : 'btn-outline'}`}
+                  className={`btn btn-sm ${visibleTema === t ? 'btn-primary' : 'btn-outline'}`}
                   style={{ padding: '5px 12px', fontWeight: 800, fontSize: '0.74rem', whiteSpace: 'nowrap', flexShrink: 0 }}
-                  title={`Baraja del Tema ${t} · ${BARAJAS[t].familia} (${BARAJAS[t].farmacos.length} cartas)`}
+                  title={`Baraja del Tema ${t} · ${datosTema(t).familia} (${datosTema(t).cantidad} cartas)`}
                 >
-                  Tema {t} · {BARAJAS[t].familia}
+                  Tema {t} · {datosTema(t).familia}
                 </button>
               ))}
             </div>
@@ -165,7 +169,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
             background: 'var(--neutral-bg, #f8fafc)'
           }}
         >
-          <CartasDeckView onOpenAdmet={handleAdmetFromDeck} showDocenteBanner={true} tema={tema} />
+          {visibleTema===10 ? <CartasTema10Global docente={isProfesor}/> : <CartasDeckView onOpenAdmet={handleAdmetFromDeck} showDocenteBanner={true} tema={visibleTema} />}
         </div>
 
         {/* Pie del Modal */}
@@ -186,8 +190,8 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
             Química Farmacéutica II (Grupo E) · Curso 2026/2027 · Universidad de Granada
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <a
-              href={`${URL_CARTAS_PUBLICAS}#tema-${String(tema).padStart(2, '0')}`}
+            {visibleTema!==10 && <a
+              href={`${URL_CARTAS_PUBLICAS}#tema-${String(visibleTema).padStart(2, '0')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-sm btn-outline"
@@ -195,7 +199,7 @@ export const CartasDocenteModal: React.FC<CartasDocenteModalProps> = ({
               title="Versión de acceso abierto: se abre sin iniciar sesión y se puede compartir"
             >
               <ExternalLink size={14} /> Abrir la baraja pública
-            </a>
+            </a>}
             <button onClick={onClose} className="btn btn-sm btn-primary" style={{ padding: '6px 16px' }}>
               Cerrar Baraja
             </button>

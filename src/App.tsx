@@ -48,7 +48,7 @@ import { ExamGeneratorModal } from './components/ExamGeneratorModal';
 import { FirSimulatorModal } from './components/FirSimulatorModal';
 import { AdminCmsModal } from './components/AdminCmsModal';
 import { Model3DViewerModal } from './components/Model3DViewerModal';
-import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE } from './components/cartas';
+import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE, type TemaCartasGlobal } from './components/cartas';
 import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
 import { Tema10TestModal } from './components/Tema10TestModal';
@@ -355,13 +355,15 @@ export const App: React.FC = () => {
   const emailT10=selectedTopicDetail?.id==='tema-10'||activeTab==='temas'?user?.email:undefined;
   const [actualizarT10,setActualizarT10]=useState(0);
   const [materialesT10Para,setMaterialesT10Para]=useState<string|null>(null);
+  const emailMaterialesT10=user?.email;
+  const cartasT10Disponibles=!!emailMaterialesT10 && materialesT10Para===emailMaterialesT10;
   useEffect(()=>{
     setMaterialesT10Para(null);
-    if(!emailT10)return;
+    if(!emailMaterialesT10)return;
     const c=new AbortController();
-    void materialesAbiertosTema10(c.signal).then(open=>{if(!c.signal.aborted&&open)setMaterialesT10Para(emailT10);});
+    void materialesAbiertosTema10(c.signal).then(open=>{if(!c.signal.aborted&&open)setMaterialesT10Para(emailMaterialesT10);});
     return()=>c.abort();
-  },[emailT10,actualizarT10]);
+  },[emailMaterialesT10,actualizarT10]);
   useEffect(()=>{
     setTestT10(null);setTestT10Abierto(false);
     if(!emailT10)return;
@@ -452,12 +454,13 @@ export const App: React.FC = () => {
   const [cmsInitialEditingTopicId, setCmsInitialEditingTopicId] = useState<string | undefined>(undefined);
   const [isDirect3DModalOpen, setIsDirect3DModalOpen] = useState(false);
   const [isCartasModalOpen, setIsCartasModalOpen] = useState(false);
-  const [cartasTema, setCartasTema] = useState<TemaCartas>(1);
-  const abrirCartas = (tema: TemaCartas = 1) => { setCartasTema(tema); setIsCartasModalOpen(true); };
+  const [cartasTema, setCartasTema] = useState<TemaCartasGlobal>(1);
+  const abrirCartas = (tema: TemaCartasGlobal = 1) => { setCartasTema(tema); setIsCartasModalOpen(true); };
   // Barajas que ve el alumnado: las de temas publicados o en revisión, nunca las de «Próximamente»
-  const barajasVisibles = (Object.keys(BARAJAS).map(Number) as TemaCartas[]).filter(n =>
+  const barajasVisibles: TemaCartasGlobal[] = (Object.keys(BARAJAS).map(Number) as TemaCartas[]).filter(n =>
     isProfesor || (!BARAJAS_SOLO_DOCENTE.includes(n) && topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente')
   );
+  if(cartasT10Disponibles)barajasVisibles.push(10);
   const [publicadoEn, setPublicadoEn] = useState<string>(contenidoEnCache()?.publicadoEn ?? '');
 
   // Vista docente privada del Tema 7: solo en memoria, nunca en `topics` (que se guarda en localStorage y se publica)
@@ -831,6 +834,7 @@ export const App: React.FC = () => {
       }}>Saltar al contenido</a>
 
       <Header
+        cartasT10Disponibles={cartasT10Disponibles}
         activeTab={activeTab}
         setActiveTab={(tab: any) => navigateTo(tab)}
         onOpenSearch={() => setIsSearchOpen(true)}
@@ -913,7 +917,8 @@ export const App: React.FC = () => {
             }}
             onOpenQuiz={abrirTest}
             onOpenFlashcards={t => { if(t.id==='tema-09') {if(emailTestT9 && avisoFlashcardsT9?.email===emailTestT9 && avisoFlashcardsT9.lista) setTemaFlashcardsT9(t);return;} if (flashcardsHabilitadas(t, isProfesor)) setSelectedFlashcardsTopic(t); }}
-            onOpenCartas={(tema?: TemaCartas) => abrirCartas(tema ?? 1)}
+            cartasT10Disponibles={cartasT10Disponibles}
+            onOpenCartas={abrirCartas}
             onEditTopic={handleOpenAdminCmsForTopic}
             onOpenAdminCms={() => handleOpenAdminCmsForTopic()}
           />

@@ -5,6 +5,7 @@ import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
 import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
+import type { TemaCartasGlobal } from './cartas/CartasDocenteModal';
 import { 
   BookOpen, 
   Box,
@@ -41,7 +42,8 @@ interface TemasSectionProps {
   onSelectTopic: (topic: QfdosTopic, tab?: 'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas') => void;
   onOpenQuiz: (topic: QfdosTopic) => void;
   onOpenFlashcards: (topic: QfdosTopic) => void;
-  onOpenCartas?: (tema?: TemaCartas) => void;
+  cartasT10Disponibles?: boolean;
+  onOpenCartas?: (tema?: TemaCartasGlobal) => void;
   onEditTopic?: (topicId: string) => void;
   onOpenAdminCms?: () => void;
 }
@@ -56,6 +58,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
   onSelectTopic,
   onOpenQuiz,
   onOpenFlashcards,
+  cartasT10Disponibles,
   onOpenCartas,
   onEditTopic,
   onOpenAdminCms
@@ -203,7 +206,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
-          const baraja = nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
+          const baraja = nBaraja===10 && t10Disponible && cartasT10Disponibles ? { familia: 'Transporte a través de membranas', farmacos: { length: 21 } } : nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
 
           return (
             <div
@@ -650,7 +653,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                 {baraja && !bloqueado && onOpenCartas && (
                   <div style={{ display: 'flex', gap: '6px', width: '100%', marginTop: '2px' }}>
                     <button
-                      onClick={() => onOpenCartas(nBaraja as TemaCartas)}
+                      onClick={() => onOpenCartas(nBaraja as TemaCartasGlobal)}
                       className="btn btn-sm"
                       style={{ 
                         flex: 1, 

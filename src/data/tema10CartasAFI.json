@@ -1,0 +1,44 @@
+{
+  "580": {
+    "pKi": 6.3,
+    "ki": "500 nM",
+    "diana": "NaV1.7 (desplazamiento de [³H]BTX)",
+    "especie": "humano",
+    "url": "https://www.ebi.ac.uk/chembl/api/data/activity/6318179.json"
+  },
+  "591": {
+    "pKi": 9,
+    "ki": "1 nM",
+    "diana": "CaV1.2 (sitio de dihidropiridinas)",
+    "especie": "porcino, sarcolema cardíaco",
+    "url": "https://www.ebi.ac.uk/chembl/api/data/activity/106372.json"
+  },
+  "592": {
+    "pKi": 8.7,
+    "ki": "2 nM",
+    "diana": "canal de calcio de tipo L",
+    "especie": "rata",
+    "url": "https://dev.guidetopharmacology.org/GRAC/LigandActivityRangeVisForward?ligandId=6981"
+  },
+  "593": {
+    "pKi": 9.6,
+    "ki": "0,25 nM",
+    "diana": "CaV1.2 (sitio de dihidropiridinas)",
+    "especie": "porcino, sarcolema cardíaco",
+    "url": "https://www.ebi.ac.uk/chembl/api/data/activity/109960.json"
+  },
+  "607": {
+    "pKi": 8.85,
+    "ki": "1,4 nM",
+    "diana": "β1-adrenoceptor (comparador estructural)",
+    "especie": "humano",
+    "url": "https://www.ebi.ac.uk/chembl/api/data/activity/19255916.json"
+  },
+  "613": {
+    "pKi": 4.89,
+    "ki": "13 000 nM",
+    "diana": "NaV1.7 (estado inactivado)",
+    "especie": "humano",
+    "url": "https://www.ebi.ac.uk/chembl/api/data/activity/6318183.json"
+  }
+}

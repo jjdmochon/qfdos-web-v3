@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import rawTema01 from '../../data/farmacosTema01.json';
 import rawTema02 from '../../data/farmacosTema02.json';
 import rawTema03 from '../../data/farmacosTema03.json';
@@ -57,6 +57,8 @@ export interface FarmacoCarta {
   estadoCorto?: string;
   /** Detalle regulatorio (agencia, fecha y motivo) que se muestra al dorso. */
   regulatorio?: string;
+  fuenteAFI?: { url: string; detalle: string };
+  comparacion?: string;
 }
 
 export type TemaCartas = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -69,7 +71,7 @@ export interface EstadoRegulatorio {
   color: string;
 }
 
-interface BarajaTema {
+export interface BarajaTema {
   tema: number;
   titulo: string;
   grupos: Record<string, string>;
@@ -111,7 +113,11 @@ export interface CartasDeckViewProps {
   onOpenAdmet?: (drug: MoleculeDrug) => void;
   showDocenteBanner?: boolean;
   /** Tema cuya baraja se muestra (1 por defecto). */
-  tema?: TemaCartas;
+  tema?: TemaCartas | 10;
+  barajaAutenticada?: BarajaTema & {familia:string};
+  alVerCarta?: (id:string,reintentar?:boolean)=>void;
+  estadoCarta?: (id:string)=>'pendiente'|'error'|'lista';
+  mostrarMetodologia?: boolean;
 }
 
 const ORDEN_INDICES = ['AFI', 'SEL', 'EST', 'ORA', 'SNC', 'DUR'] as const;
@@ -129,9 +135,10 @@ const conGriegas = (texto: string): React.ReactNode =>
 
 export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
   showDocenteBanner = true,
-  tema = 1
+  tema = 1, barajaAutenticada, alVerCarta, estadoCarta, mostrarMetodologia = true
 }) => {
-  const baraja = BARAJAS[tema] ?? BARAJAS[1];
+  const baraja = barajaAutenticada ?? (tema===10 ? BARAJAS[1] : BARAJAS[tema]);
+  const gridPrivado=useRef<HTMLDivElement|null>(null);
   const [activeGroup, setActiveGroup] = useState<string>('todos');
   const [activeEstado, setActiveEstado] = useState<string>('todos');
   const estados = baraja.estados;
@@ -145,8 +152,8 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
   }, [baraja]);
   // Los índices 0-99 solo se pintan si alguna carta de la baraja los trae
   const hayIndices = useMemo(
-    () => farmacos.some(f => ORDEN_INDICES.some(k => typeof f.indices?.[k] === 'number')),
-    [farmacos]
+    () => tema===10 && !!baraja.indicesVisibles?.length || farmacos.some(f => ORDEN_INDICES.some(k => typeof f.indices?.[k] === 'number')),
+    [farmacos,baraja.indicesVisibles,tema]
   );
 
   // Al cambiar de baraja se reinician filtro, búsqueda y cartas volteadas
@@ -208,18 +215,32 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
       const s = (f.smiles || '').toLowerCase();
       const reg = (f.regulatorio || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      return n.includes(term) || r.includes(term) || c.includes(term) || ind.includes(term) || acc.includes(term) || dis.includes(term) || s.includes(term) || reg.includes(term);
+      return (tema===10 && f.id.toLowerCase().includes(term)) || n.includes(term) || r.includes(term) || c.includes(term) || ind.includes(term) || acc.includes(term) || dis.includes(term) || s.includes(term) || reg.includes(term);
     });
-  }, [farmacos, activeGroup, activeEstado, searchTerm]);
+  }, [farmacos, activeGroup, activeEstado, searchTerm, tema]);
+  useEffect(()=>{
+    if(!alVerCarta || !gridPrivado.current)return;
+    const tarjetas=gridPrivado.current.querySelectorAll<HTMLElement>('[data-carta-privada]');
+    if(typeof IntersectionObserver==='undefined'){tarjetas.forEach(e=>{if(e.dataset.cartaPrivada)alVerCarta(e.dataset.cartaPrivada);});return;}
+    const observar = new IntersectionObserver(entradas=>entradas.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const id=(e.target as HTMLElement).dataset.cartaPrivada;
+      if(id)alVerCarta(id);
+      observar.unobserve(e.target);
+    }),{rootMargin:'110px'});
+    tarjetas.forEach(e=>observar.observe(e));
+    return()=>observar.disconnect();
+  },[alVerCarta,filteredFarmacos]);
 
   // Manejo de giro individual
   const toggleFlip = useCallback((id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    alVerCarta?.(id);
     setFlippedCards(prev => ({
       ...prev,
       [id]: !prev[id]
     }));
-  }, []);
+  }, [alVerCarta]);
 
   // Girar todas las cartas
   const handleToggleAll = () => {
@@ -293,17 +314,17 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
       )}
 
       {/* Nota Metodológica */}
-      <div className="qf-deck-nota">
+      {mostrarMetodologia && <div className="qf-deck-nota">
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <Info size={16} color="var(--secondary, #0d9488)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>Aviso docente:</strong> {tema === 9 ? 'Cartas de estudio. El AFI expresa afinidad comparativa, no una pauta clínica.' : hayIndices ? 'Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.' : 'Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas proceden de los apuntes del tema y de las bases de datos citadas en cada carta.'}
+            <strong>Aviso docente:</strong> {tema === 10 ? 'AFI del Tema 10: Ki con fuente y diana verificadas.' : tema === 9 ? 'Cartas de estudio. El AFI expresa afinidad comparativa, no una pauta clínica.' : hayIndices ? 'Los índices de 0 a 99 (AFI, SEL, EST, ORA, SNC, DUR) constituyen una escala docente comparativa calibrada para la docencia de QFDOS, no constantes experimentales directas. Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas sí son datos experimentales certificados.' : 'Las fórmulas moleculares, masas isotópicas, SMILES, dianas moleculares, acciones farmacológicas e indicaciones clínicas proceden de los apuntes del tema y de las bases de datos citadas en cada carta.'}
             {baraja.nota ? (
               <span style={{ display: 'block', marginTop: 6 }}>{baraja.nota}</span>
             ) : null}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Estado regulatorio: reparto y filtro (solo en barajas que lo definen) */}
       {estados && (
@@ -408,15 +429,17 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
           </p>
         </div>
       ) : (
-        <div className="qf-cartas-grid">
+        <div className="qf-cartas-grid" ref={gridPrivado}>
           {filteredFarmacos.map(f => {
             const isFlipped = !!flippedCards[f.id];
             const sinImagen = !f.estructura;
+            const privada=tema===10&&/^data:image\/png;base64,iVBOR/.test(f.estructura);
+            const estadoPrivado=estadoCarta?.(f.id);
             const isReshiki = !sinImagen && /^estructuras\/(tema-06|tema-08|cartas-tema-07)\//.test(f.estructura);
-            const fondoSinInvertir = isReshiki || (!sinImagen && /^estructuras\/tema-09\//.test(f.estructura));
+            const fondoSinInvertir = privada || isReshiki || (!sinImagen && /^estructuras\/tema-09\//.test(f.estructura));
             const imgSrc = sinImagen
               ? ''
-              : isReshiki
+              : privada ? f.estructura : isReshiki
                 ? `${cleanBase}${f.estructura}`
                 : `${cleanBase}cartas/${f.estructura}`;
             const est = estados && f.estado ? estados[f.estado] : undefined;
@@ -427,6 +450,7 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                 key={f.id}
                 className={`qf-carta-item ${isFlipped ? 'is-flipped' : ''}`}
                 data-grupo={f.grupo}
+                data-carta-privada={alVerCarta ? f.id : undefined}
                 data-estado={f.estado}
                 style={est ? ({ ['--qf-st' as string]: est.color } as React.CSSProperties) : undefined}
                 onClick={(e) => toggleFlip(f.id, e)}
@@ -495,13 +519,15 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                     {/* Contenedor Molecular con render ReShiki o SVG */}
                     <div className={`qf-estructura ${fondoSinInvertir ? 'qf-estructura--reshiki' : ''}`}>
                       {sinImagen ? (
-                        <span className="qf-sin-estructura">Estructura no dibujada en el tema</span>
+                        estadoPrivado==='error' ? <button type="button" className="btn btn-sm btn-outline" onClick={e=>{e.stopPropagation();alVerCarta?.(f.id,true);}}>Reintentar imagen</button> :
+                        <span className="qf-sin-estructura">{estadoPrivado==='pendiente'?'Cargando estructura ReShiki…':'Estructura no dibujada en el tema'}</span>
                       ) : (
                       <img
                         src={imgSrc}
                         alt={`Estructura molecular 2D de ${f.nombre}`}
                         loading="lazy"
                         onError={(e) => {
+                          if(privada)return;
                           // Fallback si la ruta relativa falla
                           const target = e.currentTarget;
                           if (!target.src.includes('public')) {
@@ -604,13 +630,16 @@ export const CartasDeckView: React.FC<CartasDeckViewProps> = ({
                       )}
 
                       <h3>Acción Farmacológica</h3>
-                      <p>{f.accion}</p>
+                      <p>{f.accion || (estadoPrivado==='error'?'No se ha podido cargar la carta. Voltea y reintenta.':estadoPrivado==='pendiente'?'Cargando carta…':'')}</p>
+                      {f.fuenteAFI&&<><h3>Fuente AFI</h3><p>{f.fuenteAFI.detalle} · <a href={f.fuenteAFI.url} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()}>Ver fuente</a></p></>}
 
                       {f.indicacion && (<><h3>Indicación Clínica</h3>
                       <p>{f.indicacion}</p></>)}
 
                       {f.diseno && (<><h3>Clave de Diseño Molecular</h3>
                       <p>{f.diseno}</p></>)}
+
+                      {f.comparacion&&<><h3>Con qué compararlo</h3><p>{f.comparacion}</p></>}
 
                       {f.examen && (
                       <div className="qf-examen">

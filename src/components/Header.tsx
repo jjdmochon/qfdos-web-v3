@@ -27,6 +27,7 @@ interface HeaderProps {
   onOpenStudentQuestion: () => void;
   onOpenAdminCms: () => void;
   onOpenCartas?: () => void;
+  cartasT10Disponibles?: boolean;
   /** Profesorado: dudas sin responder. */
   dudasPendientes?: number;
 }
@@ -40,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenStudentQuestion,
   onOpenAdminCms,
   onOpenCartas,
+  cartasT10Disponibles = false,
   dudasPendientes = 0
 }) => {
   const { theme, toggleTheme } = useTheme();
@@ -176,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={onOpenCartas}
                 className="btn btn-sm btn-header-action btn-header-cartas"
-                title={`Baraja Coleccionable de Fármacos · Temas ${Object.keys(BARAJAS).filter(n => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).join(', ')}`}
+                title={`Baraja Coleccionable de Fármacos · Temas ${Object.keys(BARAJAS).filter(n => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).concat(cartasT10Disponibles ? ['10'] : []).join(', ')}`}
                 style={{
                   background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.12) 0%, rgba(13, 148, 136, 0.12) 100%)',
                   border: '1px solid rgba(45, 212, 191, 0.35)',
@@ -186,7 +188,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Layers size={14} color="var(--teal-ink)" />
                 <span className="tool-label">Cartas</span>
                 <span className="qfdos-badge badge-mint tool-badge" style={{ fontSize: '0.58rem', padding: '1px 5px', marginLeft: 3, fontWeight: 800 }}>
-                  {Object.entries(BARAJAS).filter(([n]) => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).reduce((n, [, b]) => n + b.farmacos.length, 0)} Cartas
+                  {Object.entries(BARAJAS).filter(([n]) => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).reduce((n, [, b]) => n + b.farmacos.length, cartasT10Disponibles ? 21 : 0)} Cartas
                 </span>
               </button>
             )}
