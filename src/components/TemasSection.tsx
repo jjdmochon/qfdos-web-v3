@@ -185,6 +185,11 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // Un tema sin publicar se muestra, para que se vea que existe y esta
           // por venir, pero sin acceso: el profesorado si entra, para prepararlo.
           const estructuraOficial = ESTRUCTURAS_OFICIALES_TARJETA[topic.id];
+          const t10Disponible = topic.id === 'tema-10' && topic.status === 'Publicado';
+          const diapositivasLista = !!topic.slidesPdfUrl || t10Disponible;
+          const apuntesListos = !!topic.notesPdfUrl || t10Disponible;
+          const cuadernoListo = !!topic.geminiNotebookUrl || t10Disponible;
+          const podcastListo = !!(topic.spotifyPodcastUrl || topic.audioPodcastUrl) || t10Disponible;
           const esProximamente = topic.status === 'Próximamente';
           const bloqueado = esProximamente && !isProfesor;
           // En revisión el alumnado entra al tema, pero sin test ni flashcards
@@ -282,24 +287,24 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
 
                 {/* 4 Materials Quick Indicators */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '10px' }}>
-                  {(!soloPublicados || topic.slidesPdfUrl) && (
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: topic.slidesPdfUrl ? 'rgba(30,58,138,0.1)' : 'var(--surface-alt)', color: topic.slidesPdfUrl ? 'var(--navy-ink)' : 'var(--text-muted)' }}>
-                      📑 Diapositivas {topic.slidesPdfUrl ? '✓' : ''}
+                  {(!soloPublicados || diapositivasLista) && (
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: diapositivasLista ? 'rgba(30,58,138,0.1)' : 'var(--surface-alt)', color: diapositivasLista ? 'var(--navy-ink)' : 'var(--text-muted)' }}>
+                      📑 Diapositivas {diapositivasLista ? '✓' : ''}
                     </span>
                   )}
-                  {(!soloPublicados || topic.notesPdfUrl) && (
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: topic.notesPdfUrl ? 'rgba(13,148,136,0.1)' : 'var(--surface-alt)', color: topic.notesPdfUrl ? 'var(--teal-ink)' : 'var(--text-muted)' }}>
-                      📝 Apuntes {topic.notesPdfUrl ? '✓' : ''}
+                  {(!soloPublicados || apuntesListos) && (
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: apuntesListos ? 'rgba(13,148,136,0.1)' : 'var(--surface-alt)', color: apuntesListos ? 'var(--teal-ink)' : 'var(--text-muted)' }}>
+                      📝 Apuntes {apuntesListos ? '✓' : ''}
                     </span>
                   )}
-                  {(!soloPublicados || topic.geminiNotebookUrl) && (
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: topic.geminiNotebookUrl ? 'rgba(45,212,191,0.15)' : 'var(--surface-alt)', color: topic.geminiNotebookUrl ? 'var(--teal-ink)' : 'var(--text-muted)' }}>
-                      📓 Notebook {topic.geminiNotebookUrl ? '✓' : ''}
+                  {(!soloPublicados || cuadernoListo) && (
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: cuadernoListo ? 'rgba(45,212,191,0.15)' : 'var(--surface-alt)', color: cuadernoListo ? 'var(--teal-ink)' : 'var(--text-muted)' }}>
+                      📓 Notebook {cuadernoListo ? '✓' : ''}
                     </span>
                   )}
-                  {(!soloPublicados || (topic.spotifyPodcastUrl || topic.audioPodcastUrl)) && (
-                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: (topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? 'rgba(29,185,84,0.15)' : 'var(--surface-alt)', color: (topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? 'var(--ok-ink)' : 'var(--text-muted)' }}>
-                      🎙️ Podcast {(topic.spotifyPodcastUrl || topic.audioPodcastUrl) ? '✓' : topic.audioPrivado ? (topic.audioPrivado.fase === 'error' ? '⚠' : '…') : ''}
+                  {(!soloPublicados || podcastListo) && (
+                    <span style={{ fontSize: '0.66rem', padding: '2px 6px', borderRadius: '4px', background: podcastListo ? 'rgba(29,185,84,0.15)' : 'var(--surface-alt)', color: podcastListo ? 'var(--ok-ink)' : 'var(--text-muted)' }}>
+                      🎙️ Podcast {podcastListo ? '✓' : topic.audioPrivado ? (topic.audioPrivado.fase === 'error' ? '⚠' : '…') : ''}
                     </span>
                   )}
                   {topic.id === 'tema-01' && (
@@ -347,7 +352,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       )}
                     </>
                   )}
-                  {libro3D && (
+                  {(libro3D || t10Disponible) && (
                     <span
                       style={{
                         fontSize: '0.66rem',
@@ -359,10 +364,10 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800
                       }}
                     >
-                      📘 Libro 3D · AR ✓
+                      📘 {t10Disponible ? 'Libro 3D' : 'Libro 3D · AR'} ✓
                     </span>
                   )}
-                  {(topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09') && test && (
+                  {(t10Disponible || ((topic.id === 'tema-02' || topic.id === 'tema-03' || topic.id === 'tema-04' || topic.id === 'tema-05' || topic.id === 'tema-06' || topic.id === 'tema-07' || topic.id === 'tema-08' || topic.id === 'tema-09') && test)) && (
                     <span 
                       style={{ 
                         fontSize: '0.66rem', 
@@ -374,7 +379,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         fontWeight: 800 
                       }}
                     >
-                      🧪 Test ({['tema-08', 'tema-09'].includes(topic.id) ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
+                      🧪 Test ({['tema-08', 'tema-09', 'tema-10'].includes(topic.id) ? '4 Modelos · 60P' : '3 Modelos · 45P'}) ✓
                     </span>
                   )}
                 </div>
@@ -550,7 +555,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                   )}
                 </div>
 
-                {topic.id !== 'tema-00' && topic.id !== 'tema-09' && !isGeneral && !bloqueado && !test && !flashcards &&
+                {topic.id !== 'tema-00' && topic.id !== 'tema-09' && !isGeneral && !bloqueado && !t10Disponible && !test && !flashcards &&
                   (topic.testDisponible === false || topic.flashcardsDisponibles === false || topic.status === 'En Revisión') && (
                   <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>
                     Test y flashcards: disponibles próximamente.
