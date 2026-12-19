@@ -873,6 +873,9 @@ body:has(.modal-overlay:not(.modal-exit)) { overflow: hidden; }
   box-shadow: 0 8px 24px rgba(7, 14, 24, 0.35);
 }
 
+.pwa-update--defer { flex-wrap: wrap; top: max(8px, env(safe-area-inset-top)); bottom: auto; }
+.pwa-update--defer [role="status"] { flex: 1 1 14rem; }
+
 .pwa-update span {
   flex: 1;
 }

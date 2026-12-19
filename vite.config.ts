@@ -26,6 +26,9 @@ const BUILD_TIME = new Date().toISOString();
  */
 const versionJson = {
   name: 'qfdos-version-json',
+  transformIndexHtml() {
+    return [{ tag: 'meta', attrs: { name: 'qfdos-build', content: BUILD_TIME }, injectTo: 'head' as const }];
+  },
   generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: string }) => void }) {
     this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_TIME }) });
   }
@@ -73,7 +76,8 @@ const pwa = VitePWA({
     // se entregue el examen que esté en curso.
     skipWaiting: true,
     clientsClaim: true,
-    navigateFallbackDenylist: [/\.[a-z0-9]{2,5}$/i],
+    // A confirmed update must not ask the old worker for its precached HTML.
+    navigateFallbackDenylist: [/\.[a-z0-9]{2,5}$/i, /[?&]qfdos-refresh=/],
     runtimeCaching: [
       {
         // Estructuras, diagramas y fotos de prácticas
