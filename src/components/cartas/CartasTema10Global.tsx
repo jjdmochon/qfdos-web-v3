@@ -21,7 +21,8 @@ async function leer(op:'cartasIndice'|'carta',signal:AbortSignal,carta?:string){
   return r.estado==='lista'&&r.datos.revision===revision?r.datos:null;
 }
 function extraerCarta(id:string,d:Record<string,unknown>|null):Detalle|null{
-  if(d?.carta!==id||typeof d.html!=='string'||d.html.length>=450000)return null;
+  // El CMS v49 identifica la carta dentro del HTML; el campo de respuesta carta es opcional.
+  if(!d||(d.carta!==undefined&&d.carta!==id)||typeof d.html!=='string'||d.html.length>=450000)return null;
   // Solo se leen texto y el PNG embebido de la carta certificada. No se inyecta el HTML en el documento.
   if(/\b(?:src|href)\s*=\s*['"]\s*(?:https?:|\/\/)/i.test(d.html))return null;
   const doc=new DOMParser().parseFromString(d.html,'text/html');
