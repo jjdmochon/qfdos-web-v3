@@ -77,6 +77,7 @@ function manejar(e) {
     if (accion === 'renovarSesion')    return renovarSesion(p);
     if (accion === 'leerContenido')    return leerContenido();
     if (accion === 'guardarContenido') return guardarContenido(p, e);
+    if (accion === 'publicarAvisosNuevos') return publicarAvisosNuevos(e);
     if (accion === 'misEntregas')      return misEntregas(p);
     if (accion === 'evaluacion')       return evaluacion(p);
     if (accion === 'guardarEvaluacion') return guardarEvaluacion(p, e);
@@ -107,7 +108,7 @@ function manejar(e) {
         ok: true,
         servicio: 'QFDOS',
         version: 15,
-        acciones: ['iniciarSesion', 'renovarSesion', 'leerContenido', 'guardarContenido', 'misEntregas', 'evaluacion', 'guardarEvaluacion', 'evaluacionEspecial', 'publicarNotasEspecial', 'enviarDuda', 'misDudas', 'responderDuda', 'borrarDuda', 'cuaderno', 'calificarCuaderno', 'publicarNotasCuaderno', 'enviarRecordatorio', 'seguimiento', 'iniciarSubida', 'subirFragmento', 'materiales', 'leerProgreso', 'guardarProgreso', 'libroClave', 'anotarFila'],
+        acciones: ['iniciarSesion', 'renovarSesion', 'leerContenido', 'guardarContenido', 'publicarAvisosNuevos', 'misEntregas', 'evaluacion', 'guardarEvaluacion', 'evaluacionEspecial', 'publicarNotasEspecial', 'enviarDuda', 'misDudas', 'responderDuda', 'borrarDuda', 'cuaderno', 'calificarCuaderno', 'publicarNotasCuaderno', 'enviarRecordatorio', 'seguimiento', 'iniciarSubida', 'subirFragmento', 'materiales', 'leerProgreso', 'guardarProgreso', 'libroClave', 'anotarFila'],
         mensaje: 'Endpoint operativo.'
       });
     }
@@ -385,49 +386,155 @@ function guardarContenido(p, e) {
   var cuerpo = (e && e.postData && e.postData.contents) ? e.postData.contents : (p.datos || '');
   if (!cuerpo) return json({ ok: false, error: 'No se recibió contenido.' });
 
-  var libro = SpreadsheetApp.openById(HOJA_ID);
-  var hoja = libro.getSheetByName(HOJA_CONTENIDO);
-  if (hoja) { libro.deleteSheet(hoja); }
-  hoja = libro.insertSheet(HOJA_CONTENIDO);
-  hoja.hideSheet();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var libro = SpreadsheetApp.openById(HOJA_ID);
+    var hoja = libro.getSheetByName(HOJA_CONTENIDO);
+    if (hoja) { libro.deleteSheet(hoja); }
+    hoja = libro.insertSheet(HOJA_CONTENIDO);
+    hoja.hideSheet();
 
-  hoja.getRange(1, 1, 1, 3)
-      .setValues([['trozo', 'contenido', 'publicadoEn']])
-      .setFontWeight('bold');
+    hoja.getRange(1, 1, 1, 3)
+        .setValues([['trozo', 'contenido', 'publicadoEn']])
+        .setFontWeight('bold');
 
+    var filas = trocearContenido_(cuerpo, new Date());
+    hoja.getRange(2, 1, filas.length, 3).setValues(filas);
+    SpreadsheetApp.flush();
+    return json({ ok: true, trozos: filas.length, bytes: cuerpo.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function trocearContenido_(cuerpo, fecha, textoSeguro) {
   var TAM = 45000;
   var filas = [];
-  for (var i = 0; i * TAM < cuerpo.length; i++) {
-    filas.push([i, cuerpo.substr(i * TAM, TAM), i === 0 ? new Date() : '']);
+  for (var inicio = 0; inicio < cuerpo.length;) {
+    var fin = Math.min(inicio + TAM, cuerpo.length);
+    if (textoSeguro && fin < cuerpo.length) {
+      // setValues trata una celda que empieza por = como fórmula. No se cambia
+      // el JSON: se mueve el límite y tampoco se parte un par UTF-16.
+      while (fin > inicio && (/^[='+-]$/.test(cuerpo.charAt(fin)) || /[\uDC00-\uDFFF]/.test(cuerpo.charAt(fin)))) fin--;
+      if (fin === inicio) return null;
+    }
+    filas.push([filas.length, cuerpo.slice(inicio, fin), filas.length === 0 ? fecha : '']);
+    inicio = fin;
   }
-  hoja.getRange(2, 1, filas.length, 3).setValues(filas);
+  return filas;
+}
 
-  return json({ ok: true, trozos: filas.length, bytes: cuerpo.length });
+function leerFilasContenido_(hoja) {
+  var filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, 3).getValues();
+  filas.sort(function (a, b) { return a[0] - b[0]; });
+  return { texto: filas.map(function (f) { return f[1]; }).join(''), fecha: filas[0][2] };
 }
 
 function leerContenido() {
   var libro = SpreadsheetApp.openById(HOJA_ID);
   var hoja = libro.getSheetByName(HOJA_CONTENIDO);
-  if (!hoja || hoja.getLastRow() < 2) {
-    return json({ ok: true, vacio: true });
-  }
-
-  var filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, 3).getValues();
-  filas.sort(function (a, b) { return a[0] - b[0]; });
-
-  var texto = filas.map(function (f) { return f[1]; }).join('');
-  var publicadoEn = filas.length ? filas[0][2] : '';
-
+  if (!hoja || hoja.getLastRow() < 2) return json({ ok: true, vacio: true });
+  var datos = leerFilasContenido_(hoja);
   try {
     return json({
       ok: true,
       vacio: false,
-      publicadoEn: publicadoEn ? new Date(publicadoEn).toISOString() : '',
-      contenido: JSON.parse(texto)
+      publicadoEn: datos.fecha ? new Date(datos.fecha).toISOString() : '',
+      contenido: JSON.parse(datos.texto)
     });
   } catch (err) {
     return json({ ok: false, error: 'El contenido guardado no es JSON válido.' });
   }
+}
+
+// Añade solo los nuevos avisos seleccionados. Nunca usa un temario del cliente.
+function publicarAvisosNuevos(e) {
+  var crudo = e && e.postData && e.postData.contents;
+  if (typeof crudo !== 'string' || !crudo || crudo.length > 8000000) {
+    return json({ ok: false, error: 'Falta el lote de avisos o supera el límite de tamaño.' });
+  }
+  var d;
+  try { d = JSON.parse(crudo); } catch (err) { return json({ ok: false, error: 'Lote de avisos inválido.' }); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return json({ ok: false, error: 'Lote de avisos inválido.' });
+  var s = verificarSesion_(typeof d.sesion === 'string' ? d.sesion : '');
+  if (!s) return sesionInvalida_();
+  if (s.r !== 'profesor') return json({ ok: false, error: 'Sólo el profesorado puede publicar.' });
+  var claveEsperada = obtenerClavePublicacion_();
+  if (!claveEsperada || typeof d.clave !== 'string' || d.clave.trim() !== claveEsperada) {
+    return json({ ok: false, error: 'La clave de publicación falta o es incorrecta.' });
+  }
+  var permitidos = ['sesion', 'clave', 'avisos'];
+  if (Object.keys(d).some(function (k) { return permitidos.indexOf(k) < 0; }) ||
+      !Array.isArray(d.avisos) || !d.avisos.length || d.avisos.length > 10 ||
+      !d.avisos.every(avisoNuevoValido_)) return json({ ok: false, error: 'El lote sólo admite de 1 a 10 avisos nuevos válidos.' });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var hoja = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HOJA_CONTENIDO);
+    if (!hoja || hoja.getLastRow() < 2) return json({ ok: false, error: 'No hay una copia publicada a la que añadir avisos.' });
+    var previas = hoja.getLastRow() - 1;
+    var datos = leerFilasContenido_(hoja);
+    var original;
+    try { original = JSON.parse(datos.texto); } catch (err) { return json({ ok: false, error: 'La copia publicada no es válida.' }); }
+    if (!original || !Array.isArray(original.announcements) || !Array.isArray(original.topics) ||
+        !Array.isArray(original.glossary) || !Array.isArray(original.resourceLinks) ||
+        !original.announcements.every(function (a) { return a && typeof a.id === 'string' && typeof a.title === 'string'; })) {
+      return json({ ok: false, error: 'La copia publicada no tiene el formato esperado.' });
+    }
+    var vistos = [];
+    var nuevos = [];
+    for (var i = 0; i < d.avisos.length; i++) {
+      var aviso = d.avisos[i];
+      if (vistos.indexOf(aviso.id) >= 0) return json({ ok: false, error: 'El lote contiene avisos repetidos.' });
+      vistos.push(aviso.id);
+      var anterior = original.announcements.find(function (a) { return a.id === aviso.id; });
+      if (anterior) {
+        var campos = Object.keys(anterior);
+        if (campos.length !== Object.keys(aviso).length || campos.some(function (k) { return anterior[k] !== aviso[k]; })) {
+          return json({ ok: false, error: 'Un aviso fue publicado con otro contenido. No se guardó este lote.' });
+        }
+        continue; // Si se perdió la primera respuesta, repetir el mismo lote no lo duplica.
+      }
+      var titulo = aviso.title.trim().toLowerCase();
+      if (original.announcements.concat(nuevos).some(function (a) { return a.title.trim().toLowerCase() === titulo; })) {
+        return json({ ok: false, error: 'Ya existe un aviso con el mismo titular. No se guardó este lote.' });
+      }
+      nuevos.push(aviso);
+    }
+    if (nuevos.length) {
+      original.announcements = nuevos.concat(original.announcements);
+      // Conservar literalmente la fecha de publicación del temario y los otros campos.
+      // Las filas se reescriben en una única operación, sin borrar la hoja activa.
+      var filas = trocearContenido_(JSON.stringify(original), datos.fecha, true);
+      if (!filas) return json({ ok: false, error: 'No se pudo dividir el contenido sin modificarlo. No se publicó ningún aviso.' });
+      if (filas.length + 1 > hoja.getMaxRows()) hoja.insertRowsAfter(hoja.getMaxRows(), filas.length + 1 - hoja.getMaxRows());
+      while (filas.length < previas) filas.push(['', '', '']);
+      hoja.getRange(2, 1, filas.length, 3).setValues(filas);
+      SpreadsheetApp.flush();
+    }
+    return json({ ok: true, publicados: vistos, anadidos: nuevos.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function avisoNuevoValido_(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a) || !/^ann_\d{13}$/.test(a.id || '') ||
+      !['normal', 'alta'].includes(a.priority) ||
+      (a.imageFit !== undefined && (a.imageFit !== 'contain' || !a.imageUrl))) return false;
+  var limites = { id: 17, title: 300, content: 20000, date: 100, priority: 10,
+    imageUrl: 7000000, imageFit: 7, imageCaption: 500, pdfUrl: 4000, pdfName: 300,
+    audioUrl: 4000, audioName: 300, videoUrl: 4000, linkUrl: 4000, linkLabel: 300 };
+  if (!['title', 'content', 'date'].every(function (k) { return typeof a[k] === 'string' && a[k].trim(); })) return false;
+  return Object.keys(a).every(function (k) {
+    if (!Object.prototype.hasOwnProperty.call(limites, k) || typeof a[k] !== 'string' || a[k].length > limites[k]) return false;
+    if (!/Url$/.test(k)) return true;
+    if (k === 'imageUrl' && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(a[k])) return true;
+    // Enlaces HTTPS o recursos relativos del propio sitio, no otros esquemas ni URL de protocolo relativo.
+    return /^https:\/\/[^\s\\]+$/i.test(a[k]) || /^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(a[k]);
+  });
 }
 
 /* ------------------------------------------------------------------ */

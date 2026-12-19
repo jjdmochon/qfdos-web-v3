@@ -274,8 +274,9 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
                           alt={ann.imageCaption || ann.title}
                           style={{
                             width: '100%',
-                            maxHeight: 220,
-                            objectFit: 'cover',
+                            maxHeight: ann.imageFit === 'contain' ? 380 : 220,
+                            objectFit: ann.imageFit === 'contain' ? 'contain' : 'cover',
+                            background: ann.imageFit === 'contain' ? '#07090f' : undefined,
                             borderRadius: '8px',
                             border: '1px solid var(--border-color)',
                             boxShadow: 'var(--shadow-sm)'

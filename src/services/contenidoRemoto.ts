@@ -333,6 +333,49 @@ export async function publicarContenido(
   }
 }
 
+export async function leerAvisosPublicados(): Promise<QfdosAnnouncement[] | null> {
+  if (!publicacionDisponible()) return null;
+  try {
+    const r = await fetch(`${WEBAPP_URL}?accion=leerContenido&t=${Date.now()}`, {
+      method: 'GET', redirect: 'follow', cache: 'no-store', signal: senalConLimite(8000)
+    });
+    const d = await r.json();
+    return r.ok && d?.ok && !d.vacio && Array.isArray(d.contenido?.announcements)
+      ? d.contenido.announcements : null;
+  } catch { return null; }
+}
+
+export async function publicarAvisosNuevos(avisos: QfdosAnnouncement[], clave: string): Promise<ResultadoPublicacion> {
+  const sesion = tokenSesion();
+  if (!publicacionDisponible() || !sesion || !clave.trim() || !avisos.length) {
+    return { ok: false, mensaje: 'Hace falta una sesión docente, la clave de publicación y algún aviso seleccionado.' };
+  }
+  try {
+    const r = await fetch(`${WEBAPP_URL}?accion=publicarAvisosNuevos`, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ sesion, clave: clave.trim(), avisos }),
+      redirect: 'follow', signal: senalConLimite(20000)
+    });
+    const d = await r.json();
+    if (esSesionInvalida(d)) return { ok: false, mensaje: 'Tu sesión ha caducado. Vuelve a entrar.' };
+    if (!r.ok || !d?.ok || !Array.isArray(d.publicados) ||
+        d.publicados.length !== avisos.length || !avisos.every(a => d.publicados.includes(a.id))) {
+      return { ok: false, mensaje: d?.error || 'El servidor no confirmó la publicación selectiva. Comprueba el tablón antes de reintentar.' };
+    }
+    const publicados = await leerAvisosPublicados();
+    const iguales = (a: QfdosAnnouncement, b: QfdosAnnouncement) => {
+      const claves = Object.keys(a).filter(k => a[k as keyof QfdosAnnouncement] !== undefined);
+      return claves.length === Object.keys(b).length && claves.every(k => a[k as keyof QfdosAnnouncement] === b[k as keyof QfdosAnnouncement]);
+    };
+    if (!publicados || !avisos.every(a => publicados.some(b => a.id === b.id && iguales(a, b)))) {
+      return { ok: false, mensaje: 'El servidor confirmó el envío, pero no se pudo verificar el contenido del tablón. Compruébalo antes de reintentar.' };
+    }
+    return { ok: true, mensaje: `Avisos verificados en el tablón: ${avisos.length}. El alumnado los verá al recargar.` };
+  } catch {
+    return { ok: false, mensaje: 'La publicación no pudo verificarse. Comprueba el tablón antes de reintentar.' };
+  }
+}
+
 // ==========================================================================
 // Entregas de un estudiante
 // ==========================================================================

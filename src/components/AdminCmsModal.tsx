@@ -21,6 +21,7 @@ import { MaterialUploader } from './MaterialUploader';
 import { SubidaDrive } from './SubidaDrive';
 import { BotonSubirDrive } from './BotonSubirDrive';
 import { PublicarContenido } from './PublicarContenido';
+import { PublicarAvisosNuevos } from './PublicarAvisosNuevos';
 import {
   X, 
   Settings, 
@@ -111,6 +112,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
   const [newAnnContent, setNewAnnContent] = useState('');
   const [newAnnPriority, setNewAnnPriority] = useState<'alta' | 'normal'>('normal');
   const [newAnnImageUrl, setNewAnnImageUrl] = useState('');
+  const [newAnnImageFull, setNewAnnImageFull] = useState(false);
   const [newAnnImageCaption, setNewAnnImageCaption] = useState('');
   const [newAnnPdfUrl, setNewAnnPdfUrl] = useState('');
   const [newAnnPdfName, setNewAnnPdfName] = useState('');
@@ -411,6 +413,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
     setNewAnnTitle('');
     setNewAnnContent('');
     setNewAnnImageUrl('');
+    setNewAnnImageFull(false);
     setNewAnnImageCaption('');
     setNewAnnPdfUrl('');
     setNewAnnPdfName('');
@@ -429,6 +432,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
     setNewAnnContent(ann.content);
     setNewAnnPriority(ann.priority);
     setNewAnnImageUrl(ann.imageUrl || '');
+    setNewAnnImageFull(ann.imageFit === 'contain');
     setNewAnnImageCaption(ann.imageCaption || '');
     setNewAnnPdfUrl(ann.pdfUrl || '');
     setNewAnnPdfName(ann.pdfName || '');
@@ -504,7 +508,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
 
     if (editingAnnId) {
       // Update existing
-      const updated = announcements.map(a => {
+      const updated = announcements.map((a): QfdosAnnouncement => {
         if (a.id === editingAnnId) {
           return {
             ...a,
@@ -512,6 +516,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
             content: newAnnContent.trim(),
             priority: newAnnPriority,
             imageUrl: newAnnImageUrl.trim() || undefined,
+            imageFit: newAnnImageUrl.trim() && newAnnImageFull ? 'contain' : undefined,
             imageCaption: newAnnImageCaption.trim() || undefined,
             pdfUrl: newAnnPdfUrl.trim() || undefined,
             pdfName: newAnnPdfName.trim() || undefined,
@@ -535,6 +540,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
         date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }),
         priority: newAnnPriority,
         imageUrl: newAnnImageUrl.trim() || undefined,
+        imageFit: newAnnImageUrl.trim() && newAnnImageFull ? 'contain' : undefined,
         imageCaption: newAnnImageCaption.trim() || undefined,
         pdfUrl: newAnnPdfUrl.trim() || undefined,
         pdfName: newAnnPdfName.trim() || undefined,
@@ -1294,12 +1300,14 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
           {activeTab === 'announcements' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               
+              <PublicarAvisosNuevos avisos={announcements} />
+
               {/* Add / Edit Announcement Form */}
               <div className="qfdos-card card-navy" style={{ padding: '1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <h4 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-title)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Bell size={18} color="var(--navy-ink)" />
-                    {editingAnnId ? 'Editar Noticia / Aviso del Portal' : 'Publicar Nueva Noticia o Aviso en el Portal'}
+                    {editingAnnId ? 'Editar borrador del aviso' : 'Preparar un aviso nuevo'}
                   </h4>
                   {editingAnnId && (
                     <button type="button" onClick={resetAnnouncementForm} className="btn btn-sm btn-outline">
@@ -1398,7 +1406,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                             {newAnnImageUrl && (
                               <button
                                 type="button"
-                                onClick={() => setNewAnnImageUrl('')}
+                                onClick={() => { setNewAnnImageUrl(''); setNewAnnImageFull(false); }}
                                 className="btn btn-sm btn-ghost"
                                 style={{ fontSize: '0.66rem', padding: '1px 6px', color: 'var(--bad-ink)' }}
                               >
@@ -1437,6 +1445,12 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                           style={{ width: '100%', fontSize: '0.74rem' }}
                         />
 
+                        {newAnnImageUrl && (
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, fontSize: '0.78rem' }}>
+                            <input type="checkbox" checked={newAnnImageFull} onChange={e => setNewAnnImageFull(e.target.checked)} />
+                            Mostrar la portada completa en el tablón (sin recortar)
+                          </label>
+                        )}
                         {newAnnImageUrl && (
                           <div style={{ marginTop: '6px', textAlign: 'center' }}>
                             <img
@@ -1624,7 +1638,7 @@ export const AdminCmsModal: React.FC<AdminCmsModalProps> = ({
                       </button>
                     )}
                     <button type="submit" className="btn btn-primary" style={{ padding: '0.6rem 1.4rem', fontWeight: 700 }}>
-                      <Save size={16} /> {editingAnnId ? 'Guardar Cambios de la Noticia' : 'Publicar Noticia en el Portal'}
+                      <Save size={16} /> {editingAnnId ? 'Guardar cambios en este navegador' : 'Guardar borrador en este navegador'}
                     </button>
                   </div>
                 </form>

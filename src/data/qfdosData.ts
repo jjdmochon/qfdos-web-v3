@@ -480,6 +480,8 @@ export interface QfdosAnnouncement {
   priority: 'alta' | 'normal';
   imageUrl?: string;
   imageCaption?: string;
+  /** Muestra toda una portada vertical en el tablón sin recortar. */
+  imageFit?: 'contain';
   pdfUrl?: string;
   pdfName?: string;
   audioUrl?: string;
