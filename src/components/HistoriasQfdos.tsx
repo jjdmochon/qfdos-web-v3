@@ -5,7 +5,7 @@ import {
   ChevronLeft, ChevronRight, ExternalLink, FileText, Video, Sparkles, Image as ImagenIcono, PenTool, RefreshCw
 } from 'lucide-react';
 import { CourseAttachment, QfdosAnnouncement, QfdosResourceLink, QfdosTopic } from '../data/qfdosData';
-import { avisosRecientesPrimero } from '../utils/avisos';
+import { fechaAviso } from '../utils/avisos';
 import { efectoHistoria, leerSilencio, guardarSilencio } from '../services/musicaHistorias';
 import { EDITORES, BASES_DE_DATOS } from './HerramientasEstructuras';
 import { ACTUALIZACIONES } from '../data/actualizacionesData';
@@ -191,7 +191,9 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
   }
 
   // --- Novedades: avisos marcados para las Historias, justo después de las actualizaciones ---
-  const novedades: Historia[] = avisosRecientesPrimero(announcements.filter(a => a.enHistorias)).map((a): Historia => {
+  const avisosCronologicos = announcements.filter(a => a.enHistorias)
+    .sort((a, b) => (fechaAviso(a.date) || Infinity) - (fechaAviso(b.date) || Infinity));
+  const novedades: Historia[] = avisosCronologicos.map((a): Historia => {
     const tema = a.temaId ? topics.find(t => t.id === a.temaId) : undefined;
     const acciones: Accion[] = [];
     if (tema && cb.onAbrirTema) acciones.push({ label: `Ir al ${tema.number}`, icono: 'tema', alPulsar: () => cb.onAbrirTema?.(tema) });
@@ -218,10 +220,10 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
     };
   });
   // Secuencia de cierre dentro de Novedades, independiente de los círculos de cada tema.
-  // Conservamos el orden por fecha de todos los demás avisos.
+  // Los demás avisos van de más antiguo a más reciente. Estos tres cierran el grupo.
   const resumen = novedades.find(n => n.id === 'aviso-ann-resumen-final-2627');
   if (resumen) {
-    const introduccion: Historia[] = [];
+    const cierre: Historia[] = [];
     const temasDeCierre = [
       { id: 'tema-09', titulo: 'Tema 9 · AINEs y coxibs' },
       { id: 'tema-10', titulo: 'Tema 10 · Transporte a través de membranas' }
@@ -233,10 +235,10 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       const video = resolver(medio.clip);
       const previo = novedades.findIndex(n => n.video === video);
       if (previo !== -1) {
-        introduccion.push(...novedades.splice(previo, 1));
+        cierre.push(...novedades.splice(previo, 1));
         continue;
       }
-      introduccion.push({
+      cierre.push({
         id: `aviso-clip-${id}`, grupo: 'avisos', fondo: 'marca', etiqueta: 'Novedad', titulo,
         video, imagen: medio.imagen ? resolver(medio.imagen) : undefined,
         ajuste: 'cubrir', requiere: medio.clip, credito: medio.creditoClip?.texto, creditoUrl: medio.creditoClip?.url,
@@ -244,7 +246,8 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
         duracionMs: 12000
       });
     }
-    novedades.splice(novedades.indexOf(resumen), 0, ...introduccion);
+    novedades.splice(novedades.indexOf(resumen), 1);
+    novedades.push(...cierre, resumen);
   }
   if (novedades.length) {
     grupos.push({ id: 'avisos', nombre: 'Novedades del curso', portada: novedades.find(n => n.imagen)?.imagen, historias: novedades });
