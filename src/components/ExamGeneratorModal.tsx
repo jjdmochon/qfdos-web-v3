@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { QfdosTopic, TestQuestion, TestQuestionOption, contarPreguntas } from '../data/qfdosData';
+import { QfdosTopic, TestQuestion, TestQuestionOption } from '../data/qfdosData';
 import { 
   generateExamQuestionsWithGemini, 
   getStoredGeminiApiKey,
@@ -27,7 +27,7 @@ import {
 interface ExamGeneratorModalProps {
   topics: QfdosTopic[];
   onClose: () => void;
-  onQuestionsAddedToTopic?: (topicId: string, questions: TestQuestion[]) => Promise<void>;
+  onQuestionsAddedToTopic?: (topicId: string, questions: TestQuestion[]) => void;
 }
 
 export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
@@ -46,8 +46,6 @@ export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
   const [focusArea, setFocusArea] = useState<ExamFocusArea>('sintesis_reactividad');
   const [isLoading, setIsLoading] = useState(false);
   const [genError, setGenError] = useState('');
-  const [errorAlAnadir, setErrorAlAnadir] = useState('');
-  const [anadiendo, setAnadiendo] = useState(false);
   const [generatedQuestions, setGeneratedQuestions] = useState<TestQuestion[]>([]);
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [topicFiles, setTopicFiles] = useState<StoredFileMeta[]>([]);
@@ -76,7 +74,6 @@ export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
   const [manualBlock, setManualBlock] = useState('Reactividad & Mecanismo');
 
   const selectedTopic = topics.find(t => t.id === selectedTopicId) || topics[0];
-  const preguntasPrevias = contarPreguntas(selectedTopic);
 
   const handleGenerate = async () => {
     setIsLoading(true);
@@ -110,24 +107,15 @@ export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
     }
   };
 
-  const anadirAlTema = async (preguntas: TestQuestion[]) => {
-    if (!onQuestionsAddedToTopic || anadiendo || !preguntas.length) return false;
-    setAnadiendo(true);
-    setErrorAlAnadir('');
-    try {
-      await onQuestionsAddedToTopic(selectedTopicId, preguntas);
+  const handleAddToTopic = () => {
+    if (onQuestionsAddedToTopic && generatedQuestions.length > 0) {
+      onQuestionsAddedToTopic(selectedTopicId, generatedQuestions);
       setAddedSuccess(true);
       setTimeout(() => setAddedSuccess(false), 3000);
-      return true;
-    } catch {
-      setErrorAlAnadir('No se pudieron añadir las preguntas. Comprueba la conexión y la sesión docente y vuelve a intentarlo.');
-      return false;
-    } finally { setAnadiendo(false); }
+    }
   };
 
-  const handleAddToTopic = () => { void anadirAlTema(generatedQuestions); };
-
-  const handleAddManualQuestion = async () => {
+  const handleAddManualQuestion = () => {
     if (!manualQuestion.trim()) return;
 
     const newQ: TestQuestion = {
@@ -145,7 +133,11 @@ export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
       difficulty
     };
 
-    if (onQuestionsAddedToTopic && !await anadirAlTema([newQ])) return;
+    if (onQuestionsAddedToTopic) {
+      onQuestionsAddedToTopic(selectedTopicId, [newQ]);
+      setAddedSuccess(true);
+      setTimeout(() => setAddedSuccess(false), 3000);
+    }
 
     // Reset Form
     setManualQuestion('');
@@ -283,7 +275,6 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
         <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
           {/* TAB 1: AI Generator */}
-          {errorAlAnadir && <p role="alert" style={{ color: 'var(--bad-ink)' }}>{errorAlAnadir}</p>}
           {activeTab === 'ai' && (
             <>
               {/* Live Knowledge Ingestion Banner */}
@@ -372,7 +363,7 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
                     {(selectedTopic.attachments?.length || 0) + topicFiles.length} documentos & diapositivas
                   </span>
 
-                  {preguntasPrevias > 0 && (
+                  {(selectedTopic.testQuestions?.length || 0) > 0 && (
                     <span style={{ 
                       display: 'inline-flex', 
                       alignItems: 'center', 
@@ -386,7 +377,7 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
                       fontWeight: 600
                     }}>
                       <Award size={13} color="#10b981" />
-                      {preguntasPrevias} preguntas previas en repositorio
+                      {selectedTopic.testQuestions?.length} preguntas previas en repositorio
                     </span>
                   )}
                 </div>
@@ -513,7 +504,7 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
                       <button onClick={handleExportSolucionario} className="btn btn-sm btn-outline">
                         <Download size={13} /> Solucionario Docente .md
                       </button>
-                      <button onClick={handleAddToTopic} disabled={anadiendo} className="btn btn-sm btn-mint">
+                      <button onClick={handleAddToTopic} className="btn btn-sm btn-mint">
                         <PlusCircle size={13} /> {addedSuccess ? '¡Añadidas al Tema!' : 'Integrar en la Asignatura'}
                       </button>
                     </div>
@@ -618,12 +609,15 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
               }
             };
 
-            const handleAddSelectedFir = async () => {
+            const handleAddSelectedFir = () => {
               if (!onQuestionsAddedToTopic || selectedFirIds.size === 0) return;
               const toAdd = availableFir
                 .filter(q => selectedFirIds.has(q.id))
                 .map(convertFirToTestQuestion);
-              if (await anadirAlTema(toAdd)) setSelectedFirIds(new Set());
+              onQuestionsAddedToTopic(selectedTopicId, toAdd);
+              setSelectedFirIds(new Set());
+              setAddedSuccess(true);
+              setTimeout(() => setAddedSuccess(false), 3000);
             };
 
             return (
@@ -679,7 +673,7 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
 
                   <button
                     onClick={handleAddSelectedFir}
-                    disabled={anadiendo || selectedFirIds.size === 0}
+                    disabled={selectedFirIds.size === 0}
                     className="btn btn-sm btn-primary"
                     style={{
                       display: 'inline-flex',
@@ -936,7 +930,7 @@ ${q.analisisDistractores ? `\n*Análisis de Distractores:* ${q.analisisDistracto
               <button
                 type="button"
                 onClick={handleAddManualQuestion}
-                disabled={anadiendo || !manualQuestion.trim()}
+                disabled={!manualQuestion.trim()}
                 className="btn btn-primary btn-lg"
                 style={{ width: '100%', fontWeight: 700 }}
               >

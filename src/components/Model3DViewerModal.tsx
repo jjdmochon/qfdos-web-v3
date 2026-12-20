@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   X, 
   Box, 
@@ -13,19 +13,6 @@ import {
   Share2,
   Check
 } from 'lucide-react';
-
-const MODEL_VIEWER_CDN_URL = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
-
-function ensureModelViewerScript(): void {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.customElements?.get('model-viewer')) return;
-  if (document.querySelector('script[data-qfdos-model-viewer]')) return;
-  const script = document.createElement('script');
-  script.type = 'module';
-  script.src = MODEL_VIEWER_CDN_URL;
-  script.dataset.qfdosModelViewer = '1';
-  document.head.appendChild(script);
-}
 
 // Componente web para el Web Component <model-viewer> de Google
 const ModelViewer = 'model-viewer' as any;
@@ -44,10 +31,6 @@ export const Model3DViewerModal: React.FC<Model3DViewerModalProps> = ({
   const [isAutoRotate, setIsAutoRotate] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
   const modelViewerRef = useRef<any>(null);
-
-  useEffect(() => {
-    ensureModelViewerScript();
-  }, []);
 
   // Resolver URL del modelo respetando la ruta base de Vite / GitHub Pages
   const finalModelUrl = modelUrl || `${import.meta.env.BASE_URL}models/nicotinic_acetylcholine_receptor.glb`;

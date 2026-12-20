@@ -11,8 +11,7 @@
 //                en su navegador, nunca en el código distribuido
 // ==========================================================================
 
-import { getSesion, tokenSesion, esSesionInvalida } from './sesion';
-import { tieneBancoFlashcardsLazy, completarBancosTema } from '../data/bancosLazy';
+import { tokenSesion, esSesionInvalida } from './sesion';
 import { senalConLimite } from './googleSheetsService';
 import { QfdosTopic, QfdosAnnouncement, QfdosGlossaryTerm, QfdosResourceLink, COURSE_BUILD_TIMESTAMP, INITIAL_TOPICS } from '../data/qfdosData';
 
@@ -136,14 +135,6 @@ export function normalizarTemas(topics: QfdosTopic[], publicadoEn?: string): Qfd
   return [...mapped, ...missingBaseTopics];
 }
 
-function flashcardsNormalizadas(t: QfdosTopic, base: QfdosTopic) {
-  // La hoja no desplaza el banco que trae el código. Si este banco es diferido,
-  // el visor recibe [] y lo carga al abrir, igual que en el arranque sin caché.
-  if (base.flashcards?.length) return base.flashcards;
-  if (tieneBancoFlashcardsLazy(base.id)) return [];
-  return t.flashcards || [];
-}
-
 function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
   // La ficha oficial viaja en el código; el acceso a T10 se calcula por sesión, no por la hoja antigua.
   if (t.id === 'tema-10') return { ...base };
@@ -171,7 +162,7 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
       testDisponible: true,
       testQuestions: (Array.isArray(t.testQuestions) && t.testQuestions.length >= 15) ? t.testQuestions : (base.testQuestions || []),
       // Como en el resto de temas: si el código trae flashcards, mandan sobre las publicadas
-      flashcards: flashcardsNormalizadas(t, base),
+      flashcards: (base.flashcards && base.flashcards.length > 0) ? base.flashcards : (t.flashcards || []),
       flashcardsDisponibles: base.flashcardsDisponibles,
     };
   }
@@ -194,7 +185,7 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
       notesPdfName: t.notesPdfName || base.notesPdfName,
       spotifyPodcastUrl: (t.spotifyPodcastUrl && t.spotifyPodcastUrl.startsWith('http')) ? t.spotifyPodcastUrl : (base.spotifyPodcastUrl || ''),
       videoPodcastUrl: (t.videoPodcastUrl && t.videoPodcastUrl.startsWith('http')) ? t.videoPodcastUrl : (base.videoPodcastUrl || ''),
-      flashcards: flashcardsNormalizadas(t, base),
+      flashcards: (base.flashcards && base.flashcards.length > 0) ? base.flashcards : (t.flashcards || []),
       flashcardsDisponibles: base.flashcardsDisponibles,
     };
   }
@@ -221,7 +212,7 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
       : TEMAS_TEST_DEL_CODIGO.has(t.id)
       ? (base.testQuestions || [])
       : (Array.isArray(t.testQuestions) && t.testQuestions.length >= (base.testQuestions?.length || 0)) ? t.testQuestions : (base.testQuestions || []),
-    flashcards: flashcardsNormalizadas(t, base),
+    flashcards: (base.flashcards && base.flashcards.length > 0) ? base.flashcards : (t.flashcards || []),
     drugs: (Array.isArray(t.drugs) && t.drugs.length >= (base.drugs?.length || 0)) ? t.drugs : (base.drugs || []),
     // Habilitar test y flashcards se decide en el código, no en lo publicado
     testDisponible: base.testDisponible,
@@ -308,14 +299,7 @@ export async function publicarContenido(
     return { ok: false, mensaje: 'Hace falta la clave de publicación.' };
   }
 
-  const sesionInicial = getSesion();
   try {
-    // Conserva el mismo contenido que se enviaba cuando los bancos eran iniciales.
-    const temasCompletos = await Promise.all(contenido.topics.map(completarBancosTema));
-    const sesionActual = getSesion();
-    if (sesionInicial?.email !== sesionActual?.email || sesionInicial?.rol !== sesionActual?.rol) {
-      return { ok: false, mensaje: 'Tu sesión ha cambiado. Vuelve a entrar para publicar.' };
-    }
     const resp = await fetch(
       `${WEBAPP_URL}?accion=guardarContenido&clave=${encodeURIComponent(clave.trim())}` +
         `&sesion=${encodeURIComponent(tokenSesion())}`,
@@ -323,7 +307,7 @@ export async function publicarContenido(
         method: 'POST',
         // text/plain evita la petición previa de CORS, que Apps Script no atiende
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...contenido, topics: temasCompletos }),
+        body: JSON.stringify(contenido),
         redirect: 'follow',
         signal: senalConLimite(10000)
       }

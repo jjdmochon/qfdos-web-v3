@@ -68,7 +68,7 @@ const pwa = VitePWA({
   },
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,woff2}', 'icons/*.png', '*.webp'],
-    globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', 'libros/*-3d.html', 'cartas/demo*.html'],
+    globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js'],
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     // La versión nueva se activa sola en cuanto se descarga. La recarga de las
@@ -79,18 +79,6 @@ const pwa = VitePWA({
     // A confirmed update must not ask the old worker for its precached HTML.
     navigateFallbackDenylist: [/\.[a-z0-9]{2,5}$/i, /[?&]qfdos-refresh=/],
     runtimeCaching: [
-      {
-        // Libros interactivos 3D: se descargan y cachean la primera vez que alguien los abre
-        urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/libros\/.*-3d\.html$/i.test(url.pathname),
-        handler: 'CacheFirst',
-        options: { cacheName: 'qfdos-libros-3d', expiration: { maxEntries: 20, maxAgeSeconds: 60 * DIA } }
-      },
-      {
-        // Demos estáticas de cartas: cacheadas en primer uso
-        urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/cartas\/demo(?:-[\w-]+)?\.html$/i.test(url.pathname),
-        handler: 'CacheFirst',
-        options: { cacheName: 'qfdos-cartas-demo', expiration: { maxEntries: 10, maxAgeSeconds: 60 * DIA } }
-      },
       {
         // Estructuras, diagramas y fotos de prácticas
         urlPattern: ({ request, sameOrigin }) => sameOrigin && request.destination === 'image',

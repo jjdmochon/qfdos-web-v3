@@ -25,51 +25,16 @@ declare global {
   }
 }
 
-const RDKIT_CDN_URL = 'https://unpkg.com/@rdkit/rdkit@2025.3.4-1.0.0/dist/RDKit_minimal.js';
 let rdkitPromise: Promise<RDKitModule> | null = null;
-let rdkitScriptPromise: Promise<void> | null = null;
-
-function ensureRDKitScript(): Promise<void> {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return Promise.reject(new Error('RDKit solo está disponible en el navegador.'));
-  }
-  if (window.RDKit || typeof window.initRDKitModule === 'function') {
-    return Promise.resolve();
-  }
-  if (rdkitScriptPromise) return rdkitScriptPromise;
-
-  rdkitScriptPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-qfdos-rdkit]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('RDKit no se pudo cargar desde el CDN.')), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = RDKIT_CDN_URL;
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.dataset.qfdosRdkit = '1';
-    script.onload = () => resolve();
-    script.onerror = () => {
-      script.remove();
-      reject(new Error('RDKit no se pudo cargar desde el CDN.'));
-    };
-    document.head.appendChild(script);
-  });
-
-  rdkitScriptPromise.catch(() => { rdkitScriptPromise = null; });
-  return rdkitScriptPromise;
-}
 
 /**
- * Inicializa RDKit bajo demanda una sola vez y devuelve siempre la misma instancia.
- * El script del CDN se inyecta únicamente al dibujar o calcular la primera estructura.
+ * Inicializa RDKit una sola vez y devuelve siempre la misma instancia.
+ * Espera a que el <script> del CDN haya definido window.initRDKitModule.
  */
 export function loadRDKit(): Promise<RDKitModule> {
   if (rdkitPromise) return rdkitPromise;
 
-  rdkitPromise = ensureRDKitScript().then(() => new Promise<RDKitModule>((resolve, reject) => {
+  rdkitPromise = new Promise<RDKitModule>((resolve, reject) => {
     const start = Date.now();
     const TIMEOUT_MS = 20000;
 
@@ -99,7 +64,7 @@ export function loadRDKit(): Promise<RDKitModule> {
     };
 
     attempt();
-  }));
+  });
 
   // Un fallo (sin red, CDN caído) no se queda cacheado: el siguiente intento vuelve a probar
   rdkitPromise.catch(() => { rdkitPromise = null; });
