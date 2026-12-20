@@ -7,9 +7,8 @@ import { RevisionRespuestas } from "./RevisionRespuestas";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,LoaderCircle,GraduationCap,UserCheck,Play} from 'lucide-react';
 import {cuadernilloTema10,imagenesModeloT10,entregarTema10,corregirRespuestaEstudioT10,MODELOS_T10,type CuadernilloT10,type ModeloT10,type NotaT10,type FiguraT10} from '../services/tema10Test';
-import {leerCalificaciones} from '../services/googleSheetsService';
+import {guardarConfirmadoEnNavegador,useHistorialPropio} from '../services/temaHistorialPropio';
 import type {PaquetesT10} from '../services/tema10TestCDN';
-import type {QuizRegistrationRecord} from '../data/qfdosData';
 import {useProtegerSalida} from '../utils/proteccionSalida';
 
 const format=(x:number,n:number)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -23,7 +22,7 @@ const panel={border:'1px solid var(--border-color)',borderRadius:'var(--radius-l
 export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false,onClose}:{revision:string;evaluado:boolean;nombre:string;correo:string;esDocente?:boolean;onClose:()=>void}) {
   const [book,setBook]=useState<CuadernilloT10|null>(null), [pos,setPos]=useState(0),[ans,setAns]=useState<Record<string,number>>({}),[state,setState]=useState<'idle'|'load'|'submit'|'retry'>('idle'),[err,setErr]=useState(''),[nota,setNota]=useState<NotaT10|null>(null);
   const [confirm,setConfirm]=useState(false), [modelo,setModelo]=useState<ModeloT10>('A'),[tab,setTab]=useState<'quiz'|'notas'>('quiz'),[nombreOficial,setNombreOficial]=useState(nombre);
-  const [registros,setRegistros]=useState<QuizRegistrationRecord[]|null>(null),[estadoRegistro,setEstadoRegistro]=useState<'idle'|'load'|'error'>('idle'),[intentoRegistro,setIntentoRegistro]=useState(0);
+  const [intentoRegistro,setIntentoRegistro]=useState(0);
   const [pendientes,setPendientes]=useState<string[]>([]),[estadoFig,setEstadoFig]=useState<'idle'|'load'|'error'>('idle');
   const [modo,setModo]=useState<'examen'|'estudio'>('examen');
   const [correcciones,setCorrecciones]=useState<Record<string,{opcion:number;estado:'pendiente'|'error'|'correcta'|'incorrecta'}>>({});
@@ -34,12 +33,7 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
   useEffect(()=>()=>{loadRef.current?.abort();figRef.current?.abort();correccionAbort.current.forEach(c=>c.abort());},[]);
   const cerrarRef=useRef<()=>void>(()=>{});
   useEffect(()=>{const listener=(e:KeyboardEvent)=>{if(e.key==='Escape')cerrarRef.current();};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);},[]);
-  useEffect(()=>{
-    if(!consultarRegistro || tab!=='notas')return;
-    const c=new AbortController();setEstadoRegistro('load');setRegistros(null);
-    void leerCalificaciones(correo,12000,c.signal).then(r=>{if(!c.signal.aborted){if(r.motivo||!r.registros)setEstadoRegistro('error');else{setRegistros(r.registros.filter(x=>x.topicId==='tema-10'));setEstadoRegistro('idle');}}}).catch(()=>{if(!c.signal.aborted)setEstadoRegistro('error');});
-    return()=>c.abort();
-  },[consultarRegistro,correo,tab,intentoRegistro]);
+  const historial=useHistorialPropio('tema-10',correo,consultarRegistro&&tab==='notas',intentoRegistro);
   const cargarFiguras=async(m:ModeloT10,nombres:string[],paquetes?:PaquetesT10,primeras:string[]=[])=>{
     figRef.current?.abort(); const c=new AbortController();figRef.current=c;
     setEstadoFig('load');
@@ -80,7 +74,8 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
     const c=new AbortController();loadRef.current?.abort();loadRef.current=c;attempt.current ||= crypto.randomUUID();setConfirm(false);setState('submit');setErr('');
     const v=await entregarTema10(book,ans,attempt.current,registra?nombreOficial.trim():'',estudio,c.signal);if(c.signal.aborted)return;
     if(!v){setState('retry');setErr(registra?'No se ha podido confirmar el registro. Reenvía el mismo intento para no duplicarlo.':'No se ha podido corregir la práctica. Vuelve a intentarlo.');return;}
-    if(v.registrada)setRegistros(null);setNota(v);setState('idle');
+    if(v.registrada&&registra&&!esDocente)guardarConfirmadoEnNavegador('tema-10',{id:attempt.current,idIntento:attempt.current,studentEmail:correo,studentName:'',topicId:'tema-10',evaluationMode:'alumno_evaluado',modelName:`Modelo ${book.modelo}`,score:v.score,correctCount:v.correctCount,totalQuestions:v.totalQuestions,timestamp:new Date().toISOString()});
+    setNota(v);setState('idle');
   };
   const q=book?.preguntas[pos], missing=15-Object.keys(ans).length;
   const correccionActual=q ? correcciones[q.id] : null;
@@ -137,13 +132,16 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
     <QuizNavigation label="Autoevaluación del Tema 10"
       quizLabel={registra?'Cuestionario Oficial (15P)':estudio?'Cuestionario de estudio (15P)':'Simulación de examen (15P)'}
       registerLabel={esDocente?'Registro de Calificaciones & Google Sheets':evaluado?'Mis Calificaciones':undefined}
-      selected={rel?'quiz':'register'} setSelected={next=>setTab(next==='quiz'?'quiz':'notas')} count={registros?.length||undefined} />
+      selected={rel?'quiz':'register'} setSelected={next=>setTab(next==='quiz'?'quiz':'notas')} count={historial.filas.length||undefined} />
     <QuizScreenBody tabPanel style={rel&&q&&!nota?undefined:{maxHeight:'73vh',padding:'1.15rem'}}>
       {rel&&err&&<QuizScreenNotice error>{err}</QuizScreenNotice>}
       {!rel ? <section>
         <h3>{esDocente?'Registro de Calificaciones':'Mis calificaciones'} · Tema 10</h3>
-        {esDocente&&<p>Consulta de intentos asociados a tu cuenta en la hoja oficial. No registra intentos ni muestra el acta del grupo.</p>}
-        {estadoRegistro==='load'?<QuizScreenNotice>Consultando la hoja oficial…</QuizScreenNotice>:estadoRegistro==='error'?<QuizScreenNotice error>No se ha podido consultar el historial oficial. <button className="btn btn-sm btn-outline" onClick={()=>setIntentoRegistro(n=>n+1)}>Reintentar</button></QuizScreenNotice>:registros?.length?<ul style={{display:'grid',gap:8,paddingLeft:16}}>{registros.map(x=><li key={x.id}><strong>{x.modelName}</strong> · {format(x.score,1)}/10{x.timestamp&&Number.isFinite(Date.parse(x.timestamp))?` · ${new Date(x.timestamp).toLocaleDateString('es-ES')}`:''}</li>)}</ul>:<p>No hay intentos registrados en este tema.</p>}
+        <p>Solo tus intentos en este tema. Si hay intentos guardados solo en este navegador, se distinguen de los confirmados en la hoja.</p>
+        {historial.fase==='cargando'&&<QuizScreenNotice>Consultando la hoja oficial…</QuizScreenNotice>}
+        {historial.fase==='error'&&<QuizScreenNotice error>No se ha podido consultar el historial oficial. <button className="btn btn-sm btn-outline" onClick={()=>setIntentoRegistro(n=>n+1)}>Reintentar</button></QuizScreenNotice>}
+        {!!historial.filas.length&&<ul style={{display:'grid',gap:8,paddingLeft:16}}>{historial.filas.map(({registro:x,origen})=><li key={`${origen}:${x.id}`}><strong>{x.modelName}</strong> · {format(x.score,1)}/10{x.timestamp&&Number.isFinite(Date.parse(x.timestamp))?` · ${new Date(x.timestamp).toLocaleDateString('es-ES')}`:''}{origen==='navegador'&&<small style={{display:'block'}}>En este navegador · sin comprobar en la hoja</small>}</li>)}</ul>}
+        {historial.fase==='lista'&&!historial.filas.length&&<p>No hay intentos registrados en este tema.</p>}
       </section>:nota?<><QuizScreenResult live style={{padding:18}}><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}</h3><QuizResultScore score={format(nota.score,1)}/>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p>{estudio&&<button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>}</QuizScreenResult>
       {book && detalle && <RevisionRespuestas questions={book.preguntas.map(q=>({id:q.id,topicId:'tema-10',question:q.enunciado,options:q.opciones.map(o=>o.texto),correctIndex:detalle.get(q.id)!.correcta,explanation:detalle.get(q.id)!.explicacion}))} answers={Object.fromEntries(book.preguntas.map((q,i)=>[i,detalle.get(q.id)!.marcada]))} renderEnunciado={i=>figuras(book.preguntas[i].figuras,'enunciado')} renderOpcion={(i,o)=>figuras(book.preguntas[i].opciones[o].figuras,'opcion')} />}
       {!estudio&&!detalle&&<QuizScreenNotice>El servidor confirmó el resultado, pero no devolvió el detalle de la revisión.</QuizScreenNotice>}
