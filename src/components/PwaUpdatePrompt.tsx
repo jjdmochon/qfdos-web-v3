@@ -5,71 +5,33 @@ import { hayTrabajoEnCurso, EVENTO_TRABAJO_EN_CURSO } from '../utils/proteccionS
 import { senalConLimite } from '../services/googleSheetsService';
 
 const CADA_5_MIN = 5 * 60 * 1000;
-const SEGUNDOS_AVISO = 5;
-const MAX_AUTOMATICAS = 2;
-const CLAVE_INTENTOS = 'qfdos_recarga_version';
-const MARCA_NAVEGACION = 'qfdos-refresh';
-type Intento = { build: string; n: number };
+const MARCA = 'qfdos-refresh';
+const CLAVE_ANTERIOR = 'qfdos_recarga_version';
+const CLAVE_IGNORADA = 'qfdos_version_pospuesta';
+const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+const tiempoBuild = (x: string) => ISO.test(x) ? Date.parse(x) : NaN;
+const marca = (build: string) => JSON.stringify({ build, n: 1 });
+const baseUrl = () => new URL(import.meta.env.BASE_URL, location.origin);
+const deRed = () => ({ cache: 'no-store' as const, signal: senalConLimite(6500) });
 
-function validezIntento(value: unknown): Intento | null {
-  if (!value || typeof value !== 'object') return null;
-  const { build, n } = value as Partial<Intento>;
-  return typeof build === 'string' && typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? { build, n } : null;
-}
-
-function recuperar(): Intento {
+async function portadaComprobada(build: string): Promise<URL | null> {
   try {
-    const marca = new URL(location.href).searchParams.get(MARCA_NAVEGACION);
-    const desdeUrl = marca ? validezIntento(JSON.parse(marca)) : null;
-    let guardado: Intento | null = null;
-    try { guardado = validezIntento(JSON.parse(sessionStorage.getItem(CLAVE_INTENTOS) || 'null')); } catch { /* sin storage */ }
-    if (desdeUrl && guardado?.build === desdeUrl.build) return { build: guardado.build, n: Math.max(guardado.n, desdeUrl.n) };
-    return desdeUrl ?? guardado ?? { build: '', n: 0 };
-  } catch { return { build: '', n: 0 }; }
-}
-
-async function portadaLista(build: string): Promise<boolean> {
-  try {
-    // No es una navegación ni una clave de precaché: se lee la portada de la red.
-    const resp = await fetch(`${import.meta.env.BASE_URL}index.html?qfdos-probe=${Date.now()}`, {
-      cache: 'no-store', signal: senalConLimite(5000)
-    });
-    if (!resp.ok) return false;
+    const base = baseUrl();
+    const url = new URL('index.html', base);
+    // Una URL explícita de HTML, fuera de navigateFallback incluso en workers anteriores.
+    url.searchParams.set(MARCA, marca(build));
+    url.searchParams.set('qfdos-probe', String(Date.now()));
+    const resp = await fetch(url, deRed());
+    if (!resp.ok) return null;
     const html = new DOMParser().parseFromString(await resp.text(), 'text/html');
-    if (html.querySelector('meta[name="qfdos-build"]')?.getAttribute('content') !== build) return false;
-    const base = new URL(import.meta.env.BASE_URL, location.origin);
-    const recurso = Array.from(html.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'))
-      .map(x => new URL(x.getAttribute('src')!, base))
-      .find(url => url.origin === base.origin && url.pathname.startsWith(`${base.pathname}assets/`));
-    if (!recurso) return false;
-    const disponible = await fetch(recurso.href, { method: 'HEAD', cache: 'no-store', signal: senalConLimite(4000) });
-    return disponible.ok && /(?:java|ecma)script/i.test(disponible.headers.get('content-type') || '');
-  } catch { return false; }
-}
-
-async function navegadorListo(registro?: ServiceWorkerRegistration): Promise<boolean> {
-  const sw = navigator.serviceWorker;
-  if (!sw) return true;
-  if (!registro) return !sw.controller;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let alCambiar: (() => void) | undefined;
-  try {
-    const update = await Promise.race([registro.update(), new Promise<null>(ok => { timer = setTimeout(() => ok(null), 4000); })]);
-    if (!update) return false;
-    clearTimeout(timer);
-    if (!registro.waiting && !registro.installing) return !sw.controller || !!registro.active;
-    return await new Promise<boolean>(ok => {
-      alCambiar = () => ok(!!registro.active);
-      sw.addEventListener('controllerchange', alCambiar, { once: true });
-      timer = setTimeout(() => ok(!registro.waiting && !registro.installing && !!registro.active), 4000);
-      registro.waiting?.postMessage({ type: 'SKIP_WAITING' });
-      if (!registro.waiting && !registro.installing && registro.active) ok(true);
-    });
-  } catch { return false; }
-  finally {
-    clearTimeout(timer);
-    if (alCambiar) sw.removeEventListener('controllerchange', alCambiar);
-  }
+    if (html.querySelector('meta[name="qfdos-build"]')?.getAttribute('content') !== build) return null;
+    const scripts = Array.from(html.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'));
+    const asset = scripts.map(x => new URL(x.getAttribute('src')!, base)).find(x => x.origin === base.origin && /^index-[\w-]+\.js$/.test(x.pathname.slice(`${base.pathname}assets/`.length)) && x.pathname.startsWith(`${base.pathname}assets/`));
+    if (!asset) return null;
+    const disponible = await fetch(asset, { ...deRed(), method: 'HEAD' });
+    if (!disponible.ok || !/(?:java|ecma)script/i.test(disponible.headers.get('content-type') || '')) return null;
+    return url;
+  } catch { return null; }
 }
 
 export const PwaUpdatePrompt: React.FC = () => {
@@ -77,47 +39,60 @@ export const PwaUpdatePrompt: React.FC = () => {
   const { needRefresh: [swEnEspera] } = useRegisterSW({
     onRegisteredSW(_url: string, r?: ServiceWorkerRegistration) { registro.current = r; }
   });
-  const [nueva, setNueva] = useState<string | null>(null);
-  const nuevaActual = useRef<string | null>(null);
-  const [ocultada, setOcultada] = useState<string | null>(null);
-  const [intentos, setIntentos] = useState<Intento>(recuperar);
-  const intentoActual = useRef(intentos);
+  const [listo, setListo] = useState<string|null>(null);
+  const comprobando = useRef(false);
+  const navegando = useRef(false);
+  const ignorada = useRef<string|null>(null);
   const [esperandoExamen, setEsperandoExamen] = useState(hayTrabajoEnCurso);
-  const [cuenta, setCuenta] = useState(SEGUNDOS_AVISO);
-  const [recargando, setRecargando] = useState(false);
-  const enTransito = useRef(false);
+  const [actualizando, setActualizando] = useState(false);
+  const [pospuesta, setPospuesta] = useState(false);
+
+  const posponer = useCallback((build: string, noDisponible = false) => {
+    ignorada.current = build;
+    try { sessionStorage.setItem(CLAVE_IGNORADA, build); } catch { /* memoria de esta pestaña */ }
+    setListo(null);
+    setPospuesta(noDisponible);
+  }, []);
 
   useEffect(() => {
+    try { ignorada.current = sessionStorage.getItem(CLAVE_IGNORADA); } catch { /* opcional */ }
     const url = new URL(location.href);
-    const marca = url.searchParams.get(MARCA_NAVEGACION);
-    if (!marca) return;
-    try { if (validezIntento(JSON.parse(marca))?.build !== __BUILD_TIME__) return; } catch { return; }
-    url.searchParams.delete(MARCA_NAVEGACION);
+    const valor = url.searchParams.get(MARCA);
+    if (!valor) return;
+    // Retirar una marca de navegación llegada desde una versión anterior, aunque esa
+    // navegación no haya logrado cambiar de build. No lanzar otra recarga a partir de ella.
+    url.searchParams.delete(MARCA);
+    url.searchParams.delete('qfdos-probe');
+    if (url.pathname === `${baseUrl().pathname}index.html`) url.pathname = baseUrl().pathname;
     history.replaceState(history.state, '', url.href);
-    try { sessionStorage.removeItem(CLAVE_INTENTOS); } catch { /* opcional */ }
+    try { sessionStorage.removeItem(CLAVE_ANTERIOR); } catch { /* opcional */ }
   }, []);
 
   const comprobar = useCallback(async () => {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || comprobando.current || navegando.current) return;
+    comprobando.current = true;
     try {
-      const resp = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, { cache: 'no-store', signal: senalConLimite(5000) });
+      const url = new URL('version.json', baseUrl());
+      url.searchParams.set('t', String(Date.now()));
+      const resp = await fetch(url, deRed());
       if (!resp.ok) return;
       const { build } = await resp.json();
-      if (typeof build !== 'string' || !build) return;
-      const pendiente = build === __BUILD_TIME__ ? null : build;
-      nuevaActual.current = pendiente;
-      setNueva(pendiente);
-    } catch { /* sin red: no bloquear ni asumir una versión */ }
+      if (typeof build !== 'string' || !(tiempoBuild(build) > tiempoBuild(__BUILD_TIME__)) || build === ignorada.current) return;
+      if (await portadaComprobada(build) && build !== ignorada.current) {
+        setListo(prev => !prev || tiempoBuild(build) >= tiempoBuild(prev) ? build : prev);
+      }
+    } catch { /* un fallo de red o de CDN no bloquea la aplicación */ }
+    finally { comprobando.current = false; }
   }, []);
 
   useEffect(() => {
-    const inicial = window.setTimeout(comprobar, 3000);
+    const t = window.setTimeout(comprobar, 3000);
     const intervalo = window.setInterval(comprobar, CADA_5_MIN);
-    const alVolver = () => { if (document.visibilityState === 'visible') comprobar(); };
+    const alVolver = () => { if (document.visibilityState === 'visible') void comprobar(); };
     document.addEventListener('visibilitychange', alVolver);
     window.addEventListener('online', comprobar);
     return () => {
-      window.clearTimeout(inicial);
+      window.clearTimeout(t);
       window.clearInterval(intervalo);
       document.removeEventListener('visibilitychange', alVolver);
       window.removeEventListener('online', comprobar);
@@ -131,65 +106,34 @@ export const PwaUpdatePrompt: React.FC = () => {
     return () => window.removeEventListener(EVENTO_TRABAJO_EN_CURSO, revisar);
   }, []);
 
-  const agotado = nueva !== null && intentos.build === nueva && intentos.n >= MAX_AUTOMATICAS;
-  const recargar = useCallback(async () => {
-    if (!nueva || enTransito.current || hayTrabajoEnCurso()) return;
-    enTransito.current = true;
-    setRecargando(true);
+  const actualizar = useCallback(async () => {
+    if (!listo || navegando.current || hayTrabajoEnCurso()) return;
+    navegando.current = true;
+    setActualizando(true);
     try {
-      const coherente = await portadaLista(nueva) && await navegadorListo(registro.current);
-      // Se puede iniciar un examen mientras comprobamos la portada o el worker.
-      if (hayTrabajoEnCurso() || nuevaActual.current !== nueva) return;
-      const anterior = intentoActual.current;
-      const siguiente = { build: nueva, n: (anterior.build === nueva ? anterior.n : 0) + 1 };
-      intentoActual.current = siguiente;
-      setIntentos(siguiente);
-      try { sessionStorage.setItem(CLAVE_INTENTOS, JSON.stringify(siguiente)); } catch { /* la marca de URL conserva el límite */ }
-      if (!coherente) return;
-      const url = new URL(location.href);
-      url.searchParams.set(MARCA_NAVEGACION, JSON.stringify(siguiente));
+      const url = await portadaComprobada(listo);
+      if (hayTrabajoEnCurso()) return;
+      if (!url) { posponer(listo, true); return; }
+      // El nuevo HTML ya es accesible por la red: un worker lento no puede bloquearlo.
+      void registro.current?.update().catch(() => undefined);
+      url.hash = location.hash;
       location.replace(url.href);
-    } finally {
-      enTransito.current = false;
-      setRecargando(false);
-    }
-  }, [nueva]);
+    } finally { navegando.current = false; setActualizando(false); }
+  }, [listo, posponer]);
 
-  const descartada = nueva !== null && ocultada === nueva;
-  useEffect(() => {
-    if (nueva === null || esperandoExamen || agotado || recargando || descartada) return;
-    const fin = Date.now() + SEGUNDOS_AVISO * 1000;
-    setCuenta(SEGUNDOS_AVISO);
-    const t = window.setInterval(() => {
-      const restante = Math.ceil((fin - Date.now()) / 1000);
-      if (restante <= 0) { window.clearInterval(t); void recargar(); }
-      else setCuenta(restante);
-    }, 250);
-    return () => window.clearInterval(t);
-  }, [nueva, esperandoExamen, agotado, recargando, descartada, recargar]);
-
-  if (nueva === null || descartada) return null;
-  if (esperandoExamen) return (
-    <div className="pwa-update" role="status" aria-live="polite">
-      <RefreshCw size={18} aria-hidden="true"/><span>Hay una versión nueva. Esperaremos a que termines o cierres el examen.</span>
-    </div>
-  );
-  if (agotado) return (
+  if (pospuesta && !listo) return (
     <aside className="pwa-update pwa-update--defer" aria-label="Actualización de la plataforma">
-      <RefreshCw size={18} aria-hidden="true"/>
-      <span role="status">{recargando ? 'Comprobando la versión nueva…' : 'No se pudo cargar la versión nueva. Puedes seguir usando la plataforma o volver a intentarlo.'}</span>
-      <button type="button" className="pwa-update-btn" onClick={()=>void recargar()} disabled={recargando}>Reintentar</button>
-      <button type="button" className="pwa-update-cerrar" onClick={()=>setOcultada(nueva)} disabled={recargando}>Seguir</button>
+      <span role="status">La actualización aún no está disponible. Puedes seguir usando la web.</span>
+      <button type="button" className="pwa-update-cerrar" onClick={()=>setPospuesta(false)}>Cerrar aviso</button>
     </aside>
   );
+  if (!listo) return null;
   return (
-    <div className="pwa-bloqueo" role="alertdialog" aria-modal="true" aria-labelledby="pwa-bloqueo-titulo">
-      <div className="pwa-bloqueo-caja">
-        <RefreshCw size={28} aria-hidden="true" className={recargando ? 'pwa-girando' : undefined}/>
-        <h2 id="pwa-bloqueo-titulo">Hay una versión nueva de la plataforma</h2>
-        <p>{recargando ? 'Comprobando la versión nueva…' : `Comprobamos la actualización en ${cuenta} s.`}</p>
-        <button type="button" className="pwa-update-btn" onClick={()=>void recargar()} disabled={recargando}>Recargar ahora</button>
-      </div>
-    </div>
+    <aside className="pwa-update pwa-update--defer" aria-label="Actualización de la plataforma">
+      <RefreshCw size={18} aria-hidden="true"/>
+      <span role="status">{actualizando ? 'Comprobando la actualización…' : esperandoExamen ? 'Actualización lista. Puedes instalarla cuando cierres el examen.' : 'Hay una actualización lista.'}</span>
+      <button type="button" className="pwa-update-btn" onClick={()=>void actualizar()} disabled={actualizando||esperandoExamen}>Actualizar</button>
+      <button type="button" className="pwa-update-cerrar" onClick={()=>posponer(listo)} disabled={actualizando}>Seguir</button>
+    </aside>
   );
 };
