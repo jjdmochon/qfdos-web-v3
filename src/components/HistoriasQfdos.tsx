@@ -217,6 +217,35 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       duracionMs: Math.max(clip ? 12000 : 9000, duracionPorTexto(a.content))
     };
   });
+  // Secuencia de cierre dentro de Novedades, independiente de los círculos de cada tema.
+  // Conservamos el orden por fecha de todos los demás avisos.
+  const resumen = novedades.find(n => n.id === 'aviso-ann-resumen-final-2627');
+  if (resumen) {
+    const introduccion: Historia[] = [];
+    const temasDeCierre = [
+      { id: 'tema-09', titulo: 'Tema 9 · AINEs y coxibs' },
+      { id: 'tema-10', titulo: 'Tema 10 · Transporte a través de membranas' }
+    ];
+    for (const { id, titulo } of temasDeCierre) {
+      const tema = topics.find(t => t.id === id);
+      const medio = MEDIOS_TEMA[id];
+      if (!tema || !medio?.clip) continue;
+      const video = resolver(medio.clip);
+      const previo = novedades.findIndex(n => n.video === video);
+      if (previo !== -1) {
+        introduccion.push(...novedades.splice(previo, 1));
+        continue;
+      }
+      introduccion.push({
+        id: `aviso-clip-${id}`, grupo: 'avisos', fondo: 'marca', etiqueta: 'Novedad', titulo,
+        video, imagen: medio.imagen ? resolver(medio.imagen) : undefined,
+        ajuste: 'cubrir', requiere: medio.clip, credito: medio.creditoClip?.texto, creditoUrl: medio.creditoClip?.url,
+        acciones: cb.onAbrirTema ? [{ label: `Ir al ${tema.number}`, icono: 'tema', alPulsar: () => cb.onAbrirTema?.(tema) }] : [],
+        duracionMs: 12000
+      });
+    }
+    novedades.splice(novedades.indexOf(resumen), 0, ...introduccion);
+  }
   if (novedades.length) {
     grupos.push({ id: 'avisos', nombre: 'Novedades del curso', portada: novedades.find(n => n.imagen)?.imagen, historias: novedades });
   }
