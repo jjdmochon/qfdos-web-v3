@@ -40,13 +40,13 @@ export async function abrirModeloT10CDN(modelo:ModeloT10,rev:string,signal?:Abor
     const buffer=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:cod.encode(`qfdos/${ruta}${archivo}.bin`),tagLength:128},k,b.subarray(12));
     verificar();return buffer;
   };
-  const primera=descifrar('primera',descargar('primera',1500000,'high')).catch(()=>null);
+  let primera:Promise<ArrayBuffer|null>|undefined;
   try {
     const datos:unknown=JSON.parse(dec.decode(await descifrar('texto',descargar('texto',160000,'high'))));
     if(!datos||typeof datos!=='object')return null;
     const paquetes:PaquetesT10={leer:async(parte,esperadas)=>{
       if(!esperadas.length)return {};
-      const b=parte==='primera'?await primera:await descifrar('resto',descargar('resto',2000000,'low'));
+      const b=parte==='primera'?await (primera??=descifrar('primera',descargar('primera',1500000,'high')).catch(()=>null)):await descifrar('resto',descargar('resto',2000000,'low'));
       verificar();if(!b)throw Error('figuras no disponibles');
       return leerPaqueteT9(b,esperadas);
     }};

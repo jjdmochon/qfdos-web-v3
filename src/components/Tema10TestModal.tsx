@@ -1,3 +1,4 @@
+import {prepararModeloT10,tomarModeloT10} from '../services/precargaTemaModelo';
 import {pngEstaticos} from '../services/ilustracionesEstaticas';
 import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizNativeOption } from './QuizScreen';
 import { QuizModelGrid, QuizModeSelector, QuizResultScore } from './QuizSharedPresentation';
@@ -6,7 +7,7 @@ import {AmpliacionCuestionario,FiguraCuestionario,type ImagenCuestionario} from 
 import { RevisionRespuestas } from "./RevisionRespuestas";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,LoaderCircle,GraduationCap,UserCheck,Play} from 'lucide-react';
-import {cuadernilloTema10,imagenesModeloT10,entregarTema10,corregirRespuestaEstudioT10,MODELOS_T10,type CuadernilloT10,type ModeloT10,type NotaT10,type FiguraT10} from '../services/tema10Test';
+import {imagenesModeloT10,entregarTema10,corregirRespuestaEstudioT10,MODELOS_T10,type CuadernilloT10,type ModeloT10,type NotaT10,type FiguraT10} from '../services/tema10Test';
 import {guardarConfirmadoEnNavegador,useHistorialPropio} from '../services/temaHistorialPropio';
 import type {PaquetesT10} from '../services/tema10TestCDN';
 import {useProtegerSalida} from '../utils/proteccionSalida';
@@ -60,11 +61,16 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
     if(!data){setEstadoFig('error');return;}
     setBook(b=>b?.modelo===m?{...b,imagenes:data}:b);setPendientes([]);setEstadoFig('idle');
   };
+  useEffect(()=>{
+    if(tab!=='quiz'||book)return;
+    const t=window.setTimeout(()=>void prepararModeloT10(modelo,revision),200);
+    return()=>window.clearTimeout(t);
+  },[tab,book,modelo,revision]);
   const open=async()=>{
     if(registra&&!nombreOficial.trim()){setErr('Escribe tu nombre para identificar el intento oficial.');return;}
     const c=new AbortController();loadRef.current?.abort();figRef.current?.abort();loadRef.current=c;
     setErr('');setState('load');setEstadoFig('idle');setPendientes([]);setConfirm(false);
-    const r=await cuadernilloTema10(modelo,revision,c.signal);if(c.signal.aborted)return;
+    const r=await tomarModeloT10(modelo,revision,c.signal);if(c.signal.aborted)return;
     setState('idle');if(!r){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a intentarlo.');return;}
     setBook(r.cuadernillo);setPos(0);setAns({});setNota(null);setCorrecciones({});correccionAbort.current.forEach(c=>c.abort());correccionAbort.current.clear();attempt.current='';setPendientes(r.esperadas);
     if(r.esperadas.length){const q1=r.cuadernillo.preguntas[0];const primeras=[...new Set([...q1.figuras,...q1.opciones.flatMap(o=>o.figuras)].map(f=>f.asset))];void cargarFiguras(modelo,r.esperadas,r.paquetes,primeras);}

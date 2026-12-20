@@ -1,3 +1,4 @@
+import {estadoRecursosT10} from './tema10Lecturas';
 import {consultarT9, type LecturaT9} from './lecturaT9';
 import {abrirModeloT10CDN,type PaquetesT10} from './tema10TestCDN';
 import { renovarSiHaceFalta, tokenSesion, getSesion } from './sesion';
@@ -27,7 +28,7 @@ async function llamada(url:string,datos:object,signal?:AbortSignal):Promise<Reco
 // Se comprueba en la misma puerta autenticada que entrega los materiales, nunca en la caché pública.
 export async function materialesAbiertosTema10(signal?:AbortSignal):Promise<boolean> {
   if(!CMS || !getSesion()) return false;
-  const r=await consultarT9(`${CMS}?accion=tema10Recursos`,{op:'estado',revision:'T10-r6'},signal);
+  const r=await estadoRecursosT10(signal);
   return r.estado==='lista' && r.datos.revision==='T10-r6' && r.datos.abierto===true;
 }
 export async function estadoTema10Test(signal?:AbortSignal):Promise<LecturaT9<{rev:string;evaluado:boolean}>> {

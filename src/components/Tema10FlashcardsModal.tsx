@@ -1,3 +1,4 @@
+import {textoRecursosT10} from '../services/tema10Lecturas';
 import {ilustracionesEstaticasT10} from '../services/ilustracionesEstaticas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Award, LoaderCircle, X } from 'lucide-react';
@@ -43,10 +44,10 @@ export function Tema10FlashcardsModal({
   useEffect(() => {
     const c = new AbortController();
     setErrorTexto(false);
-    void leerT10('fichasTexto', {}, c.signal).then(d => {
+    void textoRecursosT10(c.signal).then(cards => {
       if (c.signal.aborted) return;
-      if (d && Array.isArray(d.cards) && d.cards.length === 20) {
-        setTexto(d.cards as FichaT10[]);
+      if (cards) {
+        setTexto(cards);
       } else {
         setErrorTexto(true);
       }

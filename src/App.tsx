@@ -54,6 +54,8 @@ import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
 import { Tema10TestModal } from './components/Tema10TestModal';
 import { estadoTema10Test, materialesAbiertosTema10 } from './services/tema10Test';
+import {limpiarPrecargaRecursosT10,textoRecursosT10} from './services/tema10Lecturas';
+import {limpiarModelosPrecargados,prepararModeloT9,prepararModeloT10} from './services/precargaTemaModelo';
 import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
 import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
 import { Tema10FlashcardsModal } from './components/Tema10FlashcardsModal';
@@ -421,6 +423,20 @@ export const App: React.FC = () => {
     });
     return () => c.abort();
   }, [emailTestT9,reintentoTestT9]);
+  useEffect(()=>()=>{limpiarPrecargaRecursosT10();limpiarModelosPrecargados();},[user?.email,isProfesor]);
+  useEffect(()=>{
+    if(selectedTopicDetail?.id!=='tema-10'||!cartasT10Disponibles)return;
+    const c=new AbortController();
+    const timer=window.setTimeout(()=>void textoRecursosT10(c.signal),100);
+    return()=>{window.clearTimeout(timer);c.abort();};
+  },[selectedTopicDetail?.id,cartasT10Disponibles]);
+  useEffect(()=>{
+    if(selectedTopicDetail?.id==='tema-09'&&emailTestT9&&revisionTestT9?.email===emailTestT9){
+      void prepararModeloT9('1',revisionTestT9.rev);
+    }else if(selectedTopicDetail?.id==='tema-10'&&emailT10&&testT10?.email===emailT10){
+      void prepararModeloT10('A',testT10.rev);
+    }
+  },[selectedTopicDetail?.id,revisionTestT9,testT10,emailT10,emailTestT9]);
   const [topicInitialTab, setTopicInitialTab] = useState<'sar' | 'materials' | 'drugs' | 'retrosintesis' | 'cartas' | undefined>();
   const [selectedQuizTopic, setSelectedQuizTopic] = useState<QfdosTopic | null>(null);
   const [selectedFlashcardsTopic, setSelectedFlashcardsTopic] = useState<QfdosTopic | null>(null);

@@ -1,3 +1,4 @@
+import {prepararModeloT9,tomarModeloT9} from '../services/precargaTemaModelo';
 import {pngEstaticos} from '../services/ilustracionesEstaticas';
 import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizNativeOption } from './QuizScreen';
 import { QuizModelGrid, QuizModeSelector, QuizResultScore } from './QuizSharedPresentation';
@@ -7,7 +8,7 @@ import type {PaquetesT9} from '../services/tema9TestCDN';
 import { RevisionRespuestas } from "./RevisionRespuestas";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {X,HelpCircle,LoaderCircle,GraduationCap,UserCheck,Play} from 'lucide-react';
-import {cuadernilloTema9,imagenesModeloT9,entregarTema9,corregirRespuestaEstudioT9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
+import {imagenesModeloT9,entregarTema9,corregirRespuestaEstudioT9,MODELOS_T9,type CuadernilloT9,type ModeloT9,type NotaT9,type FiguraT9} from '../services/tema9Test';
 import {guardarConfirmadoEnNavegador,useHistorialPropio} from '../services/temaHistorialPropio';
 import {useProtegerSalida} from '../utils/proteccionSalida';
 
@@ -63,11 +64,16 @@ export function Tema9TestModal({revision,evaluado,nombre,correo,esDocente=false,
     if(!data){setEstadoFig('error');return;}
     setBook(b=>b?.modelo===m?{...b,imagenes:data}:b);setPendientes([]);setEstadoFig('idle');
   };
+  useEffect(()=>{
+    if(tab!=='quiz'||book)return;
+    const t=window.setTimeout(()=>void prepararModeloT9(modelo,revision),200);
+    return()=>window.clearTimeout(t);
+  },[tab,book,modelo,revision]);
   const open=async()=>{
     if(registra&&!nombreOficial.trim()){setErr('Escribe tu nombre para identificar el intento oficial.');return;}
     const c=new AbortController();loadRef.current?.abort();figRef.current?.abort();loadRef.current=c;
     setErr('');setState('load');setEstadoFig('idle');setPendientes([]);setConfirm(false);
-    const r=await cuadernilloTema9(modelo,revision,c.signal);if(c.signal.aborted)return;
+    const r=await tomarModeloT9(modelo,revision,c.signal);if(c.signal.aborted)return;
     setState('idle');if(!r){setErr('No se ha podido cargar el modelo. Comprueba tu sesión y vuelve a intentarlo.');return;}
     setBook(r.cuadernillo);setPos(0);setAns({});setNota(null);setCorrecciones({});correccionAbort.current.forEach(c=>c.abort());correccionAbort.current.clear();attempt.current='';setPendientes(r.esperadas);
     if(r.esperadas.length){

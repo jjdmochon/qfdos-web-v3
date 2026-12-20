@@ -1,3 +1,4 @@
+import {estadoRecursosT10,textoRecursosT10} from '../services/tema10Lecturas';
 import {ilustracionesEstaticasT10} from '../services/ilustracionesEstaticas';
 import {useEffect,useRef,useState} from 'react';
 import {BookOpen, ExternalLink, FileText, HelpCircle, Layers, Radio, Sparkles} from 'lucide-react';
@@ -26,7 +27,7 @@ export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluad
   const c=new AbortController();
   setEstado({fase:'cargando'});
   const leer=async()=>{
-   const r=base?await consultarT9(`${base}?accion=tema10Recursos`,{op:'estado',revision:rev},c.signal,33000):{estado:'temporal'} as const;
+   const r=base?await estadoRecursosT10(c.signal):{estado:'temporal'} as const;
    if(c.signal.aborted)return;
    if(r.estado==='denegada'){setEstado({fase:'cerrado'});return;}
    if(r.estado==='lista'){
@@ -42,7 +43,7 @@ export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluad
   return()=>{c.abort();cancel();};
  },[consulta,vistaDocente]);
  const begin=(m:typeof mode)=>{cancel();setMode(m);setCurrent(0);setShow(false);setImages({});setHtml('');setAudio('');setCards([]);setIds([]);setErr('');setWorking(false);};
- const run=async(m:Exclude<typeof mode,null>)=>{begin(m);const c=new AbortController();req.current=c;setWorking(true);const name=m==='fichas'?'fichasTexto':m==='cartas'?'cartasIndice':m;const d=await call(name,{},c.signal);if(c.signal.aborted)return;setWorking(false);if(!d){setErr('No se pudo cargar el recurso. Cierra e inténtalo otra vez.');return;}if(m==='libro'&&typeof d.html==='string'&&d.html.length<450000)setHtml(d.html);else if(m==='audio'&&d.mime==='audio/mpeg'&&typeof d.data==='string'&&d.data.length<10000000){try{const bytes=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0));url.current=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));setAudio(url.current);}catch{setErr('No se pudo reproducir el audio.');}}else if(m==='fichas'&&Array.isArray(d.cards)&&d.cards.length===20)setCards(d.cards as Ficha[]);else if(m==='cartas'&&Array.isArray(d.ids)&&d.ids.length===21&&d.ids.every(x=>typeof x==='string'&&/^\d{3}$/.test(x)))setIds(d.ids);else setErr('No se pudo verificar este recurso.');};
+ const run=async(m:Exclude<typeof mode,null>)=>{begin(m);const c=new AbortController();req.current=c;setWorking(true);const name=m==='cartas'?'cartasIndice':m;const d:Record<string,unknown>|null=m==='fichas'?await textoRecursosT10(c.signal).then(cards=>cards?{cards}:null):await call(name,{},c.signal);if(c.signal.aborted)return;setWorking(false);if(!d){setErr('No se pudo cargar el recurso. Cierra e inténtalo otra vez.');return;}if(m==='libro'&&typeof d.html==='string'&&d.html.length<450000)setHtml(d.html);else if(m==='audio'&&d.mime==='audio/mpeg'&&typeof d.data==='string'&&d.data.length<10000000){try{const bytes=Uint8Array.from(atob(d.data),x=>x.charCodeAt(0));url.current=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));setAudio(url.current);}catch{setErr('No se pudo reproducir el audio.');}}else if(m==='fichas'&&Array.isArray(d.cards)&&d.cards.length===20)setCards(d.cards as Ficha[]);else if(m==='cartas'&&Array.isArray(d.ids)&&d.ids.length===21&&d.ids.every(x=>typeof x==='string'&&/^\d{3}$/.test(x)))setIds(d.ids);else setErr('No se pudo verificar este recurso.');};
  const choose=async(id:string)=>{req.current?.abort(); const c=new AbortController();req.current=c;setWorking(true);setHtml('');setErr('');const d=await call('carta',{carta:id},c.signal);if(c.signal.aborted)return;setWorking(false);if(typeof d?.html==='string'&&d.html.length<180000)setHtml(d.html);else setErr('No se pudo cargar la carta.');};
  const flip=async()=>{const f=cards[current];if(!f)return;setShow(true);imgreq.current?.abort();setImages({});if(!f.structures.length)return;const c=new AbortController();imgreq.current=c;const images=await ilustracionesEstaticasT10(f.structures.map(a=>a.asset),c.signal);const d=images?{images}:c.signal.aborted?null:await call('fichasIlustraciones',{card:f.id},c.signal);if(c.signal.aborted)return;if(d&&d.images&&typeof d.images==='object')setImages(d.images as Record<string,string>);};
  const change=(n:number)=>{imgreq.current?.abort();setCurrent(n);setShow(false);setImages({});};
