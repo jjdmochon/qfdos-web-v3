@@ -69,6 +69,21 @@ import { conAvisosDelCodigo, conEnlacesDelCodigo, conMediosDelCodigo, anotarAvis
 
 const VERSION_KEY = 'qfdos_v3_data_version';
 
+/** La copia local del curso es opcional: al agotar la cuota, sigue disponible en memoria. */
+function guardarCopiaCurso(
+  clave: 'qfdos_v3_topics' | 'qfdos_v3_announcements' | 'qfdos_v3_glossary',
+  contenido: unknown,
+): void {
+  try {
+    localStorage.setItem(clave, JSON.stringify(contenido));
+  } catch (error) {
+    if (!(error instanceof DOMException) || !['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'].includes(error.name)) {
+      throw error;
+    }
+  }
+}
+
+
 /**
  * Contenido que viaja con la aplicación. Se regenera desde el fichero de datos
  * cuando cambia COURSE_DATA_VERSION, porque una corrección de contenido (por
@@ -127,7 +142,7 @@ function purgeStaleCourseCache(): void {
       const over = customTopicOverrides[t.id];
       return over ? { ...t, ...over } : t;
     });
-    localStorage.setItem('qfdos_v3_topics', JSON.stringify(updated));
+    guardarCopiaCurso('qfdos_v3_topics', updated);
   }
 }
 
@@ -311,7 +326,7 @@ export const App: React.FC = () => {
         modified = true;
       }
       if (modified) {
-        localStorage.setItem('qfdos_v3_topics', JSON.stringify(normalized));
+        guardarCopiaCurso('qfdos_v3_topics', normalized);
       }
     }
     // Auto-heal Temas 2 y 3 para garantizar que el test esté habilitado con los 3 modelos oficiales.
@@ -327,7 +342,7 @@ export const App: React.FC = () => {
         modified2 = true;
       }
       if (modified2) {
-        localStorage.setItem('qfdos_v3_topics', JSON.stringify(normalized));
+        guardarCopiaCurso('qfdos_v3_topics', normalized);
       }
     }
     }
@@ -687,9 +702,9 @@ export const App: React.FC = () => {
   };
 
   // Persist data
-  useEffect(() => { localStorage.setItem('qfdos_v3_topics', JSON.stringify(topics)); }, [topics]);
-  useEffect(() => { localStorage.setItem('qfdos_v3_announcements', JSON.stringify(announcements)); }, [announcements]);
-  useEffect(() => { localStorage.setItem('qfdos_v3_glossary', JSON.stringify(glossary)); }, [glossary]);
+  useEffect(() => { guardarCopiaCurso('qfdos_v3_topics', topics); }, [topics]);
+  useEffect(() => { guardarCopiaCurso('qfdos_v3_announcements', announcements); }, [announcements]);
+  useEffect(() => { guardarCopiaCurso('qfdos_v3_glossary', glossary); }, [glossary]);
   useEffect(() => {
     if (isProfesor) {
       localStorage.setItem('qfdos_v3_links', JSON.stringify(resourceLinks));
