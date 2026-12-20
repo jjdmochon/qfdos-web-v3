@@ -45,6 +45,13 @@ export function guardarConfirmadoEnNavegador(tema: Tema, r: QuizRegistrationReco
   } catch { /* la hoja oficial ya confirmó la entrega */ }
 }
 
+export function limpiarCopiaHistorialPropio(tema: Tema, email: string) {
+  const actual = getSesion()?.email;
+  if (!actual || norm(actual) !== norm(email)) return;
+  // Solo la copia de intentos ya confirmados. No borrar el historial legado ni la cola.
+  try { localStorage.removeItem(clave(tema, actual)); } catch { /* el navegador puede impedirlo */ }
+}
+
 export function useHistorialPropio(tema: Tema, email: string, abierto: boolean, reintento: number): Omit<Historial,'clave'> {
   const k = clave(tema,email);
   const [state,setState] = useState<Historial>({clave:'',fase:'cargando',filas:[]});

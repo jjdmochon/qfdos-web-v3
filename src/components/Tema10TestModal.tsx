@@ -1,3 +1,4 @@
+import {TemaRegistroPanel} from './TemaRegistroPanel';
 import {prepararModeloT10,tomarModeloT10} from '../services/precargaTemaModelo';
 import {pngEstaticos} from '../services/ilustracionesEstaticas';
 import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizNativeOption } from './QuizScreen';
@@ -128,7 +129,7 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
     onClose();
   };
   cerrarRef.current=cerrar;
-  return <QuizScreenOverlay><QuizScreenDialog label="Test de Autoevaluación Tema 10" style={{maxWidth:rel&&q&&!nota?760:820,width:'100%'}}>
+  return <QuizScreenOverlay><QuizScreenDialog label="Test de Autoevaluación Tema 10" style={{maxWidth:rel?(q&&!nota?760:820):920,width:'100%'}}>
     <QuizScreenHeader style={{flexShrink:0}}>
       <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}>
         <span style={{display:'grid',placeItems:'center',width:32,height:32,borderRadius:8,background:'var(--primary-bg)',color:'var(--navy-ink)',flexShrink:0}}><GraduationCap size={20}/></span>
@@ -141,14 +142,9 @@ export function Tema10TestModal({revision,evaluado,nombre,correo,esDocente=false
       selected={rel?'quiz':'register'} setSelected={next=>setTab(next==='quiz'?'quiz':'notas')} count={historial.filas.length||undefined} />
     <QuizScreenBody tabPanel style={rel&&q&&!nota?undefined:{maxHeight:'73vh',padding:'1.15rem'}}>
       {rel&&err&&<QuizScreenNotice error>{err}</QuizScreenNotice>}
-      {!rel ? <section>
-        <h3>{esDocente?'Registro de Calificaciones':'Mis calificaciones'} · Tema 10</h3>
-        <p>Solo tus intentos en este tema. Si hay intentos guardados solo en este navegador, se distinguen de los confirmados en la hoja.</p>
-        {historial.fase==='cargando'&&<QuizScreenNotice>Consultando la hoja oficial…</QuizScreenNotice>}
-        {historial.fase==='error'&&<QuizScreenNotice error>No se ha podido consultar el historial oficial. <button className="btn btn-sm btn-outline" onClick={()=>setIntentoRegistro(n=>n+1)}>Reintentar</button></QuizScreenNotice>}
-        {!!historial.filas.length&&<ul style={{display:'grid',gap:8,paddingLeft:16}}>{historial.filas.map(({registro:x,origen})=><li key={`${origen}:${x.id}`}><strong>{x.modelName}</strong> · {format(x.score,1)}/10{x.timestamp&&Number.isFinite(Date.parse(x.timestamp))?` · ${new Date(x.timestamp).toLocaleDateString('es-ES')}`:''}{origen==='navegador'&&<small style={{display:'block'}}>En este navegador · sin comprobar en la hoja</small>}</li>)}</ul>}
-        {historial.fase==='lista'&&!historial.filas.length&&<p>No hay intentos registrados en este tema.</p>}
-      </section>:nota?<><QuizScreenResult live style={{padding:18}}><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}</h3><QuizResultScore score={format(nota.score,1)}/>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p>{estudio&&<button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>}</QuizScreenResult>
+      {!rel ? <TemaRegistroPanel tema="tema-10" correo={correo} esDocente={esDocente}
+        historial={historial} actualizar={()=>setIntentoRegistro(x=>x+1)} abrirTest={()=>setTab('quiz')}/>
+      :nota?<><QuizScreenResult live style={{padding:18}}><h3>{nota.registrada?'Nota registrada':'Resultado de práctica'}</h3><QuizResultScore score={format(nota.score,1)}/>{!nota.registrada&&<p>Este intento no se guarda en la evaluación del curso.</p>}<p>{nota.correctCount} aciertos · {nota.mistakes} errores · {nota.blanks} en blanco.</p><p>{format(nota.puntos,2)}/15 puntos del cuadernillo. La nota sobre 10 no baja de 0.</p>{estudio&&<button className="btn btn-sm btn-outline" onClick={()=>{setBook(null);setNota(null);}}>Elegir otro modelo</button>}</QuizScreenResult>
       {book && detalle && <RevisionRespuestas questions={book.preguntas.map(q=>({id:q.id,topicId:'tema-10',question:q.enunciado,options:q.opciones.map(o=>o.texto),correctIndex:detalle.get(q.id)!.correcta,explanation:detalle.get(q.id)!.explicacion}))} answers={Object.fromEntries(book.preguntas.map((q,i)=>[i,detalle.get(q.id)!.marcada]))} renderEnunciado={i=>figuras(book.preguntas[i].figuras,'enunciado')} renderOpcion={(i,o)=>figuras(book.preguntas[i].opciones[o].figuras,'opcion')} />}
       {!estudio&&!detalle&&<QuizScreenNotice>El servidor confirmó el resultado, pero no devolvió el detalle de la revisión.</QuizScreenNotice>}
       {!estudio&&<div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}>

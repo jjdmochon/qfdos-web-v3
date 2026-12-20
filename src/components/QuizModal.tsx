@@ -1,6 +1,7 @@
 import { QuizScreenOverlay, QuizScreenDialog, QuizScreenHeader, QuizScreenBody, QuizScreenFooter, QuizScreenNotice, QuizScreenResult, QuizQuestionNavigation, QuizInProgressBar, QuizQuestionMetadata, QuizQuestionTitle, QuizExamFooterRow, QuizExamNavActions, QuizOptionLetter } from './QuizScreen';
 import { QuizModelGrid, QuizModeSelector, QuizResultScore } from './QuizSharedPresentation';
 import { QuizNavigation } from './QuizNavigation';
+import { QuizRegistroBuscador, QuizRegistroEstadisticas } from './QuizRegistroCompartido';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   QfdosTopic, 
@@ -73,7 +74,6 @@ import {
   Download,
   Trash2,
   Clock,
-  Search,
   ChevronDown,
   ChevronUp,
   GraduationCap,
@@ -1200,20 +1200,6 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       return true;
     });
   }, [records, recordsFilterTopic, topic.id, recordsSearchQuery]);
-
-  // Dashboard Statistics
-  const dashboardStats = useMemo(() => {
-    if (filteredRecords.length === 0) {
-      return { total: 0, avg: '0.0', passCount: 0, passRate: '0%', maxScore: '0.0' };
-    }
-    const total = filteredRecords.length;
-    const sum = filteredRecords.reduce((acc, r) => acc + r.score, 0);
-    const avg = (sum / total).toFixed(1);
-    const passCount = filteredRecords.filter(r => r.score >= 5.0).length;
-    const passRate = ((passCount / total) * 100).toFixed(0) + '%';
-    const maxScore = Math.max(...filteredRecords.map(r => r.score)).toFixed(1);
-    return { total, avg, passCount, passRate, maxScore };
-  }, [filteredRecords]);
 
   // Model attempt statistics for active user / browser
   const statsE = getModelStats('modelo-e');
@@ -2917,58 +2903,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                 </div>
               )}
 
-              {/* Estadísticas Resumen */}
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', 
-                gap: '10px', 
-                marginBottom: '1.25rem' 
-              }}>
-                <div className="qfdos-card" style={{ padding: '10px 14px', background: 'var(--surface-raised)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Total Evaluaciones</span>
-                  <span className="font-mono" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--navy-ink)' }}>
-                    {dashboardStats.total}
-                  </span>
-                </div>
-                <div className="qfdos-card" style={{ padding: '10px 14px', background: 'var(--surface-raised)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Nota Media</span>
-                  <span className="font-mono" style={{ fontSize: '1.4rem', fontWeight: 800, color: Number(dashboardStats.avg) >= 5 ? 'var(--teal-ink)' : 'var(--accent-red)' }}>
-                    {dashboardStats.avg} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/ 10</span>
-                  </span>
-                </div>
-                <div className="qfdos-card" style={{ padding: '10px 14px', background: 'var(--surface-raised)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Aprobados</span>
-                  <span className="font-mono" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--teal-ink)' }}>
-                    {dashboardStats.passCount} ({dashboardStats.passRate})
-                  </span>
-                </div>
-                <div className="qfdos-card" style={{ padding: '10px 14px', background: 'var(--surface-raised)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Puntuación Máxima</span>
-                  <span className="font-mono" style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--navy-ink)' }}>
-                    {dashboardStats.maxScore} <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>/ 10</span>
-                  </span>
-                </div>
-              </div>
+              <QuizRegistroEstadisticas records={filteredRecords} />
 
               {/* Barra de Filtros */}
               <div style={{ display: 'flex', gap: '10px', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                <div style={{ position: 'relative', flex: 1, minWidth: 'min(220px, 100%)' }}>
-                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                  <input
-                    type="text"
-                    value={recordsSearchQuery}
-                    onChange={e => setRecordsSearchQuery(e.target.value)}
-                    placeholder="Buscar por alumno o correo..."
-                    className="form-control"
-                    style={{
-                      width: '100%',
-                      padding: '7px 12px 7px 32px',
-                      fontSize: '0.82rem',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1.5px solid var(--border-color)'
-                    }}
-                  />
-                </div>
+                <QuizRegistroBuscador value={recordsSearchQuery} onChange={setRecordsSearchQuery} />
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
                     type="button"
@@ -2976,7 +2915,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
                     className={`btn btn-sm ${recordsFilterTopic === 'current' ? 'btn-primary' : 'btn-outline'}`}
                     style={{ fontSize: '0.76rem' }}
                   >
-                    Solo Tema 1
+                    Solo Tema {Number(topic.id.replace(/^tema-/, '')) || topic.id}
                   </button>
                   <button
                     type="button"
