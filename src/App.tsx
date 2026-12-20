@@ -54,7 +54,7 @@ import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
 import { Tema10TestModal } from './components/Tema10TestModal';
 import { estadoTema10Test, materialesAbiertosTema10 } from './services/tema10Test';
-import {limpiarPrecargaRecursosT10,textoRecursosT10} from './services/tema10Lecturas';
+import {limpiarPrecargaRecursosT10,limpiarTextoRecursosT10,textoRecursosT10} from './services/tema10Lecturas';
 import {limpiarModelosPrecargados,prepararModeloT9,prepararModeloT10} from './services/precargaTemaModelo';
 import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
 import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
@@ -424,6 +424,8 @@ export const App: React.FC = () => {
     return () => c.abort();
   }, [emailTestT9,reintentoTestT9]);
   useEffect(()=>()=>{limpiarPrecargaRecursosT10();limpiarModelosPrecargados();},[user?.email,isProfesor]);
+  const enFichasT10=selectedTopicDetail?.id==='tema-10'||!!temaFlashcardsT10;
+  useEffect(()=>{if(!enFichasT10)limpiarTextoRecursosT10();},[enFichasT10]);
   useEffect(()=>{
     if(selectedTopicDetail?.id!=='tema-10'||!cartasT10Disponibles)return;
     const c=new AbortController();

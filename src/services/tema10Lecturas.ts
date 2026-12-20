@@ -9,6 +9,7 @@ const contexto=()=>{const s=getSesion();return s?`${s.email}:${s.rol}`:'';};
 type Memo<T>={scope:string; controlador:AbortController; lectura:Promise<T>; hasta:number};
 let estado:Memo<LecturaT9<Record<string,unknown>>>|null=null;
 let fichas:Memo<FichaEstudioT10[]|null>|null=null;
+const VIDA_TEXTO_T10=2*60*1000;
 const denegada={estado:'denegada'} as const;
 
 /** Ambas entradas piden el mismo estado autenticado; comparten exclusivamente la lectura en curso. */
@@ -46,13 +47,17 @@ export async function textoRecursosT10(signal?:AbortSignal):Promise<FichaEstudio
       return Array.isArray(cards)&&cards.length===20&&cards.every(esFicha)&&new Set(cards.map(c=>c.id)).size===20 ? cards : null;
     });
     const act={scope,controlador,lectura,hasta:Infinity};fichas=act;
-    void lectura.then(r=>{if(fichas===act){if(r)act.hasta=Date.now()+20000;else fichas=null;}});
+    void lectura.then(r=>{if(fichas===act){if(r)act.hasta=Date.now()+VIDA_TEXTO_T10;else fichas=null;}});
   }
   const resultado=await fichas.lectura;
   return signal?.aborted || contexto()!==scope ? null : resultado;
 }
 
-export function limpiarPrecargaRecursosT10() {
+export function limpiarTextoRecursosT10() {
   fichas?.controlador.abort(); fichas=null;
+}
+
+export function limpiarPrecargaRecursosT10() {
+  limpiarTextoRecursosT10();
   estado?.controlador.abort(); estado=null;
 }
