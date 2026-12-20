@@ -5,6 +5,7 @@
 // ==========================================================================
 
 import { TestQuestion, INITIAL_TOPICS, QfdosTopic } from '../data/qfdosData';
+import { completarPreguntasTema } from '../data/bancosLazy';
 import {
   getFirQuestionsByTopic,
   convertFirToTestQuestion,
@@ -224,11 +225,13 @@ export const generateExamQuestionsWithGemini = async ({
   topic,
   uploadedMaterialsContext
 }: GenerateExamParams): Promise<TestQuestion[]> => {
+  const base = topic ?? INITIAL_TOPICS.find(t => t.id === topicId);
+  const temaCompleto = base ? await completarPreguntasTema(base) : undefined;
   const activeKey = customApiKey || getStoredGeminiApiKey();
-  if (!activeKey) return generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, topic);
+  if (!activeKey) return generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, temaCompleto);
 
   const isSynthesisFocus = focusArea === 'sintesis_reactividad';
-  const topicKnowledge = buildTopicKnowledgeContext(topic, uploadedMaterialsContext);
+  const topicKnowledge = buildTopicKnowledgeContext(topic ? temaCompleto : undefined, uploadedMaterialsContext);
 
   const systemInstruction = `Eres el evaluador principal de Química Farmacéutica II (UGR).
 Genera exactamente ${questionCount} preguntas tipo test de nivel ${difficulty} para el módulo "${topicTitle}".
@@ -295,7 +298,7 @@ CRITERIOS DOCENTES (INSPIRADOS EN EL RIGOR OFICIAL DEL EXAMEN FIR - MINISTERIO D
   } catch (e) {
     console.warn('Gemini exam generation failed, using fallback:', e);
   }
-  return generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, topic);
+  return generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, temaCompleto);
 };
 
 export interface SmartExamParams {
@@ -324,7 +327,9 @@ export const generateSmartExamQuestions = async ({
   if (mode === 'fir') {
     const firQs = generateFirExamSlice(questionCount, topicId);
     if (firQs.length >= questionCount) return firQs;
-    const fallback = generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, topic);
+    const base = topic ?? INITIAL_TOPICS.find(t => t.id === topicId);
+    const temaCompleto = base ? await completarPreguntasTema(base) : undefined;
+    const fallback = generateFallbackExamQuestions(topicId, topicTitle, questionCount, difficulty, focusArea, temaCompleto);
     return [...firQs, ...fallback].slice(0, questionCount);
   }
   return generateExamQuestionsWithGemini({

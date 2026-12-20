@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, moleculaDeTarjeta, totalesTestCatalogoT6T7 } from '../data/qfdosData';
+import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, moleculaDeTarjeta, totalesTestCatalogoT6T7, contarFlashcards } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { CierreCursoTarjeta } from './CierreCurso';
 import { recurso } from '../services/rutas';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
-import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS_META, BARAJAS_SOLO_DOCENTE, type TemaCartas } from './cartas/barajasMeta';
 import type { TemaCartasGlobal } from './cartas/CartasDocenteModal';
 import { 
   BookOpen, 
@@ -214,7 +214,8 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           // En revisión el alumnado solo ve los materiales que ya se han subido
           const soloPublicados = enRevisionParaAlumnado(topic, isProfesor);
           const nBaraja = Number(topic.id.replace('tema-', ''));
-          const baraja = nBaraja===10 && t10Disponible && cartasT10Disponibles ? { familia: 'Transporte a través de membranas', farmacos: { length: 21 } } : nBaraja in BARAJAS && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS[nBaraja as TemaCartas] : undefined;
+          const metaBaraja = nBaraja in BARAJAS_META && (isProfesor || !BARAJAS_SOLO_DOCENTE.includes(nBaraja as TemaCartas)) ? BARAJAS_META[nBaraja as TemaCartas] : undefined;
+          const baraja = nBaraja===10 && t10Disponible && cartasT10Disponibles ? { familia: 'Transporte a través de membranas', farmacos: { length: 21 } } : metaBaraja ? { familia: metaBaraja.familia, farmacos: { length: metaBaraja.cantidad } } : undefined;
 
           return (
             <React.Fragment key={topic.id}>
@@ -652,7 +653,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                         }}
                         title="Repasar flashcards de memoria activa"
                       >
-                        <Award size={13} /> Flashcards ({topic.id === 'tema-10' ? 20 : topic.id === 'tema-09' ? 22 : topic.flashcards?.length ?? 0})
+                        <Award size={13} /> Flashcards ({topic.id === 'tema-10' ? 20 : topic.id === 'tema-09' ? 22 : contarFlashcards(topic)})
                       </button>
                     )}
                   </div>

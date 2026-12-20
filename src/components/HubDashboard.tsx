@@ -1,7 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { QfdosTopic, QfdosAnnouncement, QfdosResourceLink, moleculaDeTarjeta } from '../data/qfdosData';
-import { Chem2DDrawer } from './Chem2DDrawer';
-import { MolPropertyStrip } from './MolPropertyStrip';
+import { QfdosTopic, QfdosAnnouncement, QfdosResourceLink, moleculaDeTarjeta, contarPreguntas, contarFlashcards } from '../data/qfdosData';
 import { avisosRecientesPrimero } from '../utils/avisos';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -89,8 +87,8 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
   const spotlight = catalogue[spotlightIdx % Math.max(1, catalogue.length)];
 
   const totalDrugs = catalogue.length;
-  const totalQuestions = topics.reduce((n, t) => n + (t.testQuestions?.length ?? 0), 0);
-  const totalCards = topics.reduce((n, t) => n + (t.flashcards?.length ?? 0), 0);
+  const totalQuestions = topics.reduce((n, t) => n + contarPreguntas(t), 0);
+  const totalCards = topics.reduce((n, t) => n + contarFlashcards(t), 0);
 
   return (
     <div className="container" style={{ padding: '2rem 1.5rem' }}>
@@ -506,13 +504,16 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
 
           {spotlight ? (
             <>
-              <div className="spotlight-stage">
-                <Chem2DDrawer
-                  smiles={spotlight.drug.smiles}
-                  width={340}
-                  height={250}
-                  bare
-                />
+              <div className="spotlight-stage" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '18px 12px', textAlign: 'center' }}>
+                <FlaskConical size={32} color="var(--teal-ink)" aria-hidden="true" />
+                {spotlight.drug.formula && (
+                  <span className="font-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-title)' }}>
+                    {spotlight.drug.formula}
+                  </span>
+                )}
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  Abre el tema para explorar la estructura 2D interactiva
+                </span>
               </div>
 
               <div style={{ textAlign: 'center' }}>
@@ -526,7 +527,13 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
                 )}
               </div>
 
-              <MolPropertyStrip smiles={spotlight.drug.smiles} />
+              {(spotlight.drug.mw || spotlight.drug.logP !== undefined || spotlight.drug.tpsa !== undefined) && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {spotlight.drug.mw && <span className="qfdos-badge badge-neutral font-mono">MW {spotlight.drug.mw} Da</span>}
+                  {spotlight.drug.logP !== undefined && <span className="qfdos-badge badge-neutral font-mono">logP {spotlight.drug.logP}</span>}
+                  {spotlight.drug.tpsa !== undefined && <span className="qfdos-badge badge-neutral font-mono">TPSA {spotlight.drug.tpsa} Å²</span>}
+                </div>
+              )}
 
               {/* External DB links for spotlight drug */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, max(150px, calc(50% - 1rem))), 1fr))', gap: '6px' }}>
@@ -679,8 +686,11 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
               </p>
 
               {moleculaDeTarjeta(t) && (
-                <div style={{ display: 'flex', justifyContent: 'center', margin: '6px 0' }}>
-                  <Chem2DDrawer smiles={moleculaDeTarjeta(t)!.smiles} name={moleculaDeTarjeta(t)!.name} width={215} height={105} />
+                <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}>
+                  <span className="qfdos-badge badge-neutral" style={{ fontSize: '0.72rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px' }}>
+                    <FlaskConical size={12} color="var(--teal-ink)" aria-hidden="true" />
+                    {moleculaDeTarjeta(t)!.name}
+                  </span>
                 </div>
               )}
             </div>
@@ -690,7 +700,7 @@ export const HubDashboard: React.FC<HubDashboardProps> = ({
               paddingTop: 10, borderTop: '1px solid var(--border-color)', marginTop: 8
             }}>
               <span className="tabular" style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
-                {t.drugs?.length || 0} fármacos · {t.testQuestions?.length || 0} preguntas
+                {t.drugs?.length || 0} fármacos · {contarPreguntas(t)} preguntas
               </span>
               <span style={{ fontSize: '0.74rem', fontWeight: 700, color: bloqueado ? 'var(--text-muted)' : 'var(--navy-ink)', display: 'flex', alignItems: 'center', gap: 3 }}>
                 {bloqueado

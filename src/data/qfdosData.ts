@@ -231,18 +231,25 @@ export function enRevisionParaAlumnado(t: QfdosTopic, esDocente = false): boolea
   return t.status === 'En Revisión' && !esDocente;
 }
 
+import {
+  TOTALES_TEST_CATALOGO_T6T7,
+  contarPreguntas,
+  contarFlashcards
+} from './bancosLazy';
+export { contarPreguntas, contarFlashcards };
+
 /** ¿Se puede abrir el test de este tema? */
 export function testHabilitado(t: QfdosTopic, esDocente = false): boolean {
   if (t.id === 'tema-10') return false; // Solo la ruta protegida r6 puede abrir el banco.
   if (enRevisionParaAlumnado(t, esDocente)) return false;
   if (t.id === 'tema-01' || t.id === 'tema-02' || t.id === 'tema-03') return true;
-  return t.testDisponible !== false && (t.testQuestions?.length ?? 0) > 0;
+  return t.testDisponible !== false && contarPreguntas(t) > 0;
 }
 
 /** ¿Se pueden abrir las flashcards de este tema? */
 export function flashcardsHabilitadas(t: QfdosTopic, esDocente = false): boolean {
   if (enRevisionParaAlumnado(t, esDocente)) return false;
-  return t.flashcardsDisponibles !== false && (t.flashcards?.length ?? 0) > 0;
+  return t.flashcardsDisponibles !== false && contarFlashcards(t) > 0;
 }
 
 export interface QfdosGlossaryTerm {
@@ -2401,47 +2408,8 @@ export const MODELO_FIR_TEST_QUESTIONS: TestQuestion[] = [
   }
 ];
 
-export * from './tema02ExamsData';
-import { TEMA2_MODELO_1_TEST_QUESTIONS } from './tema02ExamsData';
-export * from './tema03ExamsData';
-import { TEMA3_MODELO_1_TEST_QUESTIONS } from './tema03ExamsData';
-import { TEMA3_FLASHCARDS } from './tema03FlashcardsData';
-export * from './tema04ExamsData';
-import { TEMA4_MODELO_1_TEST_QUESTIONS } from './tema04ExamsData';
-import { TEMA4_FLASHCARDS } from './tema04FlashcardsData';
-export * from './tema05ExamsData';
-import { TEMA5_MODELO_1_TEST_QUESTIONS } from './tema05ExamsData';
-import { TEMA5_FLASHCARDS } from './tema05FlashcardsData';
-export * from './tema06ExamsData';
-import { TEMA6_MODELO_1_TEST_QUESTIONS } from './tema06ExamsData';
-export * from './tema07ExamsData';
-import { TEMA7_MODELO_1_TEST_QUESTIONS } from './tema07ExamsData';
-import { TEMA6_FLASHCARDS } from './tema06FlashcardsData';
-import { TEMA7_FLASHCARDS } from './tema07FlashcardsData';
-import { TEMA8_FLASHCARDS } from './tema08FlashcardsData';
-import { TEMA8_MODELO_1_TEST_QUESTIONS } from './tema08ExamsData';
-export * from './tema08ExamsData';
-import { TEMA6_MODELO_4_TEST_QUESTIONS } from './tema06ModeloD';
-import { TEMA7_MODELO_4_TEST_QUESTIONS } from './tema07ModeloD';
-import {
-  TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS
-} from './tema06ExamsData';
-import {
-  TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS
-} from './tema07ExamsData';
-
 export function totalesTestCatalogoT6T7(topicId: string): { modelos: number; preguntas: number } | null {
-  const sumar = (bancos: TestQuestion[][]) => ({
-    modelos: bancos.length,
-    preguntas: bancos.reduce((n, b) => n + b.length, 0)
-  });
-  if (topicId === 'tema-06') {
-    return sumar([TEMA6_MODELO_1_TEST_QUESTIONS, TEMA6_MODELO_2_TEST_QUESTIONS, TEMA6_MODELO_3_TEST_QUESTIONS, TEMA6_MODELO_4_TEST_QUESTIONS]);
-  }
-  if (topicId === 'tema-07') {
-    return sumar([TEMA7_MODELO_1_TEST_QUESTIONS, TEMA7_MODELO_2_TEST_QUESTIONS, TEMA7_MODELO_3_TEST_QUESTIONS, TEMA7_MODELO_4_TEST_QUESTIONS]);
-  }
-  return null;
+  return TOTALES_TEST_CATALOGO_T6T7[topicId] ?? null;
 }
 
 export const INITIAL_TOPICS: QfdosTopic[] = [
@@ -3889,7 +3857,7 @@ flashcards: [
         date: '24/09/2026'
       }
     ],
-    testQuestions: TEMA2_MODELO_1_TEST_QUESTIONS,
+    testQuestions: [],
     flashcards: [
       {
         id: 'fc-02-01',
@@ -4687,10 +4655,10 @@ flashcards: [
         soloDocente: true
       }
     ],
-    testQuestions: TEMA3_MODELO_1_TEST_QUESTIONS,
+    testQuestions: [],
     // 15 flashcards de los apuntes + 5 de ampliación sacadas de exámenes de otros profesores
     flashcardsDisponibles: true,
-    flashcards: TEMA3_FLASHCARDS
+    flashcards: []
   },
   {
     id: 'tema-04',
@@ -5613,8 +5581,8 @@ flashcards: [
         soloDocente: true
       }
     ],
-    testQuestions: TEMA4_MODELO_1_TEST_QUESTIONS,
-    flashcards: TEMA4_FLASHCARDS
+    testQuestions: [],
+    flashcards: []
   },
   {
     id: 'tema-05',
@@ -5686,8 +5654,8 @@ flashcards: [
     // Test y flashcards del Tema 5 listos; con el tema en revisión solo los abre el profesorado.
     testDisponible: true,
     flashcardsDisponibles: true,
-    testQuestions: TEMA5_MODELO_1_TEST_QUESTIONS,
-    flashcards: TEMA5_FLASHCARDS
+    testQuestions: [],
+    flashcards: []
   },
   {
     id: 'tema-06',
@@ -5756,8 +5724,8 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: TEMA6_MODELO_1_TEST_QUESTIONS,
-    flashcards: TEMA6_FLASHCARDS
+    testQuestions: [],
+    flashcards: []
   },
   {
     id: 'tema-07',
@@ -5821,9 +5789,9 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: TEMA7_MODELO_1_TEST_QUESTIONS,
+    testQuestions: [],
     flashcardsDisponibles: true,
-    flashcards: TEMA7_FLASHCARDS
+    flashcards: []
   },
   {
     id: 'tema-08',
@@ -5890,9 +5858,9 @@ flashcards: [
       }
     ],
     attachments: [],
-    testQuestions: TEMA8_MODELO_1_TEST_QUESTIONS,
+    testQuestions: [],
     testDisponible: true,
-    flashcards: TEMA8_FLASHCARDS
+    flashcards: []
   },
   {
     id: 'tema-09',

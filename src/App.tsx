@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { CIERRE_ID, CierreCursoSection } from './components/CierreCurso';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   QFDOS_INFO,
   COURSE_DATA_VERSION,
@@ -17,6 +16,8 @@ import {
   TestQuestion,
   MoleculeDrug, testHabilitado, flashcardsHabilitadas } from './data/qfdosData';
 import { useAuth } from './context/AuthContext';
+import { cargarBancoPreguntas } from './data/bancosLazy';
+import { getSesion } from './services/sesion';
 import { descargarContenido, contenidoEnCache, normalizarTemas } from './services/contenidoRemoto';
 import { limpiarDudasLocales, cargarDudas } from './services/dudas';
 import { reenviarPendientes } from './services/intentosPendientes';
@@ -27,40 +28,49 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HubDashboard } from './components/HubDashboard';
 import { HistoriasQfdos } from './components/HistoriasQfdos';
-import { TemasSection } from './components/TemasSection';
-import { TopicDetailModal } from './components/TopicDetailModal';
-import { AffinitySimulator } from './components/AffinitySimulator';
-import { AdmetCalculator } from './components/AdmetCalculator';
-import { GlossarySection } from './components/GlossarySection';
-import { ResourceLinksSection } from './components/ResourceLinksSection';
-import { EvaluationSection } from './components/EvaluationSection';
-import { PracticasSection } from './components/practicas/PracticasSection';
-import { CourseInfoSection } from './components/CourseInfoSection';
+import { BARAJAS_META, BARAJAS_SOLO_DOCENTE, type TemaCartas } from './components/cartas/barajasMeta';
+import type { TemaCartasGlobal } from './components/cartas/CartasDocenteModal';
 
-import { QuizModal } from './components/QuizModal';
-import { FlashcardsModal } from './components/FlashcardsModal';
-import { TestPrivadoModal } from './components/TestPrivadoModal';
 import { accesoMaterialesTema9, cargarTemaPrivado, cargarAudioPrivado, cargarAudioTema9, preguntasComoTest, TEMAS_MODELOS_DOCENTE, type TemaPrivado } from './services/temaPrivado';
-import { StudentQuestionModal } from './components/StudentQuestionModal';
-import { SpotifyPlayerModal } from './components/SpotifyPlayerModal';
-import { SearchModal } from './components/SearchModal';
-import { DrugSearchModal } from './components/DrugSearchModal';
-import { ExamGeneratorModal } from './components/ExamGeneratorModal';
-import { FirSimulatorModal } from './components/FirSimulatorModal';
-import { AdminCmsModal } from './components/AdminCmsModal';
-import { Model3DViewerModal } from './components/Model3DViewerModal';
-import { CartasDocenteModal, BARAJAS, BARAJAS_SOLO_DOCENTE, type TemaCartasGlobal } from './components/cartas';
-import { Tema9TestModal } from './components/Tema9TestModal';
 import { estadoTema9Test } from './services/tema9Test';
-import { Tema10TestModal } from './components/Tema10TestModal';
 import { estadoTema10Test, materialesAbiertosTema10 } from './services/tema10Test';
 import {limpiarPrecargaRecursosT10,limpiarTextoRecursosT10,textoRecursosT10} from './services/tema10Lecturas';
 import {limpiarModelosPrecargados,prepararModeloT9,prepararModeloT10} from './services/precargaTemaModelo';
 import {autorizarCDNT9,limpiarCDNT9,textoCDNT9} from './services/tema9CDN';
-import { Tema9FlashcardsModal } from './components/Tema9FlashcardsModal';
-import { Tema10FlashcardsModal } from './components/Tema10FlashcardsModal';
 import { verificarAccesoEvaluacion } from './services/accesoEvaluacion';
-import type { TemaCartas } from './components/cartas';
+
+const CIERRE_ID = 'cierre-curso';
+const TemasSection = lazy(() => import('./components/TemasSection').then(m => ({ default: m.TemasSection })));
+const CierreCursoSection = lazy(() => import('./components/CierreCurso').then(m => ({ default: m.CierreCursoSection })));
+const TopicDetailModal = lazy(() => import('./components/TopicDetailModal').then(m => ({ default: m.TopicDetailModal })));
+const AffinitySimulator = lazy(() => import('./components/AffinitySimulator').then(m => ({ default: m.AffinitySimulator })));
+const AdmetCalculator = lazy(() => import('./components/AdmetCalculator').then(m => ({ default: m.AdmetCalculator })));
+const GlossarySection = lazy(() => import('./components/GlossarySection').then(m => ({ default: m.GlossarySection })));
+const ResourceLinksSection = lazy(() => import('./components/ResourceLinksSection').then(m => ({ default: m.ResourceLinksSection })));
+const EvaluationSection = lazy(() => import('./components/EvaluationSection').then(m => ({ default: m.EvaluationSection })));
+const PracticasSection = lazy(() => import('./components/practicas/PracticasSection').then(m => ({ default: m.PracticasSection })));
+const CourseInfoSection = lazy(() => import('./components/CourseInfoSection').then(m => ({ default: m.CourseInfoSection })));
+const QuizModal = lazy(() => import('./components/QuizModal').then(m => ({ default: m.QuizModal })));
+const FlashcardsModal = lazy(() => import('./components/FlashcardsModal').then(m => ({ default: m.FlashcardsModal })));
+const TestPrivadoModal = lazy(() => import('./components/TestPrivadoModal').then(m => ({ default: m.TestPrivadoModal })));
+const StudentQuestionModal = lazy(() => import('./components/StudentQuestionModal').then(m => ({ default: m.StudentQuestionModal })));
+const SpotifyPlayerModal = lazy(() => import('./components/SpotifyPlayerModal').then(m => ({ default: m.SpotifyPlayerModal })));
+const SearchModal = lazy(() => import('./components/SearchModal').then(m => ({ default: m.SearchModal })));
+const DrugSearchModal = lazy(() => import('./components/DrugSearchModal').then(m => ({ default: m.DrugSearchModal })));
+const ExamGeneratorModal = lazy(() => import('./components/ExamGeneratorModal').then(m => ({ default: m.ExamGeneratorModal })));
+const FirSimulatorModal = lazy(() => import('./components/FirSimulatorModal').then(m => ({ default: m.FirSimulatorModal })));
+const AdminCmsModal = lazy(() => import('./components/AdminCmsModal').then(m => ({ default: m.AdminCmsModal })));
+const Model3DViewerModal = lazy(() => import('./components/Model3DViewerModal').then(m => ({ default: m.Model3DViewerModal })));
+const CartasDocenteModal = lazy(() => import('./components/cartas/CartasDocenteModal').then(m => ({ default: m.CartasDocenteModal })));
+const Tema9TestModal = lazy(() => import('./components/Tema9TestModal').then(m => ({ default: m.Tema9TestModal })));
+const Tema10TestModal = lazy(() => import('./components/Tema10TestModal').then(m => ({ default: m.Tema10TestModal })));
+const Tema9FlashcardsModal = lazy(() => import('./components/Tema9FlashcardsModal').then(m => ({ default: m.Tema9FlashcardsModal })));
+const Tema10FlashcardsModal = lazy(() => import('./components/Tema10FlashcardsModal').then(m => ({ default: m.Tema10FlashcardsModal })));
+const CargaSeccion = () => (
+  <div className="qfdos-card" role="status" style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--text-muted)' }}>
+    Cargando…
+  </div>
+);
 import { LimiteDeError } from './components/LimiteDeError';
 import { AvisoGrabacionTests } from './components/AvisoGrabacionTests';
 import { hayModalAbierto } from './services/modalA11y';
@@ -337,9 +347,11 @@ export const App: React.FC = () => {
     if (t2 && base2) {
       let modified2 = false;
       if (!t2.testQuestions || t2.testQuestions.length !== 15 || t2.testDisponible !== true) {
+        // Si ambos bancos están pendientes de carga y el flag ya es correcto,
+        // no volvemos a escribir una copia del mismo estado en cada arranque.
+        modified2 = !!(t2.testQuestions?.length || base2.testQuestions?.length) || t2.testDisponible !== true;
         t2.testQuestions = base2.testQuestions;
         t2.testDisponible = true;
-        modified2 = true;
       }
       if (modified2) {
         guardarCopiaCurso('qfdos_v3_topics', normalized);
@@ -501,7 +513,7 @@ export const App: React.FC = () => {
   const [cartasTema, setCartasTema] = useState<TemaCartasGlobal>(1);
   const abrirCartas = (tema: TemaCartasGlobal = 1) => { setCartasTema(tema); setIsCartasModalOpen(true); };
   // Barajas que ve el alumnado: las de temas publicados o en revisión, nunca las de «Próximamente»
-  const barajasVisibles: TemaCartasGlobal[] = (Object.keys(BARAJAS).map(Number) as TemaCartas[]).filter(n =>
+  const barajasVisibles: TemaCartasGlobal[] = (Object.keys(BARAJAS_META).map(Number) as TemaCartas[]).filter(n =>
     isProfesor || (!BARAJAS_SOLO_DOCENTE.includes(n) && topics.find(t => t.id === `tema-${String(n).padStart(2, '0')}`)?.status !== 'Próximamente')
   );
   if(cartasT10Disponibles)barajasVisibles.push(10);
@@ -779,9 +791,15 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  const handleQuestionsAddedToTopic = (topicId: string, newQuestions: TestQuestion[]) => {
+  const handleQuestionsAddedToTopic = async (topicId: string, newQuestions: TestQuestion[]) => {
+    const sesion = getSesion();
+    if (!isProfesor || !sesion) throw new Error('La sesión docente no está disponible.');
+    const actual = topics.find(t => t.id === topicId);
+    const banco = actual?.testQuestions?.length ? actual.testQuestions : await cargarBancoPreguntas(topicId);
+    const vigente = getSesion();
+    if (vigente?.email !== sesion.email || vigente?.rol !== sesion.rol) throw new Error('La sesión ha cambiado.');
     setTopics(prev => prev.map(t =>
-      t.id === topicId ? { ...t, testQuestions: [...(t.testQuestions || []), ...newQuestions] } : t
+      t.id === topicId ? { ...t, testQuestions: [...(t.testQuestions?.length ? t.testQuestions : banco), ...newQuestions] } : t
     ));
   };
 
@@ -922,6 +940,7 @@ export const App: React.FC = () => {
 
       <main id="contenido" tabIndex={-1} className="app-main" style={{ flex: 1 }}>
         <LimiteDeError zona={PAGE_META[activeTab]?.title ?? 'esta sección'} key={activeTab}>
+        <Suspense fallback={<CargaSeccion />}>
         <div className="tab-panel-enter">
         {activeTab === 'hub' && (
           <HubDashboard
@@ -1000,10 +1019,13 @@ export const App: React.FC = () => {
           <div className="qfdos-card" role="status">{accesoOficial?.permitido===false ? 'La evaluación del curso es solo para alumnado matriculado. Los materiales y los tests de práctica siguen disponibles.' : 'Comprobando el acceso a la evaluación. Si no carga, vuelve a iniciar sesión.'}</div>
         )}
         </div>
+        </Suspense>
         </LimiteDeError>
       </main>
 
       {/* Modals */}
+      <LimiteDeError zona="esta ventana">
+      <Suspense fallback={null}>
       {selectedTopicDetail && !testT9Abierto && !testT10Abierto && !temaFlashcardsT9 && !temaFlashcardsT10 && (
         <TopicDetailModal
           key={selectedTopicDetail.id === 'tema-10' ? `tema-10:${emailMaterialesT10 ?? 'sin-sesion'}:${isProfesor ? 'docente' : 'alumno'}:${actualizarT10}` : undefined}
@@ -1113,6 +1135,7 @@ export const App: React.FC = () => {
         />
       )}
 
+      {isSearchOpen && (
       <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
@@ -1125,7 +1148,9 @@ export const App: React.FC = () => {
         onOpenDrugSearch={() => setIsDrugSearchOpen(true)}
         onOpenAdmet={handleOpenAdmet}
       />
+      )}
 
+      {isDrugSearchOpen && (
       <DrugSearchModal
         isOpen={isDrugSearchOpen}
         onClose={() => setIsDrugSearchOpen(false)}
@@ -1134,6 +1159,7 @@ export const App: React.FC = () => {
         onNavigateToTab={(tab: any) => navigateTo(tab)}
         onOpenAdmet={handleOpenAdmet}
       />
+      )}
 
       {isProfesor && isExamGeneratorOpen && (
         <ExamGeneratorModal
@@ -1142,6 +1168,7 @@ export const App: React.FC = () => {
           onQuestionsAddedToTopic={handleQuestionsAddedToTopic}
         />
       )}
+      {isFirModalOpen && (
       <FirSimulatorModal
         isOpen={isFirModalOpen}
         onClose={() => {
@@ -1151,6 +1178,7 @@ export const App: React.FC = () => {
           }
         }}
       />
+      )}
       {isStudentQuestionOpen && (
         <StudentQuestionModal topics={topics} onClose={() => setIsStudentQuestionOpen(false)} onPendientes={setDudasPendientes} />
       )}
@@ -1191,6 +1219,8 @@ export const App: React.FC = () => {
           onOpenAdmet={handleOpenAdmet}
         />
       )}
+      </Suspense>
+      </LimiteDeError>
 
       {/* Footer QFDOS UGR */}
       <footer className="qfdos-footer-root">

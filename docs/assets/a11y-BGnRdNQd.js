@@ -1,0 +1,1 @@
+function t(e,n=!1){return{role:"button",tabIndex:n?-1:0,"aria-disabled":n||void 0,onKeyDown:r=>{n||r.target!==r.currentTarget||(r.key==="Enter"||r.key===" ")&&(r.preventDefault(),e())}}}function a(e){return(e||"").normalize("NFD").replace(new RegExp("\\p{M}","gu"),"").toLowerCase()}export{a as n,t as p};

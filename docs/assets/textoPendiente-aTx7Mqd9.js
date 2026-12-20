@@ -1,0 +1,1 @@
+function r(e){if(typeof e!="string")return"";const i=e.search(/\[pendiente\b/i);return(i<0?e:e.slice(0,i)).trim()}function n(e){return typeof e=="string"?/\[pendiente\b/i.test(e)?r(e):e:Array.isArray(e)?e.map(n):e&&typeof e=="object"?Object.fromEntries(Object.entries(e).map(([i,t])=>[i,n(t)])):e}export{n as l};

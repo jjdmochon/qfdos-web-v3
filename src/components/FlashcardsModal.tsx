@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { QfdosTopic, Flashcard, INITIAL_TOPICS } from '../data/qfdosData';
+import { cargarBancoFlashcards, tieneBancoFlashcardsLazy } from '../data/bancosLazy';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { recurso } from '../services/rutas';
 import { useAuth } from '../context/AuthContext';
@@ -49,7 +50,25 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   repasoEstudio = false, estadoEstructuras, onReintentarEstructuras, onTarjetaActiva
 }) => {
   const { user } = useAuth();
+  const [lazyCards, setLazyCards] = useState<Flashcard[] | null>(null);
+  const [lazyError, setLazyError] = useState(false);
+  const [lazyRetry, setLazyRetry] = useState(0);
+  const needsLazyLoad = !(topic.flashcards && topic.flashcards.length > 0) && tieneBancoFlashcardsLazy(topic.id);
 
+  useEffect(() => {
+    if (!needsLazyLoad) {
+      setLazyCards(null);
+      setLazyError(false);
+      return;
+    }
+    let alive = true;
+    setLazyError(false);
+    setLazyCards(null);
+    cargarBancoFlashcards(topic.id)
+      .then(cards => { if (alive) setLazyCards(cards); })
+      .catch(() => { if (alive) setLazyError(true); });
+    return () => { alive = false; };
+  }, [needsLazyLoad, topic.id, lazyRetry]);
 
   // Tarjetas canónicas (Tema 01 tiene 10 tarjetas fundamentales)
   const allCards: Flashcard[] = useMemo(() => {
@@ -57,9 +76,10 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
       const base1 = INITIAL_TOPICS.find(t => t.id === 'tema-01') || INITIAL_TOPICS[1];
       if (base1?.flashcards && base1.flashcards.length > 0) return limpiarPendienteProfundo(base1.flashcards);
     }
+    const source = (topic.flashcards && topic.flashcards.length > 0) ? topic.flashcards : (lazyCards || []);
     // Las marcas «[pendiente]» de los borradores no llegan al alumnado
-    return limpiarPendienteProfundo(topic.flashcards || []);
-  }, [topic]);
+    return limpiarPendienteProfundo(source);
+  }, [topic, lazyCards]);
 
   // Modo de filtro: Todas o solo las marcadas como difíciles
   const [filterHardOnly, setFilterHardOnly] = useState(false);
@@ -123,6 +143,31 @@ export const FlashcardsModal: React.FC<FlashcardsModalProps> = ({
   const hardCount = allCards.filter(c => cardStats[c.id] === 'hard').length;
   const mediumCount = allCards.filter(c => cardStats[c.id] === 'medium').length;
   const ratedCount = allCards.filter(c => !!cardStats[c.id]).length;
+
+  if (needsLazyLoad && allCards.length === 0) {
+    return (
+      <div className="modal-overlay" onClick={onClose}>
+        <div className="modal-container" style={{ maxWidth: '500px' }} onClick={e => e.stopPropagation()}>
+          <div className="modal-header">
+            <h3>Flashcards · {topic.number}</h3>
+            <button onClick={onClose} className="btn btn-sm btn-outline" aria-label="Cerrar flashcards"><X size={18} /></button>
+          </div>
+          <div className="modal-body" role="status" style={{ textAlign: 'center', padding: '2rem', display: 'grid', gap: '12px' }}>
+            {lazyError ? (
+              <>
+                <p style={{ margin: 0 }}>No se pudieron cargar las flashcards. Comprueba tu conexión e inténtalo de nuevo.</p>
+                <div>
+                  <button type="button" onClick={() => setLazyRetry(n => n + 1)} className="btn btn-sm btn-primary">Reintentar</button>
+                </div>
+              </>
+            ) : (
+              <p style={{ margin: 0 }}>Cargando flashcards…</p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (allCards.length === 0) {
     return (

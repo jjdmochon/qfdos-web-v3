@@ -3,8 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useInstalarApp } from '../utils/instalarApp';
-import { BARAJAS, BARAJAS_SOLO_DOCENTE } from './cartas/CartasDeckView';
-import type { TemaCartas } from './cartas/CartasDeckView';
+import { BARAJAS_META, BARAJAS_SOLO_DOCENTE, type TemaCartas } from './cartas/barajasMeta';
 import {
   Sun, Moon, Search, FileText, HelpCircle, Settings,
   GraduationCap, BookOpen, Activity, Award, Layers,
@@ -178,7 +177,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={onOpenCartas}
                 className="btn btn-sm btn-header-action btn-header-cartas"
-                title={`Baraja Coleccionable de Fármacos · Temas ${Object.keys(BARAJAS).filter(n => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).concat(cartasT10Disponibles ? ['10'] : []).join(', ')}`}
+                title={`Baraja Coleccionable de Fármacos · Temas ${Object.keys(BARAJAS_META).filter(n => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).concat(cartasT10Disponibles ? ['10'] : []).join(', ')}`}
                 style={{
                   background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.12) 0%, rgba(13, 148, 136, 0.12) 100%)',
                   border: '1px solid rgba(45, 212, 191, 0.35)',
@@ -188,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Layers size={14} color="var(--teal-ink)" />
                 <span className="tool-label">Cartas</span>
                 <span className="qfdos-badge badge-mint tool-badge" style={{ fontSize: '0.58rem', padding: '1px 5px', marginLeft: 3, fontWeight: 800 }}>
-                  {Object.entries(BARAJAS).filter(([n]) => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).reduce((n, [, b]) => n + b.farmacos.length, cartasT10Disponibles ? 21 : 0)} Cartas
+                  {Object.entries(BARAJAS_META).filter(([n]) => isProfesor || !BARAJAS_SOLO_DOCENTE.includes(Number(n) as TemaCartas)).reduce((n, [, b]) => n + b.cantidad, cartasT10Disponibles ? 21 : 0)} Cartas
                 </span>
               </button>
             )}

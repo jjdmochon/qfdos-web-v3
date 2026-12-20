@@ -1,7 +1,7 @@
 import { TopicResourceCard, TopicResourceGrid } from './TopicResourceGrid';
 import { Tema10Materiales } from './Tema10Materiales';
 import React, { useState, useEffect, useMemo } from 'react';
-import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, totalesTestCatalogoT6T7 } from '../data/qfdosData';
+import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, totalesTestCatalogoT6T7, contarPreguntas, contarFlashcards } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { renderMoleculeSvg } from '../services/rdkitService';
 import { useAuth } from '../context/AuthContext';
@@ -905,8 +905,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 : isProfesor
                                 ? (topic.vistaPrivada
                                   ? 'Tres modelos de 15 preguntas del banco privado, solo visibles en esta sesión de docente. No se registra ninguna calificación.'
-                                  : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`)
-                                : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : topic.testQuestions?.length ?? 0} preguntas oficiales calibradas (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? '3 modelos disponibles' : 'modelos disponibles'}). Respondes sin ver la corrección y entregas cuando quieras; tu nota se registra en Google Sheets.`
+                                  : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : contarPreguntas(topic)} preguntas oficiales (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? 'tres modelos disponibles' : 'cuatro modelos disponibles'}). Calificaciones volcadas en Google Sheets.`)
+                                : `${topic.id === 'tema-01' || topic.id === 'tema-02' || topic.id === 'tema-03' ? 15 : contarPreguntas(topic)} preguntas oficiales calibradas (${totalesTestCatalogoT6T7(topic.id) ? `${totalesTestCatalogoT6T7(topic.id)!.modelos} modelos disponibles` : topic.id === 'tema-02' || topic.id === 'tema-03' ? '3 modelos disponibles' : 'modelos disponibles'}). Respondes sin ver la corrección y entregas cuando quieras; tu nota se registra en Google Sheets.`
                               }
                             </p>
                           </div>
@@ -945,7 +945,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                               </span>
                             </div>
                             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.45 }}>
-                              {topic.flashcards?.length ?? 0} tarjetas de memorización con estructuras 2D.
+                              {contarFlashcards(topic)} tarjetas de memorización con estructuras 2D.
                             </p>
                           </div>
                           <button 
@@ -2037,7 +2037,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                 )}
                 {flashcardsHabilitadas(topic, isProfesor) && (
                   <button onClick={() => onOpenFlashcards(topic)} className="btn btn-sm btn-secondary">
-                    <Award size={14} /> Flashcards ({topic.flashcards?.length || 0})
+                    <Award size={14} /> Flashcards ({contarFlashcards(topic)})
                   </button>
                 )}
                 {topic.id === 'tema-01' && !soloEnlacesYCartas && (
