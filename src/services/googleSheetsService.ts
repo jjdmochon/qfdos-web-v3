@@ -445,7 +445,7 @@ function aRegistros(cuerpo: { intentos: FilaCalificacion[] }, norm: string): Qui
  * falla la red. Una cancelación pedida por quien llama (AbortError por su
  * señal) no se reintenta ni se reporta como fallo.
  */
-async function leerUnaVez(url: string, norm: string, sesion: string, timeoutMs: number, signal?: AbortSignal):
+async function leerUnaVez(url: string, norm: string, sesion: string, timeoutMs: number, signal?: AbortSignal, tema?: 'tema-09'|'tema-10'):
   Promise<{ ok: true; registros: QuizRegistrationRecord[] } | { ok: false; motivo: MotivoLectura }> {
   const timeoutPropio = new AbortController();
   const timer = setTimeout(() => timeoutPropio.abort(), timeoutMs);
@@ -457,7 +457,7 @@ async function leerUnaVez(url: string, norm: string, sesion: string, timeoutMs: 
   try {
     const resp = await fetch(
       `${url}?accion=misCalificaciones&email=${encodeURIComponent(norm)}` +
-        `&sesion=${encodeURIComponent(sesion)}&t=${Date.now()}`,
+        `&sesion=${encodeURIComponent(sesion)}&t=${Date.now()}` + (tema ? `&tema=${encodeURIComponent(tema)}` : ''),
       { method: 'GET', redirect: 'follow', signal: timeoutPropio.signal }
     );
     if (!resp.ok) return { ok: false, motivo: 'servidor' };
@@ -475,24 +475,25 @@ async function leerUnaVez(url: string, norm: string, sesion: string, timeoutMs: 
   }
 }
 
-export async function leerCalificaciones(email: string, timeoutMs: number = LIMITE_LECTURA_MS, signal?: AbortSignal): Promise<LecturaCalificaciones> {
+export async function leerCalificaciones(email: string, timeoutMs: number = LIMITE_LECTURA_MS, signal?: AbortSignal, tema?: 'tema-09'|'tema-10'): Promise<LecturaCalificaciones> {
   const norm = (email || '').toLowerCase().trim();
+  const cacheScope=tema ? `${norm}:${tema}` : norm;
   const url = getGoogleSheetsUrl();
   if (!norm || !url) return { registros: null, motivo: 'red' };
   const sesion = tokenSesion();
-  if (!sesion) return { registros: getCachedCalificaciones(norm), motivo: 'sin_sesion' };
+  if (!sesion) return { registros: getCachedCalificaciones(cacheScope), motivo: 'sin_sesion' };
 
-  let res = await leerUnaVez(url, norm, sesion, timeoutMs, signal);
+  let res = await leerUnaVez(url, norm, sesion, timeoutMs, signal, tema);
   if (!res.ok && (res.motivo === 'tiempo' || res.motivo === 'red')) {
-    res = await leerUnaVez(url, norm, sesion, timeoutMs, signal); // un reintento
+    res = await leerUnaVez(url, norm, sesion, timeoutMs, signal, tema); // un reintento
   }
   if (res.ok) {
-    setCachedCalificaciones(norm, res.registros);
+    setCachedCalificaciones(cacheScope, res.registros);
     return { registros: res.registros };
   }
   // Sesión caducada: la copia vieja no se presenta como lista actual.
   if (res.motivo === 'sesion_invalida') return { registros: null, motivo: res.motivo };
-  return { registros: getCachedCalificaciones(norm), motivo: res.motivo };
+  return { registros: getCachedCalificaciones(cacheScope), motivo: res.motivo };
 }
 
 /** Compatibilidad: null cuando no se ha podido leer la hoja (con o sin copia local). */

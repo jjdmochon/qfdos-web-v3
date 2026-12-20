@@ -55,7 +55,7 @@ export function useHistorialPropio(tema: Tema, email: string, abierto: boolean, 
     const locales = [...leer(k), ...clavesLegacy.flatMap(leer)];
     const propios = combinarHistorialPropio(tema,email,[],locales);
     setState({clave:k,fase:'cargando',filas:propios});
-    void leerCalificaciones(email,12000,c.signal).then(r=>{
+    void leerCalificaciones(email,12000,c.signal,tema).then(r=>{
       if (c.signal.aborted || norm(getSesion()?.email || '')!==norm(email)) return;
       if (r.motivo || !r.registros) setState({clave:k,fase:'error',filas:r.motivo==='sesion_invalida'?[]:propios});
       else setState({clave:k,fase:'lista',filas:combinarHistorialPropio(tema,email,r.registros,locales)});
