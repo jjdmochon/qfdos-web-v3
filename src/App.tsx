@@ -439,14 +439,15 @@ export const App: React.FC = () => {
     return () => c.abort();
   }, [emailTestT9,reintentoTestT9]);
   useEffect(()=>()=>{limpiarPrecargaRecursosT10();limpiarModelosPrecargados();},[user?.email,isProfesor]);
-  const enFichasT10=selectedTopicDetail?.id==='tema-10'||!!temaFlashcardsT10;
-  useEffect(()=>{if(!enFichasT10)limpiarTextoRecursosT10();},[enFichasT10]);
+  // La tarjeta y la ficha del Temario deben compartir la lectura ya autorizada
+  // de las 20 flashcards. El Hub no precarga el texto y salir cancela la lectura.
+  const enFichasT10=activeTab==='temas'||selectedTopicDetail?.id==='tema-10'||!!temaFlashcardsT10;
   useEffect(()=>{
-    if(selectedTopicDetail?.id!=='tema-10'||!cartasT10Disponibles)return;
+    if(!enFichasT10||!cartasT10Disponibles){limpiarTextoRecursosT10();return;}
     const c=new AbortController();
     const timer=window.setTimeout(()=>void textoRecursosT10(c.signal),100);
-    return()=>{window.clearTimeout(timer);c.abort();};
-  },[selectedTopicDetail?.id,cartasT10Disponibles]);
+    return()=>{window.clearTimeout(timer);c.abort();limpiarTextoRecursosT10();};
+  },[enFichasT10,cartasT10Disponibles,emailMaterialesT10,isProfesor]);
   useEffect(()=>{
     if(selectedTopicDetail?.id==='tema-09'&&emailTestT9&&revisionTestT9?.email===emailTestT9){
       void prepararModeloT9('1',revisionTestT9.rev);
