@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import App from './App';
+import { LibroTema10Pagina, rutaLibroTema10 } from './components/LibroTema10Pagina';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
@@ -29,13 +30,27 @@ instalarModalA11y();
 // Analytics solo si ya se aceptó en una visita anterior
 iniciarConsentimiento();
 
+function suscribirRuta(aviso: () => void) {
+  window.addEventListener('hashchange', aviso);
+  window.addEventListener('popstate', aviso);
+  return () => {
+    window.removeEventListener('hashchange', aviso);
+    window.removeEventListener('popstate', aviso);
+  };
+}
+
+function EntradaQfdos() {
+  const esLibroTema10 = React.useSyncExternalStore(suscribirRuta, () => window.location.hash === rutaLibroTema10);
+  return esLibroTema10 ? <LibroTema10Pagina /> : <App />;
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <ThemeProvider>
         <AuthProvider>
           <LimiteDeError zona="la plataforma">
-            <App />
+            <EntradaQfdos />
           </LimiteDeError>
           <PwaUpdatePrompt />
           <AvisoCookies />

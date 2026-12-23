@@ -3,6 +3,7 @@ import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumna
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { CierreCursoTarjeta } from './CierreCurso';
 import { recurso } from '../services/rutas';
+import { rutaLibroTema10 } from './LibroTema10Pagina';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
 import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
@@ -521,12 +522,11 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                     </button>
                   )}
                   {t10Disponible && !bloqueado && onAbrirMaterialTema10 && (
-                    <button type="button"
+                    <a href={rutaLibroTema10} target="_blank" rel="noopener noreferrer"
                       className="btn btn-sm btn-outline"
                       style={{ flex: 1, minWidth: 0, fontSize: '0.76rem', padding: '7px 8px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}
                       title="Abrir el libro interactivo 3D del Tema 10"
-                      onClick={() => onAbrirMaterialTema10(topic, 'libro')}
-                    ><Box size={13} /> Libro 3D</button>
+                    ><Box size={13} /> Libro 3D</a>
                   )}
                   {libro3D && !bloqueado && (
                     <a

@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {BookOpen, ExternalLink, FileText, HelpCircle, Layers, Radio, Sparkles} from 'lucide-react';
 import {TopicResourceCard, TopicResourceGrid} from './TopicResourceGrid';
 import {consultarT9} from '../services/lecturaT9';
+import {rutaLibroTema10} from './LibroTema10Pagina';
 const base=(import.meta.env.VITE_PRACTICAS_WEBAPP_URL??'').trim();
 const rev='T10-r6';
 type Status={ok:true;revision:string;abierto:boolean;apuntes:string;presentacion:string;notebook:string|null;fichas:number;cartas:number;audio:boolean;libro:boolean};
@@ -73,7 +74,7 @@ export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluad
   <TopicResourceCard unavailable={indicador} title="5. Test de Autoevaluación" description={`Cuatro modelos de 15 preguntas. ${evaluado?'El servidor corrige y registra la nota del examen.':'Práctica sin registro oficial.'}`} tone="amber" icon={<HelpCircle size={17}/>} available={!!st&&!!abrirTest}>{st&&(abrirTest?<button type="button" className="btn btn-sm btn-primary" style={actionStyle} onClick={abrirTest}>Abrir test del Tema 10</button>:reintentar?<button type="button" className="btn btn-sm btn-outline" style={actionStyle} onClick={reintentar}>Comprobar disponibilidad del test</button>:null)}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="6. Flashcards" description="Repaso interactivo con 20 fichas y figuras originales." tone="teal" icon={<Layers size={17}/>} available={!!st}>{st&&(onAbrirFlashcards?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirFlashcards}>Practicar Flashcards (20)</button>:recurso('fichas','Practicar Flashcards (20)'))}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="7. Cartas de Fármacos" description="21 cartas de estructuras y fármacos del Tema 10." tone="teal" icon={<Layers size={17}/>} available={!!st}>{st&&(onAbrirCartas?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirCartas}>Abrir Cartas (21)</button>:recurso('cartas','Abrir Cartas (21)'))}</TopicResourceCard>
-  <TopicResourceCard unavailable={indicador} title="8. Libro interactivo 3D" description="Capítulo interactivo con las estructuras y mecanismos del Tema 10." tone="teal" icon={<BookOpen size={17}/>} available={!!st?.libro}>{st?.libro&&recurso('libro','Abrir libro 3D')}</TopicResourceCard>
+  <TopicResourceCard unavailable={indicador} title="8. Libro interactivo 3D" description="Capítulo interactivo con las estructuras y mecanismos del Tema 10." tone="teal" icon={<BookOpen size={17}/>} available={!!st?.libro}>{st?.libro&&enlace(rutaLibroTema10,'Abrir libro 3D')}</TopicResourceCard>
   {mode&&<div ref={panel} style={{gridColumn:'1 / -1'}}><button className="btn btn-sm btn-outline" onClick={()=>begin(null)}>Cerrar recurso</button>{working&&<p role="status">Cargando…</p>}{err&&<p role="alert">{err}</p>}
   {mode==='audio'&&audio&&<audio src={audio} controls preload="none" aria-label="Podcast de María y Lucas" style={{width:'100%',marginTop:10}}/>}
   {mode==='libro'&&html&&<iframe title="Libro interactivo 3D" srcDoc={html} sandbox="allow-scripts" style={{border:0,width:'100%',minHeight:620}}/>}
