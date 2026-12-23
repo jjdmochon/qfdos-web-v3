@@ -1,5 +1,5 @@
 import { TopicResourceCard, TopicResourceGrid } from './TopicResourceGrid';
-import { Tema10Materiales } from './Tema10Materiales';
+import { Tema10Materiales, type PodcastAudioTema10 } from './Tema10Materiales';
 import React, { useState, useEffect, useMemo } from 'react';
 import { QfdosTopic, CourseAttachment, MoleculeDrug, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumnado, totalesTestCatalogoT6T7 } from '../data/qfdosData';
 import { Chem2DDrawer } from './Chem2DDrawer';
@@ -612,7 +612,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                   const hasSpotify = !!(topic.spotifyPodcastUrl && topic.spotifyPodcastUrl.startsWith('http'));
                   const hasAudioWebBase = hasAudio || (topic.id === 'tema-09' && !!onCargarAudioTema9);
                   const hasPodcast = hasAudioWebBase || hasSpotify;
-                  const tarjetaPodcast = (audioT10?: { disponible: boolean; abrir: () => void }) => {
+                  const tarjetaPodcast = (audioT10?: PodcastAudioTema10) => {
                     const hasAudioWeb = hasAudioWebBase || !!audioT10?.disponible;
                     const hasPodcast = hasAudioWeb || hasSpotify;
                     return (
@@ -656,9 +656,12 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                           </div>
                           {hasPodcast ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              {hasAudio || (hasAudioWeb && !topic.audioPrivado) ? (
+                              {(hasAudio || (hasAudioWeb && !topic.audioPrivado)) && !audioT10?.listo ? (
                                 <button
                                   type="button"
+                                  disabled={audioT10?.cargando}
+                                  aria-busy={audioT10?.cargando || undefined}
+                                  aria-controls={audioT10?.controles ? "tema10-podcast-audio" : undefined}
                                   onClick={() => {
                                     if (audioT10?.disponible) audioT10.abrir();
                                     else if (hasAudio) handlePlayPodcast('audio');
@@ -679,7 +682,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                     boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)'
                                   }}
                                 >
-                                  <Headphones size={13} /> Escuchar Podcast de Audio
+                                  <Headphones size={13} /> {audioT10?.cargando ? 'Cargando audio…' : audioT10?.reintentar ? 'Reintentar carga del audio' : 'Escuchar Podcast de Audio'}
                                 </button>
                               ) : topic.audioPrivado ? (
                                 <>
@@ -720,6 +723,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                   )}
                                 </>
                               ) : null}
+                              {audioT10?.controles}
                               {hasSpotify && (
                                 <div style={{ display: 'flex', gap: '6px' }}>
                                   <button 
@@ -846,7 +850,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {topic.id==='tema-10' && <Tema10Materiales enlacesPublicos={{apuntes:topic.notesPdfUrl,presentacion:topic.slidesPdfUrl,notebook:topic.geminiNotebookUrl}} vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10} tarjetaPodcast={(disponible, abrir) => tarjetaPodcast({ disponible, abrir })}/>}
+                      {topic.id==='tema-10' && <Tema10Materiales enlacesPublicos={{apuntes:topic.notesPdfUrl,presentacion:topic.slidesPdfUrl,notebook:topic.geminiNotebookUrl}} vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10} tarjetaPodcast={tarjetaPodcast}/>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>
