@@ -1,10 +1,11 @@
 import {estadoRecursosT10,textoRecursosT10} from '../services/tema10Lecturas';
 import {ilustracionesEstaticasT10} from '../services/ilustracionesEstaticas';
-import {useEffect,useRef,useState} from 'react';
-import {BookOpen, ExternalLink, FileText, HelpCircle, Layers, Radio, Sparkles} from 'lucide-react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {BookOpen, ExternalLink, FileText, HelpCircle, Layers, Sparkles} from 'lucide-react';
 import {TopicResourceCard, TopicResourceGrid} from './TopicResourceGrid';
 import {consultarT9} from '../services/lecturaT9';
-import {rutaLibroTema10} from './LibroTema10Pagina';
+import {recurso as rutaRecurso} from '../services/rutas';
+import {archivoLibroTema10} from './LibroTema10Pagina';
 const base=(import.meta.env.VITE_PRACTICAS_WEBAPP_URL??'').trim();
 const rev='T10-r6';
 type Status={ok:true;revision:string;abierto:boolean;apuntes:string;presentacion:string;notebook:string|null;fichas:number;cartas:number;audio:boolean;libro:boolean};
@@ -12,7 +13,7 @@ type EstadoRecursos = {fase:'cargando'|'cerrado'|'error'} | {fase:'lista'; datos
 type Ficha={id:string;concept:string;front:string;back:string;structures:{name:string;asset:string}[]};
 const drive=(u:unknown)=>typeof u==='string'&&/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view(?:\?.*)?$/.test(u);
 const actionStyle={width:'100%',justifyContent:'center',fontSize:'0.78rem',fontWeight:700};
-export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial,onAbrirFlashcards,onAbrirCartas}:{enlacesPublicos:{apuntes?:string;presentacion?:string;notebook?:string};vistaDocente:boolean;abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void;onAbrirFlashcards?:()=>void;onAbrirCartas?:()=>void}){
+export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluado,reintentar,materialInicial,onConsumirMaterialInicial,onAbrirFlashcards,onAbrirCartas,tarjetaPodcast}:{enlacesPublicos:{apuntes?:string;presentacion?:string;notebook?:string};vistaDocente:boolean;abrirTest?:()=>void;evaluado?:boolean;reintentar?:()=>void;materialInicial?:'fichas'|'libro';onConsumirMaterialInicial?:()=>void;onAbrirFlashcards?:()=>void;onAbrirCartas?:()=>void;tarjetaPodcast:(audioDisponible:boolean,abrirAudio:()=>void)=>ReactNode}){
  const [estado,setEstado]=useState<EstadoRecursos>({fase:'cargando'});
  const [consulta,setConsulta]=useState(0);
  const st=estado.fase==='lista'&&(estado.datos.abierto||vistaDocente)?estado.datos:null;
@@ -55,7 +56,7 @@ export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluad
   materialIniciado.current=materialInicial;
   onConsumirMaterialInicial?.();
   if(materialInicial==='fichas'&&onAbrirFlashcards){onAbrirFlashcards();return;}
-  if(materialInicial==='fichas'||st.libro)void run(materialInicial);
+  if(materialInicial==='fichas')void run(materialInicial);
  },[materialInicial,st,onConsumirMaterialInicial,onAbrirFlashcards,run]);
  const consultaEnCurso=estado.fase==='cargando';
  const indicador=st?'Próximamente disponible':consultaEnCurso?'Comprobando acceso…':estado.fase==='error'?'Acceso sin comprobar':'No disponible en esta sesión';
@@ -70,11 +71,11 @@ export function Tema10Materiales({enlacesPublicos,vistaDocente,abrirTest,evaluad
   <TopicResourceCard unavailable={indicador} title="1. Apuntes Oficiales (PDF)" description="QFDOS Tema 10 Apuntes.pdf" tone="teal" icon={<FileText size={17}/>} available={!!apuntes}>{apuntes&&enlace(apuntes,'Abrir en Google Drive')}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="2. Diapositivas (PDF)" description="Presentación oficial del Tema 10, 37 diapositivas." tone="navy" icon={<FileText size={17}/>} available={!!presentacion}>{presentacion&&enlace(presentacion,'Ver en Google Drive','btn-primary')}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="3. Gemini NotebookLM" description="Cuaderno de estudio con los apuntes y las diapositivas oficiales." tone="mint" icon={<Sparkles size={17}/>} available={!!notebook}>{notebook&&enlace(notebook,'Abrir NotebookLM')}</TopicResourceCard>
-  <TopicResourceCard unavailable={indicador} title="4. Podcast de Audio" description="Repaso del Tema 10 con María y Lucas. Escúchalo en la web." tone="spotify" icon={<Radio size={17}/>} available={!!st?.audio}>{st?.audio&&recurso('audio','Escuchar podcast')}</TopicResourceCard>
+  {tarjetaPodcast(!!st?.audio,()=>void run('audio'))}
   <TopicResourceCard unavailable={indicador} title="5. Test de Autoevaluación" description={`Cuatro modelos de 15 preguntas. ${evaluado?'El servidor corrige y registra la nota del examen.':'Práctica sin registro oficial.'}`} tone="amber" icon={<HelpCircle size={17}/>} available={!!st&&!!abrirTest}>{st&&(abrirTest?<button type="button" className="btn btn-sm btn-primary" style={actionStyle} onClick={abrirTest}>Abrir test del Tema 10</button>:reintentar?<button type="button" className="btn btn-sm btn-outline" style={actionStyle} onClick={reintentar}>Comprobar disponibilidad del test</button>:null)}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="6. Flashcards" description="Repaso interactivo con 20 fichas y figuras originales." tone="teal" icon={<Layers size={17}/>} available={!!st}>{st&&(onAbrirFlashcards?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirFlashcards}>Practicar Flashcards (20)</button>:recurso('fichas','Practicar Flashcards (20)'))}</TopicResourceCard>
   <TopicResourceCard unavailable={indicador} title="7. Cartas de Fármacos" description="21 cartas de estructuras y fármacos del Tema 10." tone="teal" icon={<Layers size={17}/>} available={!!st}>{st&&(onAbrirCartas?<button type="button" className="btn btn-sm btn-secondary" style={actionStyle} onClick={onAbrirCartas}>Abrir Cartas (21)</button>:recurso('cartas','Abrir Cartas (21)'))}</TopicResourceCard>
-  <TopicResourceCard unavailable={indicador} title="8. Libro interactivo 3D" description="Capítulo interactivo con las estructuras y mecanismos del Tema 10." tone="teal" icon={<BookOpen size={17}/>} available={!!st?.libro}>{st?.libro&&enlace(rutaLibroTema10,'Abrir libro 3D')}</TopicResourceCard>
+  <TopicResourceCard unavailable={indicador} title="8. Libro interactivo 3D" description="Capítulo interactivo con las estructuras y mecanismos del Tema 10." tone="teal" icon={<BookOpen size={17}/>} available={true}>{enlace(rutaRecurso(archivoLibroTema10),'Abrir libro 3D')}</TopicResourceCard>
   {mode&&<div ref={panel} style={{gridColumn:'1 / -1'}}><button className="btn btn-sm btn-outline" onClick={()=>begin(null)}>Cerrar recurso</button>{working&&<p role="status">Cargando…</p>}{err&&<p role="alert">{err}</p>}
   {mode==='audio'&&audio&&<audio src={audio} controls preload="none" aria-label="Podcast de María y Lucas" style={{width:'100%',marginTop:10}}/>}
   {mode==='libro'&&html&&<iframe title="Libro interactivo 3D" srcDoc={html} sandbox="allow-scripts" style={{border:0,width:'100%',minHeight:620}}/>}

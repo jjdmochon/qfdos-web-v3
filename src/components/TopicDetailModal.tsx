@@ -610,46 +610,13 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                   const hasNotebook = !!(topic.geminiNotebookUrl && topic.geminiNotebookUrl.startsWith('http'));
                   const hasAudio = !!(topic.audioPodcastUrl && topic.audioPodcastUrl.trim().length > 0);
                   const hasSpotify = !!(topic.spotifyPodcastUrl && topic.spotifyPodcastUrl.startsWith('http'));
-                  const hasAudioWeb = hasAudio || (topic.id === 'tema-09' && !!onCargarAudioTema9);
-                  const hasPodcast = hasAudioWeb || hasSpotify;
-
-                  if (soloEnlacesYCartas && !hasNotes && !hasSlides && !hasNotebook && !hasPodcast) {
+                  const hasAudioWebBase = hasAudio || (topic.id === 'tema-09' && !!onCargarAudioTema9);
+                  const hasPodcast = hasAudioWebBase || hasSpotify;
+                  const tarjetaPodcast = (audioT10?: { disponible: boolean; abrir: () => void }) => {
+                    const hasAudioWeb = hasAudioWebBase || !!audioT10?.disponible;
+                    const hasPodcast = hasAudioWeb || hasSpotify;
                     return (
-                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
-                        Aún no hay materiales de este tema. Los apuntes, las diapositivas y el podcast aparecerán aquí según se vayan subiendo.
-                      </p>
-                    );
-                  }
-
-                  return (
-                    <TopicResourceGrid>
-                      {topic.id !== 'tema-10' && <>
-                      {(!soloEnlacesYCartas || hasNotes) && <TopicResourceCard title={<>{orden(1)}Apuntes Oficiales (PDF)</>}
-                        description={topic.notesPdfName || 'Apuntes magistrales estructurados con notas para examen.'} tone="teal" icon={<FileText size={17}/>} available={hasNotes}>
-                        {hasNotes && <a href={topic.notesPdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-secondary"
-                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
-                          <ExternalLink size={13}/> {topic.notesPdfUrl!.includes('drive.google.com') ? 'Abrir en Google Drive' : 'Descargar Apuntes'}
-                        </a>}
-                      </TopicResourceCard>}
-                      {(!soloEnlacesYCartas || hasSlides) && <TopicResourceCard title={<>{orden(2)}Diapositivas (PDF)</>}
-                        description={topic.slidesPdfName || (topic.slideCount ? `Presentación oficial con esquemas SAR (${topic.slideCount} diapositivas).` : 'Presentación oficial de diapositivas.')}
-                        tone="navy" icon={<FileText size={17}/>} available={hasSlides}>
-                        {hasSlides && <a href={topic.slidesPdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary"
-                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
-                          <ExternalLink size={13}/> {topic.slidesPdfUrl!.includes('drive.google.com') ? 'Ver en Google Drive' : 'Ver Diapositivas'}
-                        </a>}
-                      </TopicResourceCard>}
-                      {(!soloEnlacesYCartas || hasNotebook) && <TopicResourceCard title={<>{orden(3)}Gemini NotebookLM</>}
-                        description="Cuaderno interactivo de estudio para consultar dudas con IA." tone="mint" icon={<Sparkles size={17}/>} available={hasNotebook}>
-                        {hasNotebook && <a href={topic.geminiNotebookUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-secondary"
-                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700,
-                            background: 'linear-gradient(135deg, var(--teal) 0%, var(--teal-ink) 100%)', color: '#ffffff', border: 'none', boxShadow: '0 2px 8px rgba(13, 148, 136, 0.25)' }}>
-                          <ExternalLink size={13}/> Abrir NotebookLM
-                        </a>}
-                      </TopicResourceCard>}
-
-                      {/* 4. Podcast de audio y vídeo (Omitido en Presentación del Curso) */}
-                      {topic.id !== 'tema-00' && (!soloEnlacesYCartas || hasPodcast) && (
+                      topic.id !== 'tema-00' && (!soloEnlacesYCartas || hasPodcast) && (
                         <div className={`qfdos-card card-spotify resource-card ${hasPodcast ? 'is-active' : 'is-inactive'}`}>
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -693,7 +660,8 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    if (hasAudio) handlePlayPodcast('audio');
+                                    if (audioT10?.disponible) audioT10.abrir();
+                                    else if (hasAudio) handlePlayPodcast('audio');
                                     else if (onCargarAudioTema9 && !pendienteAudioTema9) {
                                       setPendienteAudioTema9(true);
                                       onCargarAudioTema9();
@@ -827,7 +795,47 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                             </span>
                           )}
                         </div>
-                      )}
+                      )
+                    );
+                  };
+
+                  if (soloEnlacesYCartas && !hasNotes && !hasSlides && !hasNotebook && !hasPodcast) {
+                    return (
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
+                        Aún no hay materiales de este tema. Los apuntes, las diapositivas y el podcast aparecerán aquí según se vayan subiendo.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <TopicResourceGrid>
+                      {topic.id !== 'tema-10' && <>
+                      {(!soloEnlacesYCartas || hasNotes) && <TopicResourceCard title={<>{orden(1)}Apuntes Oficiales (PDF)</>}
+                        description={topic.notesPdfName || 'Apuntes magistrales estructurados con notas para examen.'} tone="teal" icon={<FileText size={17}/>} available={hasNotes}>
+                        {hasNotes && <a href={topic.notesPdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-secondary"
+                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
+                          <ExternalLink size={13}/> {topic.notesPdfUrl!.includes('drive.google.com') ? 'Abrir en Google Drive' : 'Descargar Apuntes'}
+                        </a>}
+                      </TopicResourceCard>}
+                      {(!soloEnlacesYCartas || hasSlides) && <TopicResourceCard title={<>{orden(2)}Diapositivas (PDF)</>}
+                        description={topic.slidesPdfName || (topic.slideCount ? `Presentación oficial con esquemas SAR (${topic.slideCount} diapositivas).` : 'Presentación oficial de diapositivas.')}
+                        tone="navy" icon={<FileText size={17}/>} available={hasSlides}>
+                        {hasSlides && <a href={topic.slidesPdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary"
+                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700 }}>
+                          <ExternalLink size={13}/> {topic.slidesPdfUrl!.includes('drive.google.com') ? 'Ver en Google Drive' : 'Ver Diapositivas'}
+                        </a>}
+                      </TopicResourceCard>}
+                      {(!soloEnlacesYCartas || hasNotebook) && <TopicResourceCard title={<>{orden(3)}Gemini NotebookLM</>}
+                        description="Cuaderno interactivo de estudio para consultar dudas con IA." tone="mint" icon={<Sparkles size={17}/>} available={hasNotebook}>
+                        {hasNotebook && <a href={topic.geminiNotebookUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-secondary"
+                          style={{ width: '100%', justifyContent: 'center', fontSize: '0.78rem', fontWeight: 700,
+                            background: 'linear-gradient(135deg, var(--teal) 0%, var(--teal-ink) 100%)', color: '#ffffff', border: 'none', boxShadow: '0 2px 8px rgba(13, 148, 136, 0.25)' }}>
+                          <ExternalLink size={13}/> Abrir NotebookLM
+                        </a>}
+                      </TopicResourceCard>}
+
+                      {/* 4. Podcast de audio y vídeo (Omitido en Presentación del Curso) */}
+                      {tarjetaPodcast()}
 
                       </>}
                       {topic.id === 'tema-09' && libroTema9Disponible && (
@@ -838,7 +846,7 @@ export const TopicDetailModal: React.FC<TopicDetailModalProps> = ({
                         </div>
                       )}
 
-                      {topic.id==='tema-10' && <Tema10Materiales enlacesPublicos={{apuntes:topic.notesPdfUrl,presentacion:topic.slidesPdfUrl,notebook:topic.geminiNotebookUrl}} vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10}/>}
+                      {topic.id==='tema-10' && <Tema10Materiales enlacesPublicos={{apuntes:topic.notesPdfUrl,presentacion:topic.slidesPdfUrl,notebook:topic.geminiNotebookUrl}} vistaDocente={isProfesor} abrirTest={onAbrirTestTema10} evaluado={testTema10Evaluado} reintentar={onReintentarTestTema10} materialInicial={materialInicialTema10} onConsumirMaterialInicial={onConsumirMaterialInicialTema10} onAbrirFlashcards={onAbrirFlashcardsTema10} onAbrirCartas={onAbrirCartasTema10} tarjetaPodcast={(disponible, abrir) => tarjetaPodcast({ disponible, abrir })}/>}
                       {topic.id === 'tema-09' && !onAbrirTestTema9 && estadoPermisoTestT9 && (
                         <section className="qfdos-card card-amber resource-card" role="status">
                           <strong>5. Test de Autoevaluación</strong>

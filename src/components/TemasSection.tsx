@@ -3,7 +3,7 @@ import { QfdosTopic, testHabilitado, flashcardsHabilitadas, enRevisionParaAlumna
 import { Chem2DDrawer } from './Chem2DDrawer';
 import { CierreCursoTarjeta } from './CierreCurso';
 import { recurso } from '../services/rutas';
-import { rutaLibroTema10 } from './LibroTema10Pagina';
+import { archivoLibroTema10 } from './LibroTema10Pagina';
 import { MapaCursoTarjeta } from './MapaCursoTarjeta';
 import { useAuth } from '../context/AuthContext';
 import { BARAJAS, BARAJAS_SOLO_DOCENTE, TemaCartas } from './cartas/CartasDeckView';
@@ -209,7 +209,7 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
           const esProximamente = topic.status === 'Próximamente';
           const bloqueado = esProximamente && !isProfesor;
           // En revisión el alumnado entra al tema, pero sin test ni flashcards
-          const libro3D = /^tema-0[1-8]$/.test(topic.id) || (topic.id==='tema-09' && libroT9Disponible);
+          const libro3D = /^tema-0[1-8]$/.test(topic.id) || (topic.id==='tema-09' && libroT9Disponible) || topic.id==='tema-10';
           const test = topic.id === 'tema-10' ? t10Disponible && !!testT10Disponible : topic.id === 'tema-09' ? !!testT9Disponible : testHabilitado(topic, isProfesor);
           const flashcards = topic.id === 'tema-10' ? t10Disponible && !!onAbrirMaterialTema10 : topic.id === 'tema-09' ? !!flashcardsT9Disponibles : flashcardsHabilitadas(topic, isProfesor);
           // En revisión el alumnado solo ve los materiales que ya se han subido
@@ -521,17 +521,10 @@ export const TemasSection: React.FC<TemasSectionProps> = ({
                       <GitBranch size={13} /> Retrosíntesis
                     </button>
                   )}
-                  {t10Disponible && !bloqueado && onAbrirMaterialTema10 && (
-                    <a href={rutaLibroTema10} target="_blank" rel="noopener noreferrer"
-                      className="btn btn-sm btn-outline"
-                      style={{ flex: 1, minWidth: 0, fontSize: '0.76rem', padding: '7px 8px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}
-                      title="Abrir el libro interactivo 3D del Tema 10"
-                    ><Box size={13} /> Libro 3D</a>
-                  )}
                   {libro3D && !bloqueado && (
                     <a
                       href={recurso(
-                        topic.id === 'tema-09' ? 'libros/aines-3d.html'
+                        topic.id === 'tema-10' ? archivoLibroTema10 : topic.id === 'tema-09' ? 'libros/aines-3d.html'
                         : topic.id === 'tema-01'
                           ? 'libros/acetilcolina-3d.html'
                           : topic.id === 'tema-02'

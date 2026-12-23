@@ -68,7 +68,7 @@ const pwa = VitePWA({
   },
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,woff2}', 'icons/*.png', '*.webp'],
-    globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js'],
+    globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', 'libros/transporte-membranas-3d.html'],
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     // La versión nueva se activa sola en cuanto se descarga. La recarga de las
