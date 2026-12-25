@@ -205,7 +205,12 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
     audioPodcastUrl: t.audioPodcastUrl || base.audioPodcastUrl || '',
     audioPodcastName: t.audioPodcastName || base.audioPodcastName || '',
     attachments: t.id === 'tema-varios'
-      ? [...(t.attachments || []), ...(base.attachments || []).filter(b => !(t.attachments || []).some(x => x.id === b.id))]
+      ? [...(t.attachments || []).map(a => {
+        if (a.id !== 'att-var-resumen-final-2627' || (a.url &&
+          !a.url.split(/[?#]/)[0].endsWith('/resumen-final-qfdos-2627.mp4'))) return a;
+        const video = base.attachments?.find(b => b.id === a.id);
+        return video ? { ...a, title: video.title, url: video.url, size: video.size, date: video.date } : a;
+      }), ...(base.attachments || []).filter(b => !(t.attachments || []).some(x => x.id === b.id))]
       : (t.attachments && t.attachments.length > 0) ? t.attachments : (base.attachments || []),
     testQuestions: TEMAS_SIN_TEST.has(t.id)
       ? []

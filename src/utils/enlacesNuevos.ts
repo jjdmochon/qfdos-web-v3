@@ -129,6 +129,12 @@ export function conAvisosDelCodigo(
   let cambiado = false;
   const res = base.map(a => {
     const c = porId.get(a.id);
+    if (a.id === 'ann-resumen-final-2627' && c &&
+      (!a.videoUrl || a.videoUrl.split(/[?#]/)[0].endsWith('/resumen-final-qfdos-2627.mp4'))) {
+      cambiado = true;
+      return { ...a, content: c.content, date: c.date, imageCaption: c.imageCaption,
+        videoUrl: c.videoUrl, enHistorias: true, imageUrl: a.imageUrl ?? c.imageUrl };
+    }
     if (!c?.enHistorias || a.enHistorias) return a;
     cambiado = true;
     return { ...a, enHistorias: true, temaId: a.temaId ?? c.temaId, imageUrl: a.imageUrl ?? c.imageUrl };

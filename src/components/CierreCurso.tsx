@@ -2,13 +2,13 @@ import { ArrowLeft, ArrowRight, ExternalLink, FileText, Film, Play } from 'lucid
 import { useEffect, useRef } from 'react';
 import { recurso } from '../services/rutas';
 import './CierreCurso.css';
+import { REEL_CIERRE } from '../data/cierreYWrapped';
 
 export const CIERRE_ID = 'cierre-curso';
 const PRESENTACION = 'https://pradogrado2627.ugr.es/mod/resource/view.php?id=262179';
 const VIDEO = 'cierre-curso/bonus-episode-english.mp4';
 const VIDEO_POSTER = 'cierre-curso/bonus-episode-english.jpg';
 const DECK_POSTER = 'cierre-curso/qfdos-cierre-de-curso-portada.webp';
-const RESUMEN_VIDEO = 'historias/resumen-final-qfdos-2627.mp4';
 const RESUMEN_POSTER = 'historias/resumen-final-qfdos-2627.jpg';
 const SPOTIFY = 'https://open.spotify.com/episode/2VkpsTW8plsKD2wM1Z1pIe?si=ihX22Kx3RdSunIm6IFz_Dg';
 
@@ -28,7 +28,7 @@ export function CierreCursoTarjeta({ onAbrir }: { onAbrir: () => void }) {
       <ul className="cierre-tarjeta-lista"><li><FileText size={15} aria-hidden="true" /> Presentación de la última clase</li><li><Film size={15} aria-hidden="true" /> Bonus cinematográfico en inglés</li></ul>
       <div className="cierre-tarjeta-acciones">
         <button type="button" className="btn btn-secondary" onClick={onAbrir}>Abrir el módulo final <ArrowRight size={16} aria-hidden="true" /></button>
-        <a className="cierre-tarjeta-resumen" href={recurso(RESUMEN_VIDEO)} target="_blank" rel="noopener noreferrer" aria-label="Ver el vídeo resumen del cuatrimestre, 1 minuto y 55 segundos (nueva pestaña)"><Play size={16} aria-hidden="true" /><span>Ver resumen del cuatrimestre</span><span className="cierre-tarjeta-duracion">1:55</span><ExternalLink size={13} aria-hidden="true" /></a>
+        <a className="cierre-tarjeta-resumen" href={recurso(REEL_CIERRE.ruta)} target="_blank" rel="noopener noreferrer" aria-label={`Ver el vídeo resumen del cuatrimestre, ${REEL_CIERRE.duracionAccesible} (nueva pestaña)`}><Play size={16} aria-hidden="true" /><span>Ver resumen del cuatrimestre</span><span className="cierre-tarjeta-duracion">{REEL_CIERRE.duracion}</span><ExternalLink size={13} aria-hidden="true" /></a>
       </div>
     </div>
   </article>;

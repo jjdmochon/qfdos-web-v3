@@ -10,6 +10,7 @@ import { efectoHistoria, leerSilencio, guardarSilencio } from '../services/music
 import { EDITORES, BASES_DE_DATOS } from './HerramientasEstructuras';
 import { ACTUALIZACIONES } from '../data/actualizacionesData';
 import { fuenteAudio } from '../utils/audioReproducible';
+import { WRAPPED_TARJETAS, WRAPPED_PODCAST, WRAPPED_MUSICA, WRAPPED_CREDITO, WRAPPED_CREDITO_URL } from '../data/cierreYWrapped';
 
 // ==========================================================================
 // Historias QFDOS
@@ -48,6 +49,7 @@ interface Historia {
   credito?: string;
   creditoUrl?: string;
   audio?: string;
+  wrapped?: boolean;
   /** Cómo encaja el vídeo en el 9:16: vertical = cubrir, apaisado = contener */
   ajuste?: 'cubrir' | 'contener';
   /** Tope de reproducción del medio, en segundos (por defecto, entero) */
@@ -219,6 +221,13 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       duracionMs: Math.max(clip ? 12000 : 9000, duracionPorTexto(a.content))
     };
   });
+  novedades.push(...WRAPPED_TARJETAS.map((t, k): Historia => ({
+    id: `wrapped-2026-${t.id}`, grupo: 'avisos', fondo: 'marca', etiqueta: 'Spotify Wrapped 2026',
+    titulo: t.titulo, texto: t.texto, wrapped: true, imagen: resolver(`historias/wrapped-2026/${t.id}.jpg`),
+    ajuste: 'contener', duracionMs: Math.max(14000, duracionPorTexto(t.texto)),
+    acciones: k === WRAPPED_TARJETAS.length - 1 ? [{ label: 'Abrir el pódcast en Spotify', icono: 'spotify', href: WRAPPED_PODCAST }] : [],
+    ...(k === WRAPPED_TARJETAS.length - 1 ? { credito: WRAPPED_CREDITO, creditoUrl: WRAPPED_CREDITO_URL } : {})
+  })));
   // Secuencia de cierre dentro de Novedades, independiente de los círculos de cada tema.
   // Los demás avisos van de más antiguo a más reciente. Estos tres cierran el grupo.
   const resumen = novedades.find(n => n.id === 'aviso-ann-resumen-final-2627');
@@ -250,7 +259,7 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
     novedades.push(...cierre, resumen);
   }
   if (novedades.length) {
-    grupos.push({ id: 'avisos', nombre: 'Novedades del curso', portada: novedades.find(n => n.imagen)?.imagen, historias: novedades });
+    grupos.push({ id: 'avisos', nombre: 'Novedades del curso', portada: (novedades.find(n => n.wrapped) ?? novedades.find(n => n.imagen))?.imagen, historias: novedades });
   }
 
   // --- Un grupo por tema: cartel, clip, podcast de audio y vídeo podcast ---
@@ -474,6 +483,20 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
   const paused = held || userPaused || hidden;
 
   const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement | null>(null);
+  const musicaWrapped = useRef<HTMLAudioElement | null>(null);
+  const [suenaWrapped, setSuenaWrapped] = useState(false);
+  const esWrapped = !!historia.wrapped;
+  useEffect(() => {
+    if (!esWrapped) { setSuenaWrapped(false); return; }
+    const pista = musicaWrapped.current;
+    return () => { pista?.pause(); };
+  }, [esWrapped]);
+  useEffect(() => {
+    const pista = musicaWrapped.current;
+    if (!pista) return;
+    if (paused || !suenaWrapped) pista.pause();
+    else if (pista.paused) void pista.play().catch(() => setSuenaWrapped(false));
+  }, [esWrapped, paused, suenaWrapped]);
   const barRef = useRef<HTMLElement | null>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -620,31 +643,42 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
   useEffect(() => {
     const abriendo = primeraHistoria.current;
     primeraHistoria.current = false;
-    if (muted || !autoplay) return;
+    if (esWrapped || muted || !autoplay) return;
     if (abriendo) void efectoHistoria('abrir');
     else if (!tieneMedio) void efectoHistoria('deslizar');
   }, [historia.id]);
 
   const alternarSonido = () => {
+    if (esWrapped) {
+      const pista = musicaWrapped.current;
+      if (!pista) return;
+      if (suenaWrapped) { pista.pause(); setSuenaWrapped(false); }
+      else {
+        setSuenaWrapped(true);
+        if (!paused) void pista.play().catch(() => setSuenaWrapped(false));
+      }
+      return;
+    }
     const nuevo = !muted;
     guardarSilencio(nuevo);
     setMuted(nuevo);
     if (!nuevo && autoplay) void efectoHistoria('toque');
   };
   const alternarPausa = () => {
-    if (!muted && autoplay) void efectoHistoria('toque');
+    if (!esWrapped && !muted && autoplay) void efectoHistoria('toque');
     setUserPaused(p => !p);
   };
+  const silencioActual = esWrapped ? !suenaWrapped : muted;
 
   const visor = (
     <div
       className="modal-overlay hist-overlay"
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className={`hist-stage${reelResumen ? ' hist-stage-resumen' : ''}`} aria-label="Historias QFDOS" aria-roledescription="carrusel">
+      <div className={`hist-stage${reelResumen ? ' hist-stage-resumen' : ''}${esWrapped ? ' hist-stage-wrapped' : ''}`} aria-label="Historias QFDOS" aria-roledescription="carrusel">
         {/* Fondo: vídeo, imagen o degradado */}
         <div className={`hist-bg ${fondoClase}`} aria-hidden="true">
-          {historia.ajuste === 'contener' && historia.imagen && (
+          {historia.ajuste === 'contener' && historia.imagen && !esWrapped && (
             <div className="hist-difuminado" style={{ backgroundImage: `url("${historia.imagen}")` }} />
           )}
           {historia.video && !mediaFailed ? (
@@ -679,6 +713,7 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
             />
           )}
         </div>
+        {esWrapped && <audio ref={musicaWrapped} src={resolver(WRAPPED_MUSICA)} preload="none" loop onError={() => setSuenaWrapped(false)} />}
         <div className="hist-scrim" aria-hidden="true" />
 
         {/* Zonas táctiles: izquierda = atrás, derecha = adelante */}
@@ -706,8 +741,8 @@ const Visor: React.FC<VisorProps> = ({ grupos, inicio, onClose, onVista }) => {
               {historia.fecha && <span className="hist-fecha">{historia.fecha}</span>}
             </span>
             <span className="hist-ctrls">
-              <button type="button" className="hist-icon" onClick={alternarSonido} aria-label={muted ? 'Activar sonido' : 'Silenciar'} aria-pressed={muted}>
-                {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+              <button type="button" className="hist-icon" onClick={alternarSonido} aria-label={silencioActual ? 'Activar sonido' : 'Silenciar'} aria-pressed={silencioActual}>
+                {silencioActual ? <VolumeX size={18} /> : <Volume2 size={18} />}
               </button>
               <button type="button" className="hist-icon" onClick={alternarPausa} aria-label={userPaused ? 'Reanudar' : 'Pausar'} aria-pressed={userPaused}>
                 {userPaused ? <Play size={18} /> : <Pause size={18} />}
@@ -898,7 +933,8 @@ export const HistoriasQfdos: React.FC<HistoriasQfdosProps> = ({ topics, resource
           const todasVistas = gr.historias.every(h => vistas.has(h.id));
           const portada = gr.portada;
           const pendientes = gr.historias.filter(h => !vistas.has(h.id)).length;
-          const primera = Math.max(0, gr.historias.findIndex(h => !vistas.has(h.id)));
+          const primeraWrapped = gr.historias.findIndex(h => h.wrapped && !vistas.has(h.id));
+          const primera = primeraWrapped >= 0 ? primeraWrapped : Math.max(0, gr.historias.findIndex(h => !vistas.has(h.id)));
           return (
             <button
               key={gr.id}

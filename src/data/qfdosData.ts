@@ -4,6 +4,8 @@
 // Tipografía Científica Limpia: Texto plano y caracteres Unicode directos (cero LaTeX crudo)
 // ==========================================================================
 
+import { REEL_CIERRE } from './cierreYWrapped';
+
 export interface CourseAttachment {
   id: string;
   title: string;
@@ -723,12 +725,12 @@ export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
   {
     id: 'ann-resumen-final-2627',
     title: '🎬 Resumen final: mirad todo lo que habéis hecho este cuatrimestre',
-    content: 'Vídeo resumen del cuatrimestre (1:55): vuestros tests, flashcards, podcast y la actividad de la web, en números. Lo tenéis aquí, en las Historias, y también como material general del curso.',
-    date: '15 Diciembre 2026',
+    content: `Vídeo resumen actualizado del cuatrimestre (${REEL_CIERRE.duracion}): el temario completo, los libros 3D y la nueva temporada del pódcast con enfoque químico. También lo tenéis en Cierre de curso y en Material General.`,
+    date: '25 Diciembre 2026',
     priority: 'alta',
     imageUrl: 'historias/resumen-final-qfdos-2627.jpg',
-    imageCaption: 'Vuestro repaso en números.',
-    videoUrl: 'historias/resumen-final-qfdos-2627.mp4',
+    imageCaption: 'Resumen del cuatrimestre con el temario completo.',
+    videoUrl: REEL_CIERRE.ruta,
     linkUrl: '#/temario',
     linkLabel: 'Abrir el temario',
     enHistorias: true
@@ -6072,11 +6074,11 @@ flashcards: [
       },
       {
         id: 'att-var-resumen-final-2627',
-        title: 'Resumen final del cuatrimestre (vídeo 1:55)',
+        title: `Resumen final del cuatrimestre (vídeo ${REEL_CIERRE.duracion})`,
         type: 'video',
-        url: 'historias/resumen-final-qfdos-2627.mp4',
-        size: '11,7 MB',
-        date: '15/12/2026'
+        url: REEL_CIERRE.ruta,
+        size: REEL_CIERRE.tamano,
+        date: REEL_CIERRE.fecha
       }
     ],
     drugs: [],
