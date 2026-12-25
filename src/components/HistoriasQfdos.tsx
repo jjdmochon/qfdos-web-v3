@@ -221,15 +221,8 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
       duracionMs: Math.max(clip ? 12000 : 9000, duracionPorTexto(a.content))
     };
   });
-  novedades.push(...WRAPPED_TARJETAS.map((t, k): Historia => ({
-    id: `wrapped-2026-${t.id}`, grupo: 'avisos', fondo: 'marca', etiqueta: 'Spotify Wrapped 2026',
-    titulo: t.titulo, texto: t.texto, wrapped: true, imagen: resolver(`historias/wrapped-2026/${t.id}.jpg`),
-    ajuste: 'contener', duracionMs: Math.max(14000, duracionPorTexto(t.texto)),
-    acciones: k === WRAPPED_TARJETAS.length - 1 ? [{ label: 'Abrir el pódcast en Spotify', icono: 'spotify', href: WRAPPED_PODCAST }] : [],
-    ...(k === WRAPPED_TARJETAS.length - 1 ? { credito: WRAPPED_CREDITO, creditoUrl: WRAPPED_CREDITO_URL } : {})
-  })));
   // Secuencia de cierre dentro de Novedades, independiente de los círculos de cada tema.
-  // Los demás avisos van de más antiguo a más reciente. Estos tres cierran el grupo.
+  // Los demás avisos van de más antiguo a más reciente. Los clips y el resumen preceden al Wrapped.
   const resumen = novedades.find(n => n.id === 'aviso-ann-resumen-final-2627');
   if (resumen) {
     const cierre: Historia[] = [];
@@ -258,6 +251,13 @@ function construirGrupos(topics: QfdosTopic[], resourceLinks: QfdosResourceLink[
     novedades.splice(novedades.indexOf(resumen), 1);
     novedades.push(...cierre, resumen);
   }
+  novedades.push(...WRAPPED_TARJETAS.map((t, k): Historia => ({
+    id: `wrapped-2026-${t.id}`, grupo: 'avisos', fondo: 'marca', etiqueta: 'Spotify Wrapped 2026',
+    titulo: t.titulo, texto: t.texto, wrapped: true, imagen: resolver(`historias/wrapped-2026/${t.id}.jpg`),
+    ajuste: 'contener', duracionMs: Math.max(14000, duracionPorTexto(t.texto)),
+    acciones: k === WRAPPED_TARJETAS.length - 1 ? [{ label: 'Abrir el pódcast en Spotify', icono: 'spotify', href: WRAPPED_PODCAST }] : [],
+    ...(k === WRAPPED_TARJETAS.length - 1 ? { credito: WRAPPED_CREDITO, creditoUrl: WRAPPED_CREDITO_URL } : {})
+  })));
   if (novedades.length) {
     grupos.push({ id: 'avisos', nombre: 'Novedades del curso', portada: (novedades.find(n => n.wrapped) ?? novedades.find(n => n.imagen))?.imagen, historias: novedades });
   }
@@ -933,8 +933,7 @@ export const HistoriasQfdos: React.FC<HistoriasQfdosProps> = ({ topics, resource
           const todasVistas = gr.historias.every(h => vistas.has(h.id));
           const portada = gr.portada;
           const pendientes = gr.historias.filter(h => !vistas.has(h.id)).length;
-          const primeraWrapped = gr.historias.findIndex(h => h.wrapped && !vistas.has(h.id));
-          const primera = primeraWrapped >= 0 ? primeraWrapped : Math.max(0, gr.historias.findIndex(h => !vistas.has(h.id)));
+          const primera = Math.max(0, gr.historias.findIndex(h => !vistas.has(h.id)));
           return (
             <button
               key={gr.id}
