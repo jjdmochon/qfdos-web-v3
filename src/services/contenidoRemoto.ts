@@ -207,7 +207,7 @@ function normalizarTema(t: QfdosTopic, base: QfdosTopic): QfdosTopic {
     attachments: t.id === 'tema-varios'
       ? [...(t.attachments || []).map(a => {
         if (a.id !== 'att-var-resumen-final-2627' || (a.url &&
-          !a.url.split(/[?#]/)[0].endsWith('/resumen-final-qfdos-2627.mp4'))) return a;
+          !/(^|\/)resumen-final-qfdos-2627(?:-20261225)?\.mp4$/i.test(a.url.split(/[?#]/)[0]))) return a;
         const video = base.attachments?.find(b => b.id === a.id);
         return video ? { ...a, title: video.title, url: video.url, size: video.size, date: video.date } : a;
       }), ...(base.attachments || []).filter(b => !(t.attachments || []).some(x => x.id === b.id))]

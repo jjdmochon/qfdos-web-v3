@@ -1,15 +1,9 @@
-export const REEL_MATERIAL_GENERAL = {
-  ruta: 'historias/resumen-final-qfdos-2627-20261225.mp4',
-  duracion: '1:12',
-  duracionAccesible: '1 minuto y 12 segundos',
-  fecha: '25/12/2026',
-  tamano: '4,4 MB'
-} as const;
-
 export const REEL_CIERRE = {
   ruta: 'historias/resumen-final-qfdos-2627-20261225-cifras.mp4',
   duracion: '1:56',
-  duracionAccesible: '1 minuto y 56 segundos'
+  duracionAccesible: '1 minuto y 56 segundos',
+  fecha: '25/12/2026',
+  tamano: '6,3 MB'
 } as const;
 
 export const WRAPPED_PODCAST = 'https://open.spotify.com/show/7FOw0O6j2JpZDSPgmpxfCc';
