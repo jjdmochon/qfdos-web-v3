@@ -130,7 +130,7 @@ export function conAvisosDelCodigo(
   const res = base.map(a => {
     const c = porId.get(a.id);
     if (a.id === 'ann-resumen-final-2627' && c &&
-      (!a.videoUrl || a.videoUrl.split(/[?#]/)[0].endsWith('/resumen-final-qfdos-2627.mp4'))) {
+      (!a.videoUrl || /(^|\/)resumen-final-qfdos-2627(?:-20261225)?\.mp4$/i.test(a.videoUrl.split(/[?#]/)[0]))) {
       cambiado = true;
       return { ...a, content: c.content, date: c.date, imageCaption: c.imageCaption,
         videoUrl: c.videoUrl, enHistorias: true, imageUrl: a.imageUrl ?? c.imageUrl };

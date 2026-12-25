@@ -4,7 +4,7 @@
 // Tipografía Científica Limpia: Texto plano y caracteres Unicode directos (cero LaTeX crudo)
 // ==========================================================================
 
-import { REEL_CIERRE } from './cierreYWrapped';
+import { REEL_CIERRE, REEL_MATERIAL_GENERAL } from './cierreYWrapped';
 
 export interface CourseAttachment {
   id: string;
@@ -725,7 +725,7 @@ export const INITIAL_ANNOUNCEMENTS: QfdosAnnouncement[] = [
   {
     id: 'ann-resumen-final-2627',
     title: '🎬 Resumen final: mirad todo lo que habéis hecho este cuatrimestre',
-    content: `Vídeo resumen actualizado del cuatrimestre (${REEL_CIERRE.duracion}): el temario completo, los libros 3D y la nueva temporada del pódcast con enfoque químico. También lo tenéis en Cierre de curso y en Material General.`,
+    content: `Vídeo resumen actualizado del cuatrimestre (${REEL_CIERRE.duracion}): el temario completo, los libros 3D, las cifras de participación y la nueva temporada del pódcast con enfoque químico. También lo tenéis en Cierre de curso.`,
     date: '25 Diciembre 2026',
     priority: 'alta',
     imageUrl: 'historias/resumen-final-qfdos-2627.jpg',
@@ -6074,11 +6074,11 @@ flashcards: [
       },
       {
         id: 'att-var-resumen-final-2627',
-        title: `Resumen final del cuatrimestre (vídeo ${REEL_CIERRE.duracion})`,
+        title: `Resumen final del cuatrimestre (vídeo ${REEL_MATERIAL_GENERAL.duracion})`,
         type: 'video',
-        url: REEL_CIERRE.ruta,
-        size: REEL_CIERRE.tamano,
-        date: REEL_CIERRE.fecha
+        url: REEL_MATERIAL_GENERAL.ruta,
+        size: REEL_MATERIAL_GENERAL.tamano,
+        date: REEL_MATERIAL_GENERAL.fecha
       }
     ],
     drugs: [],
